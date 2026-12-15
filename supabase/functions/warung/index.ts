@@ -7,8 +7,20 @@ const routes = new Map([
 ])
 
 const base = Deno.env.get('SUPABASE_URL')!
-const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const service = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }
+// Supabase hosted menyediakan kamus kunci. Lingkungan lokal lama memakai JWT service_role.
+function serverKey(): string {
+  const keys: unknown = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}')
+  if (keys && typeof keys === 'object' && 'default' in keys &&
+      typeof keys.default === 'string' && keys.default.startsWith('sb_secret_')) {
+    return keys.default
+  }
+  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!legacy) throw new Error('Kunci server belum tersedia.')
+  return legacy
+}
+const key = serverKey()
+const service: Record<string, string> = { apikey: key, 'Content-Type': 'application/json' }
+if (!key.startsWith('sb_secret_')) service.Authorization = 'Bearer ' + key
 const headers = {
   'Cache-Control': 'private, no-store',
   'Referrer-Policy': 'no-referrer',

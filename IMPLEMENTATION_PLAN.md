@@ -97,6 +97,10 @@ Versi langsung dikunci di [package.json](package.json) dan seluruh pohon npm di 
 - Versi 0.1.0 lulus U01–U38 pada lingkungan lokal. Lihat [bukti dan batas pengujian](TASKS.md#catatan-sesi). Setelah penutupan lokal, pengguna meminta push ke GitHub dan penyiapan Supabase melalui dashboard. Vercel belum diminta. Gunakan migrasi dan seed demo bersih untuk hosted. Arsip privat tetap di perangkat.
 - Catatan F4–F8 menggambarkan lingkungan sebelum pembersihan. Setelah uji impor dan pemeriksaan kedua database, distribusi WSL dihapus dan fitur WSL dinonaktifkan. Docker tidak terpasang. [Panduan demo](DEMO.md) memuat persyaratan pemulihan dari arsip pribadi. Kode, aset dan Node lokal tetap tersedia.
 
+### Tindak lanjut Supabase hosted
+
+Pengguna memilih organisasi Free dan region Singapore serta menangani aktivitas browser sendiri. Gunakan [panduan Supabase](SUPABASE.md) untuk proyek baru. SQL gabungan dibuat dari migrasi dan seed lokal. Pisahkan konfigurasi hosted dari WSL lewat `.env.hosted.local`. Fungsi `warung` mendukung kunci server bawaan hosted serta JWT service_role lokal. Lihat [status verifikasi](TASKS.md#github-dan-supabase-hosted) sebelum menganggap layanan siap.
+
 ### Hasil pemeriksaan visual
 
 - [reference-home.png](reference-home.png) berukuran 724 × 2172. Foto mi hangat memenuhi bagian atas, logo pada bidang putih di kiri atas. Status bertitik hijau, judul tebal dua baris, deskripsi abu, tombol merah lebar, pemilih layanan abu muda dengan pilihan putih, kategori bergaris merah, foto membulat dan tombol tambah bundar. Gambar memperlihatkan satu halaman panjang. Empat kartu contoh berkembang menjadi sembilan sesuai §2. Status, jam dan radius berasal dari konfigurasi.

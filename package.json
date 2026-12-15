@@ -14,7 +14,7 @@
     "demo:stop": "wsl.exe -d PakDodo-F4 -u root --exec /bin/bash scripts/supabase-local.sh demo stop",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint src supabase/functions vite.config.ts eslint.config.js --max-warnings 0",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" tests/warung.test.mjs",
     "test:db": "pwsh -NoProfile -File scripts/test-db.ps1",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview"

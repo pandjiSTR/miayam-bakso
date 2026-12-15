@@ -4,8 +4,10 @@
 
 ## GitHub dan Supabase hosted
 
-- [ ] Sedang dikerjakan. Periksa isi commit, kirim ke `pandjiSTR/miayam-bakso` dan cocokkan SHA cabang `main`.
-- [ ] Siapkan proyek Supabase khusus demo, migrasi, seed, akses pemilik, fungsi `warung` dan konfigurasi frontend. Verifikasi sebelum menyatakan layanan siap.
+- [x] Kirim 130 berkas awal ke [GitHub](https://github.com/pandjiSTR/miayam-bakso). SHA `a6cd7ed` cocok dengan `origin/main`. Konfigurasi lokal dan arsip WSL tetap di luar Git.
+- [x] Siapkan dan uji SQL sekali jalan untuk dashboard di PostgreSQL 17 sementara. Sembilan produk, nol pesanan, nol pemilik awal. Pengulangan ditolak. Penautan UID yang sama dua kali mempertahankan satu pemilik.
+- [x] Siapkan [panduan dashboard](SUPABASE.md) dan dukungan kunci hosted pada fungsi `warung`. Uji lokal lulus, termasuk dua format kunci server.
+- [ ] Pengguna menangani browser sendiri. Menunggu proyek Free baru di Singapore, pemasangan SQL dan Edge Function, konfigurasi frontend, lalu verifikasi hosted.
 
 Acuan [PRD v1.4](PRD.md), [panduan sesi](AGENTS.md) dan [rencana fase serta keputusan D1–D8](IMPLEMENTATION_PLAN.md). Urutan fase mengikuti prasyarat di rencana.
 
@@ -197,6 +199,7 @@ Setiap nomor mengacu pada skenario dan hasil yang diharapkan di PRD. Angka fase 
 
 | Tanggal | Fase dan versi | Hasil dan bukti | Berikutnya |
 |---|---|---|---|
+| 15 Desember 2026 | GitHub dan persiapan Supabase | Push awal terverifikasi. SQL gabungan 12 migrasi dan seed lulus di PostgreSQL 17 sementara, pengulangan ditolak. Uji fungsi dengan permintaan HTTP simulasi. 31/31 tes, ESLint, pemeriksaan tipe, Deno dan build lulus. Mode hosted diuji dengan nilai simulasi. Git mengabaikan konfigurasi lokal | Belum ada koneksi ke proyek hosted. Pengguna menangani seluruh aktivitas browser |
 | 15 Desember 2026 | Pemeriksaan setelah pencopotan | Perintah Periksa di [panduan demo](DEMO.md) berhasil mendekripsi dan memverifikasi 1.757.818.880 byte setelah fitur WSL dinonaktifkan. Pemindaian 231 berkas teks tanpa indikasi kredensial. Git mengabaikan arsip dan konfigurasi lokal. Hash PRD dan tiga PNG tetap. Node 24.24.0 dan npm 11.21.3 tersedia | Simpan arsip dan profil Windows asal. Demo memerlukan pemulihan backend |
 | 15 Desember 2026 | Final lokal · Pemulihan dan pembersihan | Arsip DPAPI 779.635.346 byte. SHA-256 tar cocok. Impor ke PakDodo-F9-Cek berhasil. Migrasi, seed dan fungsi sama dengan repositori. Kedua login pemilik berhasil, masing-masing 9 produk. Demo 0 pesanan, uji 65. Setelah pembersihan, 0 distribusi terdaftar pada profil termuat, 0 port proyek aktif, status fitur WSL 2 (nonaktif), DISM 3010, MSI 0 dan paket kernel tidak terdaftar lagi. Docker tidak terdeteksi | Restart Windows secara manual. Backend telah diarsipkan. Tanpa deploy, push atau sumber daya cloud |
 | 15 Desember 2026 | F9 · Pemeriksaan teknis | npm ci offline dengan peer ketat, 232 paket, pohon dan lockfile valid, audit 0 temuan. TypeScript, ESLint, 29/29 uji, build Vite dan 12 migrasi lulus. Playwright MCP pada rute publik. Playwright lokal terisolasi pada sesi privat dan pembayaran. Lebar 360, 390, 768, 1280, 1440 px. Uji fokus, tombol, gulir, gerak dikurangi, label dan keadaan kosong serta pemulihan jaringan. Guidepup virtual 0.33.0 membaca login, beranda, panel produk, keranjang dan checkout. Tanpa NVDA atau uji audio perangkat nyata. Bukti gambar .playwright-mcp/f9-*.png | Demo awal tetap 9 produk dan 0 transaksi. Pengguna menetapkan proyek final. Pencadangan dan pemeriksaan dampak WSL sedang dilakukan |
