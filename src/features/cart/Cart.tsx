@@ -39,7 +39,7 @@ export function Cart() {
           </div>
           <ul className="divide-y">
             {lines.map((line, index) => (
-              <li key={index} className="cart-row">
+              <li key={index} className="cart-row" aria-label={`Baris ${index + 1}, ${line.product.name}`}>
                 <div className="cart-photo"><ProductPhoto product={line.product} /></div>
                 <div><LineSummary line={line} />{lineError(line) && <p className="error-message">{lineError(line)}</p>}</div>
                 <div className="cart-tools">
@@ -47,7 +47,7 @@ export function Cart() {
                   <button className="text-action remove" onClick={() => replace(index, null)}>
                     <Trash2 size={16} /> Hapus
                   </button>
-                  <div className="quantity ml-auto">
+                  <div className="quantity ml-auto" role="group" aria-label={`Jumlah ${line.product.name} baris ${index + 1}`}>
                     <button aria-label="Kurangi jumlah" disabled={line.qty === 1}
                       onClick={() => replace(index, { ...line, qty: line.qty - 1 })}><Minus size={17} /></button>
                     <output aria-label="Jumlah">{line.qty}</output>
@@ -77,7 +77,7 @@ export function Cart() {
             </div>
           )}
           <div className="order-action">
-            {blocked ? <p>{blocked}</p> : missing > 0 ? <p>Tambah {missing} porsi makanan lagi untuk diantar.</p>
+            {blocked ? <p role="status">{blocked}</p> : missing > 0 ? <p>Tambah {missing} porsi makanan lagi untuk diantar.</p>
               : reviewPackaging && <p>Periksa kemasan di bagian layanan.</p>}
             <div className="between">
               <span>Subtotal<strong>{formatRupiah(subtotal)}</strong></span>

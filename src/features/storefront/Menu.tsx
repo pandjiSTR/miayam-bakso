@@ -41,7 +41,7 @@ export function Menu() {
           <li key={p.code}>
             <button
               className="menu-product" type="button" disabled={!p.available || Boolean(pending)}
-              aria-label={`${p.available ? 'Tambah' : 'Habis'} ${p.name}, ${formatRupiah(p.price)}`}
+              aria-label={`${p.available ? 'Tambah' : 'Habis'} ${p.name}, ${formatRupiah(p.price)}${p.available && p.bestseller ? ', Terlaris' : ''}`}
               aria-haspopup="dialog" onClick={() => setSelected(p)}
             >
               <span className="product-image">

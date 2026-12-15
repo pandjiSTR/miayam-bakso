@@ -1,13 +1,27 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
-**15 Desember 2026 · F9 final lokal · 38/38 skenario lulus · Publikasi kode dan persiapan Supabase**
+**16 Desember 2026 · [Demo Vercel](https://miayam-bakso.vercel.app/) aktif · Supabase terhubung · 38/38 skenario lulus di lingkungan lokal**
+
+## Finalisasi 16 Desember 2026
+
+- [x] **F10.** Audit UI dan aksesibilitas, konsistensi identitas toko, pengujian lima lebar dan regresi lokal.
+- [ ] **F11 · Sedang dikerjakan.** Uji versi produksi dari GitHub sesudah build lokal lulus. Pisahkan pengujian browser publik dari simulasi admin, tanpa transaksi baru di produksi.
+- [ ] **F12.** Perbarui README, siapkan laporan uji, panduan demonstrasi serta materi presentasi. Verifikasi berkas dan commit akhir.
 
 ## GitHub dan Supabase hosted
 
 - [x] Kirim 130 berkas awal ke [GitHub](https://github.com/pandjiSTR/miayam-bakso). SHA `a6cd7ed` cocok dengan `origin/main`. Konfigurasi lokal dan arsip WSL tetap di luar Git.
 - [x] Siapkan dan uji SQL sekali jalan untuk dashboard di PostgreSQL 17 sementara. Sembilan produk, nol pesanan, nol pemilik awal. Pengulangan ditolak. Penautan UID yang sama dua kali mempertahankan satu pemilik.
 - [x] Siapkan [panduan dashboard](SUPABASE.md) dan dukungan kunci hosted pada fungsi `warung`. Uji lokal lulus, termasuk dua format kunci server.
-- [ ] Pengguna menangani browser sendiri. Menunggu proyek Free baru di Singapore, pemasangan SQL dan Edge Function, konfigurasi frontend, lalu verifikasi hosted.
+- [x] Terima URL proyek dan siapkan URL di `.env.hosted.local` yang diabaikan Git. Referensi pada respons Supabase cocok dengan proyek tujuan. Paket dan region belum diverifikasi.
+- [x] Verifikasi lewat terminal bahwa Vite mode hosted memuat URL dan kunci publik proyek. Supabase Auth menerima kunci tersebut. Pendaftaran umum dan login anonim nonaktif. Fungsi `warung` membaca katalog melalui Data API dan menghasilkan sembilan produk yang lolos validasi aplikasi.
+- [x] Periksa permintaan awal CORS serta penolakan akses tanpa sesi admin dan tanpa token pesanan. Jalankan server lokal mode hosted dan periksa rute, aset serta penolakan HTTP untuk berkas privat.
+- [x] Uji validasi checkout hosted tanpa menyimpan penjualan. Server menolak pesanan saat toko tutup dan tarif saat pengantaran nonaktif. Permintaan status sesudah penolakan tidak mengembalikan pesanan.
+- [x] Periksa build untuk Vercel dari salinan bersih GitHub `74700b3` dengan kedua variabel hosted. Instalasi, lint, 31 tes, pemeriksaan tipe, build dan pemeriksaan konfigurasi lokal lulus.
+- [x] Toko terdeteksi buka. Satu pesanan web simulasi Di tempat untuk Mi Ayam Rp13.000 tersimpan di Supabase. Pembacaan status tamu berhasil dengan nomor dan nilai yang sama. Status awal Baru dan Belum dibayar.
+- [x] Baca ulang pesanan simulasi yang sama melalui API tamu hosted. Status Selesai dan Lunas, satu Mi Ayam Rp13.000 tanpa ongkir.
+- [ ] Pengguna melaporkan alur berjalan baik. Kemunculan otomatis tanpa muat ulang dan perubahan angka Ringkasan belum diperiksa secara terpisah.
+- [x] Periksa [situs Vercel](https://miayam-bakso.vercel.app/) melalui terminal. Status GitHub berhasil, HTTP dialihkan ke HTTPS, 12 rute memuat HTML aplikasi, 26 berkas cocok dengan build lokal. Periksa header privasi status pesanan, CORS, Auth, katalog dan ongkir.
 
 Acuan [PRD v1.4](PRD.md), [panduan sesi](AGENTS.md) dan [rencana fase serta keputusan D1–D8](IMPLEMENTATION_PLAN.md). Urutan fase mengikuti prasyarat di rencana.
 
@@ -135,12 +149,13 @@ Acuan [PRD v1.4](PRD.md), [panduan sesi](AGENTS.md) dan [rencana fase serta kepu
 
 ## F9 · Verifikasi dan demo akademik
 
-*Selesai untuk versi terintegrasi lokal. GitHub dan Supabase ditindaklanjuti setelah F9. Pratinjau Vercel belum diminta.*
+*Selesai untuk versi terintegrasi lokal. GitHub, Supabase dan persiapan Vercel ditindaklanjuti setelah F9.*
 
 - [x] Uji ulang instalasi bersih, build, lint, tipe, pengujian aturan dan migrasi. Tinjau izin, bucket, log, cache, konfigurasi dan bundle tanpa memaparkan rahasia.
 - [x] Uji semua layar lewat Playwright pada 360, 390, 768, 1280 dan 1440 px. Periksa target 44 px, keyboard, pembaca layar, pengurangan gerak, teks Indonesia dan tombol bawah.
 - [x] Uji memuat, kosong, gagal, coba lagi dan sukses. Periksa luapan horizontal, pergeseran, tumpang tindih, kontrol yang tidak terjangkau dan konsol. Perbaiki temuan dan ulangi uji sebelum menandai selesai.
-- [ ] Siapkan pratinjau GitHub–Vercel saat diizinkan. Periksa HTTPS, fallback semua rute, izin lokasi perangkat, data demo terpisah, kesiapan Supabase serta kuota gratis.
+- [x] Periksa deployment GitHub–Vercel, HTTPS, fallback SPA dan koneksi Supabase pada URL produksi.
+- [ ] Periksa di perangkat nyata izin lokasi, tampilan peta, login pemilik dan pembaruan Realtime pada domain Vercel. Periksa kuota di dashboard sebelum demonstrasi. Gunakan hanya data dan QR simulasi.
 - [x] Jalankan dan catat U01–U38 pada versi terintegrasi. Perbaiki kegagalan dan ulangi uji terdampak.
 - [x] Latih demo dua sesi pelanggan dan pemilik, transaksi kasir dan rekap U12. Pastikan tidak ada penagihan atau kirim pesan otomatis.
 
@@ -199,6 +214,13 @@ Setiap nomor mengacu pada skenario dan hasil yang diharapkan di PRD. Angka fase 
 
 | Tanggal | Fase dan versi | Hasil dan bukti | Berikutnya |
 |---|---|---|---|
+| 16 Desember 2026 | F10 · UI | Logo dari profil toko di beranda, login dan navigasi pemilik. Gambar pengganti, nama panjang, kontrol keranjang, label checkout, perubahan penghitung dan koneksi. Playwright MCP pada build lokal dengan katalog hosted, fokus pulih setelah Escape. Chromium terisolasi dengan Auth, Realtime, peta dan API simulasi pada 360, 390, 768, 1280 dan 1440 px. U01–U02, U05, U16–U17, U20, dan U23 diuji sebagian sesuai layar. Memuat, kosong, gagal, coba lagi, detail, checkout, draf kasir, produk, pengaturan dan laporan. Tanpa luapan atau galat tak terduga. ESLint, 31/31 tes, typecheck, build dan test:db dengan 12 migrasi lulus | Uji produksi tanpa transaksi dan tanpa sesi pemilik asli |
+| 16 Desember 2026 | Vercel · GitHub main 74700b3 | GitHub melaporkan Vercel sukses. HTTP 308 ke HTTPS, HSTS aktif. Dua belas rute HTTP 200 dengan HTML SPA identik. Rute status simulasi mengirim no-referrer dan private, no-store. Tipe berkas benar dan SHA-256 sama dengan build lokal untuk 26/26 berkas. URL dan kunci publik sesuai, pemindaian JS tidak menemukan pola kunci server | Pengujian melalui terminal. Belum memeriksa tampilan dan interaksi browser pada domain produksi |
+| 16 Desember 2026 | Supabase · Origin Vercel | OPTIONS 204, katalog dan pengaturan Auth 200. Sembilan produk unik, tiga kategori, empat tarif. Permintaan tanpa sesi admin atau tanpa token tamu ditolak 403. Dua porsi pada 1,7 km Rp8.000, satu porsi dan 4,1 km ditolak 409. Saat diuji toko tutup, jam 12.00–23.59 WIB, tunai dan QRIS aktif. Tanpa penulisan pesanan | Periksa QR simulasi dan status buka menjelang demo. Hasil U01–U38 lokal tetap dicatat terpisah |
+| 15 Desember 2026 | Penyelesaian transaksi hosted | Status tamu HTTP 200, completed dan paid untuk simulasi Rp13.000. Katalog kembali menunjukkan toko tutup. main GitHub cocok dengan versi teruji 74700b3. GitHub belum menampilkan deployment Vercel untuk versi tersebut | Impor melalui dashboard Vercel dengan dua variabel publik dari konfigurasi hosted. Verifikasi sesudah URL tersedia |
+| 15 Desember 2026 | Transaksi web hosted | Satu permintaan create_order HTTP 200. get_guest_order HTTP 200, validasi respons aplikasi lulus. Satu porsi Mi Ayam Rp13.000, tanpa ongkir dan kemasan. Tidak ada kontak, kredensial atau token pesanan di Git | Tunggu tindakan pemilik di browser untuk konfirmasi Realtime, pembayaran simulasi dan penyelesaian |
+| 15 Desember 2026 | Checkout hosted dan persiapan Vercel | Mi Ayam Rp13.000. HTTP 409 toko tutup, 403 untuk status permintaan yang ditolak, 409 pengantaran nonaktif. GitHub main sama dengan HEAD. Arsip Git tanpa konfigurasi lokal, npm ci offline 232 paket, Node 24.24.0, npm 11.21.3. Build produksi 26 berkas, 4,68 MiB. Pemeriksaan teks menemukan awalan jenis kunci dari pustaka Supabase tanpa nilai rahasia. Aturan SPA dan dua header privasi diperiksa di vercel.json | Uji transaksi dengan toko buka memerlukan pemilik. HTTPS dan perilaku Vercel sesudah deployment belum diuji |
+| 15 Desember 2026 | Supabase hosted · Pemeriksaan tanpa browser | Auth 200, email aktif, pendaftaran umum dan login anonim nonaktif. OPTIONS 204. Katalog 200, nama warung sesuai, sembilan kode produk unik, tiga kategori dan empat rentang tarif. list_orders tanpa sesi dan get_guest_order tanpa token ditolak 403 dengan private, no-store. Vite hosted port 5173 melayani HTML untuk 11 rute dan 10 JPEG. Akses berkas konfigurasi lokal serta SQL ditolak 403. Tanpa perubahan data | Periksa tampilan dan login di browser pengguna. Hasil 38/38 sebelumnya berlaku untuk lingkungan lokal |
 | 15 Desember 2026 | GitHub dan persiapan Supabase | Push awal terverifikasi. SQL gabungan 12 migrasi dan seed lulus di PostgreSQL 17 sementara, pengulangan ditolak. Uji fungsi dengan permintaan HTTP simulasi. 31/31 tes, ESLint, pemeriksaan tipe, Deno dan build lulus. Mode hosted diuji dengan nilai simulasi. Git mengabaikan konfigurasi lokal | Belum ada koneksi ke proyek hosted. Pengguna menangani seluruh aktivitas browser |
 | 15 Desember 2026 | Pemeriksaan setelah pencopotan | Perintah Periksa di [panduan demo](DEMO.md) berhasil mendekripsi dan memverifikasi 1.757.818.880 byte setelah fitur WSL dinonaktifkan. Pemindaian 231 berkas teks tanpa indikasi kredensial. Git mengabaikan arsip dan konfigurasi lokal. Hash PRD dan tiga PNG tetap. Node 24.24.0 dan npm 11.21.3 tersedia | Simpan arsip dan profil Windows asal. Demo memerlukan pemulihan backend |
 | 15 Desember 2026 | Final lokal · Pemulihan dan pembersihan | Arsip DPAPI 779.635.346 byte. SHA-256 tar cocok. Impor ke PakDodo-F9-Cek berhasil. Migrasi, seed dan fungsi sama dengan repositori. Kedua login pemilik berhasil, masing-masing 9 produk. Demo 0 pesanan, uji 65. Setelah pembersihan, 0 distribusi terdaftar pada profil termuat, 0 port proyek aktif, status fitur WSL 2 (nonaktif), DISM 3010, MSI 0 dan paket kernel tidak terdaftar lagi. Docker tidak terdeteksi | Restart Windows secara manual. Backend telah diarsipkan. Tanpa deploy, push atau sumber daya cloud |

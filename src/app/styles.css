@@ -67,6 +67,9 @@
 
 /* D5 — Pangkas bidang hitam di luar lingkaran merah tanpa menyunting PNG. */
 .brand-logo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
   clip-path: circle(32.4% at 49.5% 50%);
   transform: scale(1.54);
 }

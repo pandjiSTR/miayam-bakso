@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { ArrowLeft, ChartNoAxesCombined, ChevronRight, ClipboardList, Eye, EyeOff, ReceiptText, Settings2, Soup } from 'lucide-react'
-import logo from '../../../asset/logo/logo.png'
+import { ShopLogo } from '../catalog/ShopLogo'
+import { brand } from '../catalog/catalog'
+import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
 import { NotFound, PageState } from '@/components/PageState'
 import { Button } from '@/components/ui/button'
 import { admin, client } from './client'
@@ -23,14 +25,18 @@ const links = [
 ] as const
 
 function Login({denied}:{denied:boolean}) {
+  const shop = catalogStore(state => state.data?.shop)
+  useEffect(() => {
+    if (Date.now() - catalogStore.getState().updated > 30000) void refreshCatalog()
+  }, [])
   const [show,setShow]=useState(false)
   const [waiting,setWaiting]=useState(false)
   const [error,setError]=useState('')
   return <div className="owner owner-login">
     <section>
       <title>Masuk pemilik · Mie Ayam Bakso Pak Dodo</title>
-      <span className="owner-logo"><img className="brand-logo" src={logo} alt=""/></span>
-      <p className="eyebrow">Mie Ayam Bakso Pak Dodo</p>
+      <span className="owner-logo"><ShopLogo path={shop?.logo_path ?? null} /></span>
+      <p className="eyebrow" translate="no">{shop?.name ?? brand}</p>
       <h1>Masuk pemilik</h1>
       <form className="owner-form" onSubmit={async e=>{
         e.preventDefault()
@@ -128,8 +134,8 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
   return <div className="owner owner-shell">
     <nav aria-label="Navigasi pemilik">
       <div className="owner-brand">
-        <span className="owner-logo"><img className="brand-logo" src={logo} alt=""/></span>
-        <strong>Mie Ayam Bakso<br/>Pak Dodo</strong>
+        <span className="owner-logo"><ShopLogo path={settings.store.logo_path} /></span>
+        <strong translate="no">{settings.store.name}</strong>
       </div>
       {links.map(([path,label,Icon])=>
         <NavLink key={path} to={'/admin/'+path}>
@@ -139,11 +145,13 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
     </nav>
     <div className="owner-content">
       <header className="owner-bar">
-        <Link to="/admin/settings#layanan" className="owner-link" aria-label="Atur layanan toko">
+        <Link to="/admin/settings#layanan" className="owner-link" aria-label={opened?'Toko buka, atur layanan':'Toko tutup, atur layanan'}>
           <i data-on={opened}/>{opened?'Toko buka':'Toko tutup'}<ChevronRight size={17}/>
         </Link>
-        <Link to="/admin/orders" className="owner-count">{fresh} baru</Link>
-        <div aria-live="polite" className="owner-connection">
+        <Link to="/admin/orders" className="owner-count" aria-live="polite" aria-atomic="true">
+          <span>{fresh}<span className="sr-only"> pesanan</span> baru</span>
+        </Link>
+        <div role="status" className="owner-connection">
           {connection==='Terputus' ? <button onClick={retry}>Terputus · Coba lagi</button> : connection}
         </div>
       </header>

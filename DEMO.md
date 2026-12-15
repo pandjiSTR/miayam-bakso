@@ -1,6 +1,14 @@
 # Demo Mie Ayam Bakso Pak Dodo
 
-Versi 0.1.0 selesai diuji secara lokal pada 15 Desember 2026. Lihat [hasil U01–U38](TASKS.md#catatan-sesi). Layanan sudah dihentikan dan distribusi WSL proyek sudah dihapus. Katalog, pesanan dan login pemilik memerlukan backend yang aktif.
+## Demo online
+
+Buka [beranda pelanggan](https://miayam-bakso.vercel.app/) di HP dan [halaman pemilik](https://miayam-bakso.vercel.app/admin) di perangkat atau profil browser terpisah. Demo online menggunakan Supabase hosted dan dapat berjalan tanpa laptop pengembangan, WSL atau Docker.
+
+Sebelum presentasi, cek status buka, indikator **Tersambung** di halaman pemilik dan nilai awal **Ringkasan** untuk hari ini (WIB). Pastikan QRIS hanya menampilkan QR simulasi yang tidak dapat ditagih. Pakai data fiktif. Setiap pesanan tersimpan di database demo. Jika pengaturan toko diubah saat latihan, catat dan pulihkan nilai sebelumnya.
+
+## Lingkungan lokal yang diarsipkan
+
+Versi 0.1.0 selesai diuji secara lokal pada 15 Desember 2026. Lihat [hasil U01–U38](TASKS.md#catatan-sesi). Layanan WSL sudah dihentikan dan distribusi lokal dihapus. Langkah pemulihan berikut hanya untuk salinan lama di komputer asal.
 
 ## Memeriksa cadangan
 

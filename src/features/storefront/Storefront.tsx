@@ -1,5 +1,4 @@
-import logo from '../../../asset/logo/logo.png'
-import { endpoint } from '@/lib/warung'
+import { ShopLogo } from '../catalog/ShopLogo'
 import { ArrowDown } from 'lucide-react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
@@ -17,8 +16,7 @@ export function Storefront() {
         <div className="hero-photo">
           <img src="/images/sampul.jpg" width="1536" height="1024" fetchPriority="high" alt="Mi ayam bakso dengan sawi dan bawang goreng" />
           <div className="shop-logo">
-            <img className="brand-logo" src={shop.logo_path ? endpoint + '/storage/v1/object/public/product-photos/' + shop.logo_path : logo}
-              onError={e => { if (e.currentTarget.getAttribute('src') !== logo) e.currentTarget.src = logo }} width="1254" height="1254" alt="" />
+            <ShopLogo path={shop.logo_path} />
           </div>
           <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white">
             Foto ilustrasi

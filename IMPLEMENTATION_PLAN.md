@@ -1,6 +1,6 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
-**15 Desember 2026 · F9 final di lingkungan lokal · Backend diarsipkan**
+**16 Desember 2026 · Demo aktif di Vercel dan Supabase · Backend WSL diarsipkan**
 
 Acuan utama adalah [PRD v1.4](PRD.md) §1–11. [AGENTS.md](AGENTS.md) berisi panduan lintas sesi. [TASKS.md](TASKS.md) memuat status pekerjaan dan bukti penerimaan. Usulan di sini tidak mengubah PRD.
 
@@ -94,12 +94,20 @@ Versi langsung dikunci di [package.json](package.json) dan seluruh pohon npm di 
 
 ### Penerimaan dan penutupan F9 · 15 Desember 2026
 
-- Versi 0.1.0 lulus U01–U38 pada lingkungan lokal. Lihat [bukti dan batas pengujian](TASKS.md#catatan-sesi). Setelah penutupan lokal, pengguna meminta push ke GitHub dan penyiapan Supabase melalui dashboard. Vercel belum diminta. Gunakan migrasi dan seed demo bersih untuk hosted. Arsip privat tetap di perangkat.
+- Versi 0.1.0 lulus U01–U38 pada lingkungan lokal. Lihat [bukti dan batas pengujian](TASKS.md#catatan-sesi). Setelah penutupan lokal, pengguna meminta push ke GitHub dan menyiapkan Supabase serta Vercel melalui dashboard. Arsip privat tetap di perangkat.
 - Catatan F4–F8 menggambarkan lingkungan sebelum pembersihan. Setelah uji impor dan pemeriksaan kedua database, distribusi WSL dihapus dan fitur WSL dinonaktifkan. Docker tidak terpasang. [Panduan demo](DEMO.md) memuat persyaratan pemulihan dari arsip pribadi. Kode, aset dan Node lokal tetap tersedia.
 
 ### Tindak lanjut Supabase hosted
 
 Pengguna memilih organisasi Free dan region Singapore serta menangani aktivitas browser sendiri. Gunakan [panduan Supabase](SUPABASE.md) untuk proyek baru. SQL gabungan dibuat dari migrasi dan seed lokal. Pisahkan konfigurasi hosted dari WSL lewat `.env.hosted.local`. Fungsi `warung` mendukung kunci server bawaan hosted serta JWT service_role lokal. Lihat [status verifikasi](TASKS.md#github-dan-supabase-hosted) sebelum menganggap layanan siap.
+
+### Produksi Vercel · 16 Desember 2026
+
+[Website](https://miayam-bakso.vercel.app/) dan [halaman pemilik](https://miayam-bakso.vercel.app/admin) memakai Supabase hosted. GitHub melaporkan deployment berhasil untuk `74700b3`. Pemeriksaan produksi melalui terminal mencakup aset, HTTPS, respons SPA, header privasi dan API dengan origin Vercel. Periksa [catatan sesi](TASKS.md#catatan-sesi) untuk cakupan pengujian browser. Perubahan pada cabang utama dapat memperbarui demo publik.
+
+### Finalisasi F10–F12 · 16 Desember 2026
+
+Pengguna menyetujui Playwright terisolasi, commit dan push ke main setelah uji lokal. F10 menyelaraskan identitas toko dan aksesibilitas pelanggan serta admin. F11 memeriksa produksi tanpa login asli atau penjualan baru. F12 melengkapi dokumentasi, latihan dan materi presentasi. Pertahankan jadwal, metode bayar dan aset yang dipilih pemilik. Nilai D3 merupakan nilai awal. Bedakan bukti uji lokal, simulasi antarmuka dan pemeriksaan pada domain publik.
 
 ### Hasil pemeriksaan visual
 

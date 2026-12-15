@@ -94,7 +94,7 @@ export function Checkout() {
         <div className="order-layout">
           <fieldset className="min-w-0" disabled={busy}>
             <section className="order-section">
-              <div className="between"><h2>Layanan</h2><Link className="text-action" to="/cart">Ubah</Link></div>
+              <div className="between"><h2>Layanan</h2><Link className="text-action" to="/cart" aria-label="Ubah layanan">Ubah</Link></div>
               <p>{serviceNames[service]}</p>
             </section>
             <section className="order-section">
@@ -118,7 +118,7 @@ export function Checkout() {
             </section>
             {service === 'delivery' && shop.delivery && <Delivery addressError={destination.confirmed ? errors.address : ''} />}
             <section className="order-section">
-              <div className="between"><h2>Pesanan</h2><Link className="text-action" to="/cart">Ubah</Link></div>
+              <div className="between"><h2>Pesanan</h2><Link className="text-action" to="/cart" aria-label="Ubah pesanan">Ubah</Link></div>
               {lines.map((line, i) => <LineSummary line={line} key={i} compact />)}
             </section>
             <section className="order-section">
