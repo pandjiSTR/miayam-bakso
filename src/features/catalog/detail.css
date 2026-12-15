@@ -1,0 +1,111 @@
+html:has(dialog.detail[open]) {
+  overflow: hidden;
+}
+
+.detail {
+  color: var(--foreground);
+  background: white;
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 34rem);
+  max-width: none;
+  max-height: none;
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+}
+.detail::backdrop { background: rgb(16 12 10 / 48%); }
+.detail-body {
+  max-height: min(94dvh, 62rem);
+  display: flex;
+  flex-direction: column;
+}
+.detail-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+}
+.detail-image {
+  aspect-ratio: 1.8;
+  max-height: 32dvh;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--muted);
+}
+.detail-image[data-kind="drink"] {
+  aspect-ratio: 1.5;
+  max-height: none;
+}
+.detail-group {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.detail-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.45rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.detail-group legend + * { clear: both; }
+.noodle-switch {
+  display: flex;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+}
+.noodle-switch button { flex: 1; }
+.options {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.options button, .noodle-switch button {
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 6px 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #d2d2d5;
+}
+.detail button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--primary);
+  border-color: #ffcbd1;
+  font-weight: 800;
+}
+.detail-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+.detail-actions > button { flex: 1; padding-inline: 6px; min-height: 50px; }
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.quantity output { min-width: 1.5rem; text-align: center; }
+.quantity button { width: 44px; height: 48px; display: grid; place-items: center; border-radius: 12px; }
+.quantity button:disabled { color: #999; }
+@media (max-width: 390px) {
+  .detail-actions { gap: 8px; padding-inline: 12px; }
+  .detail-actions > button { font-size: 0.875rem; }
+  .options button { font-size: 0.875rem; padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detail[open] { animation: open-panel 200ms ease-out; }
+  @keyframes open-panel { from { transform: translateY(100%); } }
+}

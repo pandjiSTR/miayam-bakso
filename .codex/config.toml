@@ -1,0 +1,17 @@
+# Konfigurasi Codex khusus proyek. Gunakan Chrome terisolasi tanpa profil pribadi.
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.87", "--headless", "--isolated", "--browser", "chrome"]
+startup_timeout_sec = 45
+
+# Kueri dokumentasi publik saja. Jangan simpan API key di berkas ini.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+enabled_tools = ["resolve-library-id", "query-docs"]
+
+# F4 saja. Ganti YOUR_PROJECT_REF dengan referensi proyek pengembangan ini
+# sebelum mengaktifkan dan masuk melalui OAuth. Pertahankan batas baca saja.
+[mcp_servers.supabase]
+enabled = false
+url = "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database"
+enabled_tools = ["list_tables", "list_extensions", "list_migrations"]

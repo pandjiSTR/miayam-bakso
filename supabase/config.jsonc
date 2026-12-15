@@ -1,0 +1,30 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "mie-ayam-bakso-pak-dodo",
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": ["api"],
+    "extra_search_path": ["extensions"]
+  },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5173",
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false
+  },
+  "storage": {
+    "enabled": true,
+    "file_size_limit": "5MiB"
+  },
+  "realtime": { "enabled": true },
+  "functions": { "warung": { "verify_jwt": false } },
+  "analytics": { "enabled": false }
+}

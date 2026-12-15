@@ -1,0 +1,64 @@
+import { z } from 'zod'
+import { money } from '../../lib/warung.ts'
+import { catalogSchema, methodSchema } from '../catalog/catalog.ts'
+import { receiptSchema } from '../orders/localOrders.ts'
+
+const nullable = z.string().nullable()
+export const settingsSchema = z.object({
+  store: catalogSchema.shape.store.extend({mode:z.enum(['open','closed','scheduled'])}),
+  rates: catalogSchema.shape.rates,
+  methods: z.array(z.object({
+    method:methodSchema, enabled:z.boolean(), qr_path:nullable,
+    bank_name:nullable,account_name:nullable,account_number:nullable,
+  })),
+  active:z.int(),
+})
+export const adminCatalog = catalogSchema.extend({
+  categories:z.array(catalogSchema.shape.categories.element.extend({sort_order:z.int()})),
+  options:z.array(z.object({id:z.uuid(),name:z.string(),group_name:z.enum(['noodle','garnish'])})),
+})
+const fields = receiptSchema.shape
+export const queueSchema = z.array(z.object({
+  id:z.uuid(),order_no:fields.order_no, created_at:fields.created_at,
+  customer_name:nullable,service:fields.service,status:fields.status,method:fields.method,
+  total:money,qty:z.int().positive(),payment_status:fields.payment_status,channel:z.enum(['web','pos']),
+}))
+export const detailSchema = receiptSchema.extend({
+  id:z.uuid(), channel:z.enum(['web','pos']), change:money.nullable(), phone:nullable, customer_name:nullable,
+  events:z.array(z.object({event_type:z.string(),new_value:z.string(),reason:nullable})),
+})
+export type Settings = z.infer<typeof settingsSchema>
+export type Products = z.infer<typeof adminCatalog>
+export type Entry = z.infer<typeof queueSchema>[number]
+export type Detail = z.infer<typeof detailSchema>
+export const statusLabel = {
+  new:'Baru', preparing:'Diproses', ready:'Siap', delivering:'Diantar',
+  completed:'Selesai', cancelled:'Dibatalkan',
+}
+export const paymentLabel = {
+  unpaid:'Belum dibayar',pending_review:'Menunggu verifikasi',paid:'Lunas',
+  refund_due:'Perlu pengembalian',refunded:'Dikembalikan',
+}
+
+export function nextAction(order: Pick<Entry,'status'|'service'|'method'|'payment_status'>) {
+  const {status,service,method,payment_status:payment} = order
+  if (status === 'cancelled') return payment === 'refund_due' ? 'Catat pengembalian' : 'Lihat rincian'
+  if (status === 'completed') return 'Lihat rincian'
+  if (payment === 'pending_review') return 'Periksa pembayaran'
+  if (method !== 'cash' && payment !== 'paid') return 'Lihat pembayaran'
+  if (status === 'new') return 'Mulai siapkan'
+  if (status === 'preparing') return 'Tandai siap'
+  if (status === 'ready' && service === 'delivery') return 'Mulai antar'
+  return payment === 'paid' ? 'Selesaikan' : 'Terima tunai'
+}
+
+export function invalidRate(rates: Settings['rates']) {
+  return rates.findIndex((r,i) => !Number.isSafeInteger(r.min_m) || !Number.isSafeInteger(r.max_m)
+    || r.min_m !== (rates[i-1]?.max_m ?? 0) || r.max_m <= r.min_m ||
+    !Number.isSafeInteger(r.fee) || r.fee < 0)
+}
+
+export function phoneLink(raw:string|null) {
+  const phone = raw?.replace(/[\s()+-]/g,'').replace(/^0/,'62')
+  return phone && /^628\d{7,12}$/.test(phone) ? 'https://wa.me/'+phone : null
+}

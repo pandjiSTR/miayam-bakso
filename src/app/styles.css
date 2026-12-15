@@ -1,0 +1,72 @@
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "tailwindcss" source(none);
+@source "../**/*.{ts,tsx}";
+
+:root {
+  --background: #fff;
+  --foreground: #161616;
+  --primary: #b90000;
+  --primary-foreground: #fff;
+  --muted: #f2f2f4;
+  --muted-foreground: #52525b;
+  --accent: #ffe5e9;
+  --accent-foreground: var(--primary);
+  --border: #e4e4e7;
+  --input: #a1a1aa;
+  --ring: var(--primary);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 4px;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+
+  button, a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(185 0 0 / 12%);
+  }
+
+  h1, h2, h3 {
+    @apply text-balance font-extrabold;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+/* D5 — Pangkas bidang hitam di luar lingkaran merah tanpa menyunting PNG. */
+.brand-logo {
+  clip-path: circle(32.4% at 49.5% 50%);
+  transform: scale(1.54);
+}

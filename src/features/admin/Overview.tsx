@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { ChevronRight, ClipboardList } from 'lucide-react'
+import { Area, AreaChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { formatDateWib, formatTimeWib, formatRupiah as rp } from '@/lib/format'
+import { Button } from '@/components/ui/button'
+import { serviceNames } from '../cart/estimate'
+import { admin } from './client'
+import { OrderPanel } from './Orders'
+import { dailyRevenue, hourlyRevenue, dateRange, periods, reportSchema, todayWib, type Period, type Range, type Report } from './sales'
+import { Retry } from './shared'
+import { useRemote } from './useRemote'
+import './overview.css'
+
+const colors=['#b90000','#233955','#d68719']
+const methods={cash:'Tunai',qris:'QRIS',transfer:'Transfer'}
+const shortDate=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:'Asia/Jakarta'})
+const compact=new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1})
+
+type Props={version:number;active:number|undefined}
+
+function Distribution({title,entries}:{title:string;entries:[string,number][]}) {
+  const rows=entries.map(([name,value],i)=>({name,value,fill:colors[i]}))
+  const total=rows.reduce((n,x)=>n+x.value,0)
+  return <section className="report-box">
+    <h2>{title}</h2>
+    <div className="distribution">
+      <div className="donut" aria-hidden="true">
+        <PieChart width={114} height={114} accessibilityLayer={false}>
+          <Pie data={rows} dataKey="value" innerRadius={38} outerRadius={54} startAngle={90}
+            endAngle={-270} isAnimationActive={false} strokeWidth={2}/>
+        </PieChart>
+        <strong>{total}</strong>
+      </div>
+      <dl>{rows.map(row=><div key={row.name} className="owner-row">
+        <dt><i style={{backgroundColor:row.fill}}/>{row.name}</dt><dd>{row.value}</dd>
+      </div>)}</dl>
+    </div>
+  </section>
+}
+
+function Trend({report,range}:{report:Report;range:Range}) {
+  const single=range.from===range.to
+  const rows=single?hourlyRevenue(report.hourly,range.from).map(row=>({...row,description:row.label+' WIB'})):
+    dailyRevenue(report.trend,range).map(row=>({
+      ...row,label:shortDate.format(new Date(row.day)),description:formatDateWib(new Date(row.day)),
+    }))
+  return <section className="report-box">
+    <h2>Tren omzet</h2>
+    <p className="owner-sub">{single?'Per jam WIB':'Per hari'} · Tanpa ongkir</p>
+    <div className="trend">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={rows} margin={{left:0,right:16,top:12,bottom:0}}>
+          <defs><linearGradient id="omzet" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#b90000" stopOpacity=".2"/>
+            <stop offset="100%" stopColor="#b90000" stopOpacity=".01"/>
+          </linearGradient></defs>
+          <CartesianGrid vertical={false} strokeDasharray="4 4"/>
+          <XAxis dataKey="label" minTickGap={22} tickLine={false} axisLine={false} fontSize={12}/>
+          <YAxis width={54} tickFormatter={v=>compact.format(Number(v))} tickLine={false} axisLine={false} fontSize={12}/>
+          <Tooltip formatter={value=>rp(Number(value))}/>
+          <Area dataKey="revenue" name="Omzet" type="linear" dot={rows.length<10}
+            stroke="#b90000" strokeWidth={2.5} fill="url(#omzet)" isAnimationActive={false}/>
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+    <details><summary>{single?'Angka per jam':'Angka per tanggal'}</summary>
+        <dl>{rows.map(row=><div key={row.description} className="owner-row">
+          <dt>{row.description}</dt><dd>{rp(row.revenue)}</dd>
+        </div>)}</dl>
+      </details>
+  </section>
+}
+
+function Rankings({items}:{items:Report['products']}) {
+  const max=items[0]?.units || 1
+  return <section className="report-box">
+    <h2>Penjualan produk</h2><p className="owner-sub">Jumlah unit terjual</p>
+    <ol className="ranking">{items.map(p=><li key={p.product_id}>
+      <div className="owner-row"><span>{p.name}</span><strong>{p.units}</strong></div>
+      <div><i style={{width:(100*p.units/max)+'%'}}/></div>
+    </li>)}</ol>
+  </section>
+}
+
+function Sales({range,version,active}:Props & {range:Range}) {
+  const {data:r,error,refresh}=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',range,signal)),version)
+  const [id,select]=useState('')
+  if(error) return <Retry error={error} retry={refresh}/>
+  if(!r) return <p role="status">Memuat ringkasan…</p>
+  return <>
+    <dl className="sales-metrics">
+      <div><dt>Omzet</dt><dd>{rp(r.revenue)}</dd></div>
+      <div><dt>Transaksi</dt><dd>{r.transactions}</dd></div>
+      <div><dt>Porsi makanan</dt><dd>{r.food_qty}</dd></div>
+      <div><dt>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd></div>
+      <div><dt>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd></div>
+    </dl>
+    <Link to="/admin/orders" className="sales-active">
+      <ClipboardList size={20}/>{active??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
+    </Link>
+    {!r.transactions?<div className="owner-empty">
+      <h2>Belum ada transaksi pada periode ini</h2>
+      <p className="owner-sub">Hanya transaksi yang selesai dan lunas yang masuk laporan.</p>
+    </div>:<>
+      <div className="charts">
+        <Trend report={r} range={range}/>
+        <Rankings items={r.products}/>
+        <Distribution title="Metode pembayaran" entries={([
+          'cash','qris','transfer',
+        ] as const).map(m=>[methods[m],r.methods[m]??0])}/>
+        <Distribution title="Layanan" entries={([
+          'dine_in','pickup','delivery',
+        ] as const).map(s=>[serviceNames[s],r.services[s]??0])}/>
+      </div>
+      <section className="sales-list">
+        <h2>Rincian transaksi</h2>
+        <p className="owner-sub">Total termasuk ongkir · Waktu selesai dalam WIB</p>
+        {r.orders.map(o=>{
+          const time=new Date(o.completed_at)
+          return <button key={o.id} onClick={()=>select(o.id)} aria-haspopup="dialog">
+            <span><strong>#{o.order_no} · {o.channel==='pos'?'Kasir':'Web'}</strong>
+              <small>{formatDateWib(time)} · {formatTimeWib(time)}</small></span>
+            <span>{serviceNames[o.service]} · {methods[o.method]}</span>
+            <strong>{rp(o.total)}</strong><ChevronRight size={18}/>
+          </button>
+        })}
+      </section>
+      {id && <OrderPanel mode="history" version={0} id={id} close={()=>select('')}/>}
+    </>}
+  </>
+}
+
+export default function Overview(props:Props) {
+  const [today,setToday]=useState(()=>todayWib())
+  const [period,choose]=useState<Period>('Hari ini')
+  const [custom,setCustom]=useState({from:today,to:today})
+  const [dates,change]=useState(custom)
+  useEffect(()=>{
+    function sync(){setToday(todayWib())}
+    const timer=window.setInterval(sync,30000)
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
+  },[])
+  const range=dateRange(period,today,custom)
+  const invalid=dates.from.length!==10 || dates.to.length!==10 || dates.from>dates.to
+  return <div className="report-page">
+    <title>Ringkasan · Mie Ayam Bakso Pak Dodo</title>
+    <div className="owner-heading"><h1>Ringkasan</h1></div>
+    <div className="sales-period" role="group" aria-label="Periode laporan">
+      {periods.map(p=><button key={p} aria-pressed={p===period} onClick={()=>choose(p)}>{p}</button>)}
+    </div>
+    {period==='Kustom' && <form className="owner-form sales-dates" onSubmit={e=>{e.preventDefault();if(!invalid)setCustom(dates)}}>
+      <label>Dari tanggal<input type="date" value={dates.from} required onChange={e=>change({...dates,from:e.target.value})}/></label>
+      <label>Sampai tanggal<input type="date" value={dates.to} required onChange={e=>change({...dates,to:e.target.value})}/></label>
+      <Button type="submit" disabled={invalid}>Terapkan</Button>
+      {invalid && <p role="alert" className="owner-alert">Lengkapi tanggal dan pastikan tanggal akhir tidak mendahului tanggal awal.</p>}
+    </form>}
+    <p className="owner-sub sales-caption">{formatDateWib(new Date(range.from))}
+      {range.from!==range.to && ' – '+formatDateWib(new Date(range.to))} · WIB</p>
+    <Sales key={range.from+range.to} range={range} {...props}/>
+  </div>
+}
