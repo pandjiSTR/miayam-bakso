@@ -5,8 +5,8 @@
 ## Finalisasi 16 Desember 2026
 
 - [x] **F10.** Audit UI dan aksesibilitas, konsistensi identitas toko, pengujian lima lebar dan regresi lokal.
-- [ ] **F11 · Sedang dikerjakan.** Uji versi produksi dari GitHub sesudah build lokal lulus. Pisahkan pengujian browser publik dari simulasi admin, tanpa transaksi baru di produksi.
-- [ ] **F12.** Perbarui README, siapkan laporan uji, panduan demonstrasi serta materi presentasi. Verifikasi berkas dan commit akhir.
+- [x] **F11.** Vercel menerbitkan `a9e2e4f`. Seluruh 26 berkas identik dengan build lokal. Dua belas rute, HTTPS, header status privat, katalog, ongkir dan penolakan akses tanpa sesi atau token lulus. Playwright MCP pada lima lebar menguji menu, detail, fokus dan login. Pada 390 px, Info Toko dan riwayat kosong tampil, dua isian berbeda terpisah di keranjang, kelima rute pemilik meminta login. Tanpa galat konsol, login asli atau transaksi produksi baru.
+- [x] **F12.** [README](README.md), [laporan pengujian](docs/VERIFIKASI.md), [demo lima menit](DEMO.md), [PowerPoint](docs/Presentasi-Pak-Dodo.pptx) dan [PDF](docs/Presentasi-Pak-Dodo.pdf) telah diperiksa. Gunakan pemeriksaan perangkat dan layanan di bawah ini sebelum acara.
 
 ## GitHub dan Supabase hosted
 
@@ -214,6 +214,8 @@ Setiap nomor mengacu pada skenario dan hasil yang diharapkan di PRD. Angka fase 
 
 | Tanggal | Fase dan versi | Hasil dan bukti | Berikutnya |
 |---|---|---|---|
+| 16 Desember 2026 | F12 · Materi akademik | Cakupan 38 ID penerimaan dan tautan lokal diperiksa. PowerPoint membuka 8 slide dengan catatan pembicara. Hasil ekspor PDF diperiksa per halaman, teks dan dua tautan demo cocok. Kontras label foto, indikator dan cuplikan laporan diperbaiki. Lint, 31/31 tes, pemeriksaan tipe dan build diulang dan lulus. | Gunakan panduan demo dan cek perangkat asli sebelum acara. |
+| 16 Desember 2026 | F11 · Vercel | GitHub main dan Vercel berhasil pada `a9e2e4f`. Playwright MCP publik memeriksa lima lebar layar. Uji ongkir dua porsi 1,7 km Rp8.000, satu porsi dan 4,1 km ditolak. Hasil browser dan HTTP ada di [laporan](docs/VERIFIKASI.md). | Login pemilik asli, GPS fisik, Realtime dan perubahan laporan produksi di luar pemeriksaan publik. |
 | 16 Desember 2026 | F10 · UI | Logo dari profil toko di beranda, login dan navigasi pemilik. Gambar pengganti, nama panjang, kontrol keranjang, label checkout, perubahan penghitung dan koneksi. Playwright MCP pada build lokal dengan katalog hosted, fokus pulih setelah Escape. Chromium terisolasi dengan Auth, Realtime, peta dan API simulasi pada 360, 390, 768, 1280 dan 1440 px. U01–U02, U05, U16–U17, U20, dan U23 diuji sebagian sesuai layar. Memuat, kosong, gagal, coba lagi, detail, checkout, draf kasir, produk, pengaturan dan laporan. Tanpa luapan atau galat tak terduga. ESLint, 31/31 tes, typecheck, build dan test:db dengan 12 migrasi lulus | Uji produksi tanpa transaksi dan tanpa sesi pemilik asli |
 | 16 Desember 2026 | Vercel · GitHub main 74700b3 | GitHub melaporkan Vercel sukses. HTTP 308 ke HTTPS, HSTS aktif. Dua belas rute HTTP 200 dengan HTML SPA identik. Rute status simulasi mengirim no-referrer dan private, no-store. Tipe berkas benar dan SHA-256 sama dengan build lokal untuk 26/26 berkas. URL dan kunci publik sesuai, pemindaian JS tidak menemukan pola kunci server | Pengujian melalui terminal. Belum memeriksa tampilan dan interaksi browser pada domain produksi |
 | 16 Desember 2026 | Supabase · Origin Vercel | OPTIONS 204, katalog dan pengaturan Auth 200. Sembilan produk unik, tiga kategori, empat tarif. Permintaan tanpa sesi admin atau tanpa token tamu ditolak 403. Dua porsi pada 1,7 km Rp8.000, satu porsi dan 4,1 km ditolak 409. Saat diuji toko tutup, jam 12.00–23.59 WIB, tunai dan QRIS aktif. Tanpa penulisan pesanan | Periksa QR simulasi dan status buka menjelang demo. Hasil U01–U38 lokal tetap dicatat terpisah |

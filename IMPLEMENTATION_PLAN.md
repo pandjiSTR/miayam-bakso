@@ -109,6 +109,8 @@ Pengguna memilih organisasi Free dan region Singapore serta menangani aktivitas 
 
 Pengguna menyetujui Playwright terisolasi, commit dan push ke main setelah uji lokal. F10 menyelaraskan identitas toko dan aksesibilitas pelanggan serta admin. F11 memeriksa produksi tanpa login asli atau penjualan baru. F12 melengkapi dokumentasi, latihan dan materi presentasi. Pertahankan jadwal, metode bayar dan aset yang dipilih pemilik. Nilai D3 merupakan nilai awal. Bedakan bukti uji lokal, simulasi antarmuka dan pemeriksaan pada domain publik.
 
+[Laporan pengujian](docs/VERIFIKASI.md) memetakan skenario PRD §9 ke lingkungan pengujiannya. [Panduan presentasi](DEMO.md) menyediakan alur demonstrasi tanpa transaksi baru, [PowerPoint](docs/Presentasi-Pak-Dodo.pptx) dengan catatan pembicara serta [PDF](docs/Presentasi-Pak-Dodo.pdf) untuk dibuka tanpa jaringan.
+
 ### Hasil pemeriksaan visual
 
 - [reference-home.png](reference-home.png) berukuran 724 × 2172. Foto mi hangat memenuhi bagian atas, logo pada bidang putih di kiri atas. Status bertitik hijau, judul tebal dua baris, deskripsi abu, tombol merah lebar, pemilih layanan abu muda dengan pilihan putih, kategori bergaris merah, foto membulat dan tombol tambah bundar. Gambar memperlihatkan satu halaman panjang. Empat kartu contoh berkembang menjadi sembilan sesuai §2. Status, jam dan radius berasal dari konfigurasi.
