@@ -1,6 +1,11 @@
 import { z } from 'zod'
 import { endpoint, money } from '../../lib/warung.ts'
 
+export const chickenCategory = '10000000-0000-4000-8000-000000000001'
+export function chickenOption(option:{id:string;name:string}) {
+  return option.id==='20000000-0000-4000-8000-000000000001' || option.id==='20000000-0000-4000-8000-000000000006'
+    || ['sawi','bawang goreng'].includes(option.name.toLowerCase())
+}
 export const brand = 'Mie Ayam Bakso Pak Dodo'
 export const methodSchema = z.enum(['qris', 'transfer', 'cash'])
 const photoFiles: Record<string, string> = {
@@ -46,7 +51,10 @@ export function parseCatalog(value: unknown) {
     shop, categories: ['Semua', ...categories.map(c => c.name)], rates, methods,
     products: categories.flatMap(c => products.filter(p => p.category_id === c.id && p.kind === c.kind)
       .map(p => ({
-        ...p, category: c.name, paperBowlFee: store.paper_bowl_fee,
+        ...p, category: c.name,
+        options: c.id === chickenCategory || c.name.toLowerCase()==='mi ayam'
+          ? p.options.filter(chickenOption) : p.options,
+        paperBowlFee: store.paper_bowl_fee,
         photo: productPhoto(p.code, p.photo_path),
       }))),
   }

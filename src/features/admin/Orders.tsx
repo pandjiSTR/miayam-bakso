@@ -5,6 +5,7 @@ import { formatDateWib, formatRupiah, formatTimeWib } from '@/lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { amount, detail } from '../orders/localOrders'
+import { OrderMessages, PaymentProof } from '../orders/OrderMessages'
 import { CashInput } from './CashInput'
 import { admin } from './client'
 import { detailSchema, nextAction, paymentLabel, phoneLink, queueSchema, statusLabel, type Detail, type Entry } from './model'
@@ -124,11 +125,15 @@ export function OrderPanel(props:OrderPanelProps) {
         {o.service==='delivery' && <div className="owner-row">Ongkir<span>{formatRupiah(o.delivery_fee)}</span></div>}
         <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>
       </section>
-      <p className="owner-sub">Simulasi pembayaran · {methodName(o.method,o.service)}</p>
+      <p className="owner-sub">Pembayaran · {methodName(o.method,o.service)}</p>
       {o.instructions.bank_name && <p>{o.instructions.bank_name} · {o.instructions.account_name} · {o.instructions.account_number}</p>}
       {o.change!==null && <p>Kembalian {formatRupiah(o.change)}</p>}
+      {o.channel==='web' && <PaymentProof owner order={o} refresh={reload}
+        request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
       {props.mode!=='history' && <DetailActions order={o} paymentOnly={props.mode==='payment'}
-        done={props.mode==='payment'?props.done:()=>{props.refresh();close()}} refresh={reload}/>} 
+        done={props.mode==='payment'?props.done:()=>{props.refresh();close()}} refresh={reload}/>}
+      {o.channel==='web' && props.mode!=='payment' && <OrderMessages key={o.id} owner order={o} refresh={reload}
+        request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
     </>}
   </Panel>
 }
@@ -186,6 +191,8 @@ function Queue({active,failed,version,tab,search,review,select}: QueueProps & {
           </p></div>
         <div className="owner-row">{serviceNames[o.service]}<PayStatus order={o}/></div>
         <div className="owner-row"><p>{o.qty} item · {methodName(o.method,o.service)}</p><strong>{formatRupiah(o.total)}</strong></div>
+        {tab==='active' && o.awaiting_reply && <strong className="text-primary">Pesan pelanggan menunggu balasan</strong>}
+        {o.rating && <strong>★ {o.rating} dari 5</strong>}
         <div className="owner-row"><strong>{statusLabel[o.status]}</strong>
           <Button onClick={()=>select(o.id)} aria-haspopup="dialog">{nextAction(o)}</Button>
         </div>

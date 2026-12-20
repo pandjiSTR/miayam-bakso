@@ -10,7 +10,14 @@ const item = z.object({
   selected_options: z.array(z.object({name:z.string()})), note: z.string().nullable(),
   noodle_choice: z.enum(['with','without']).nullable(), packaging: z.enum(['none','plastic','paper_bowl']),
 })
+export const messageSchema = z.object({
+  id:z.uuid(), sender:z.enum(['guest','admin']), kind:z.enum(['chat','proof','review']),
+  body:z.string().max(500), has_photo:z.boolean(), rating:z.int().min(1).max(5).nullable(),
+  created_at:z.iso.datetime({offset:true}),
+})
+export type OrderMessage = z.infer<typeof messageSchema>
 export const receiptSchema = z.object({
+  messages:z.array(messageSchema).optional(),
   order_no: z.string(), created_at: z.iso.datetime({offset:true}), service, method: methodSchema,
   status: z.enum(['new','preparing','ready','delivering','completed','cancelled']),
   payment_status: z.enum(['unpaid','pending_review','paid','refund_due','refunded']),
@@ -113,7 +120,7 @@ export function amount(i: Order['items'][number]) {
 
 export function summary(order: Order) {
   return [
-    'Simulasi pembayaran · Pesanan ' + order.order_no,
+    'Pesanan ' + order.order_no,
     serviceNames[order.service],
     ...order.items.map(i => [i.qty + ' × ' + i.product_name, detail(i), formatRupiah(amount(i))]
       .filter(Boolean).join(' · ')),

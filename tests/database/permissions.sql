@@ -1,7 +1,7 @@
 \echo F5 | Hak EXECUTE minimum, perubahan kasir, panel admin dan tarif atomik
 do $$
 begin
-  assert (select count(*)=13 and bool_and(
+  assert (select count(*)=16 and bool_and(
     has_function_privilege('service_role',oid,'EXECUTE') and
     not has_function_privilege('anon',oid,'EXECUTE') and
     not has_function_privilege('authenticated',oid,'EXECUTE')

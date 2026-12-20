@@ -5,7 +5,7 @@ export const client = endpoint && publicKey ? createClient(endpoint,publicKey,{
   auth: {detectSessionInUrl:false, storageKey:'pak-dodo.owner.'+endpoint},
 }) : null
 
-type Operation = 'list_orders' | 'get_admin_order' | 'set_payment_status' | 'set_order_status'
+type Operation = 'admin_message' | 'list_orders' | 'get_admin_order' | 'set_payment_status' | 'set_order_status'
   | 'save_settings' | 'save_catalog' | 'create_pos_sale' | 'get_sales_summary'
 
 export function message(error:unknown) {

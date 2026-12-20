@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-type Operation = 'get_catalog' | 'quote_delivery' | 'create_order' | 'get_guest_order' | 'report_payment'
+type Operation = 'guest_message' | 'get_reviews' | 'get_catalog' | 'quote_delivery' | 'create_order' | 'get_guest_order' | 'report_payment'
 
 export async function api(op: Operation, body: object = {}, token?: string, signal?: AbortSignal): Promise<unknown> {
   return requestEdge(op,body,token ? { 'X-Order-Token': token } : {},signal)

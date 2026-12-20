@@ -104,6 +104,8 @@ declare
   saved jsonb;
   target jsonb;
   pr uuid;
+  attachment jsonb := jsonb_build_object('id',gen_random_uuid(),'photo',
+    encode(decode('ffd8ff'||repeat('00',100)||'ffd9','hex'),'base64'));
 begin
   assert private.rate(1500)=8000 and (select paper_bowl_fee=1500 from private.store_settings);
   perform api.save_settings('{"action":"operations","mode":"open","delivery_enabled":true}',a);
@@ -113,14 +115,25 @@ begin
   target := jsonb_build_object('order_id',saved->>'id');
   perform api.save_settings('{"action":"payment","method":"transfer","enabled":false}',a);
   assert api.get_guest_order('{}',token)#>>'{instructions,account_number}'='0001';
-  assert api.report_payment('{}',token)->>'payment_status'='pending_review';
+  begin
+    perform api.report_payment(attachment||'{"photo":"AAAA"}',token);
+    assert false;
+  exception when check_violation then null; end;
+  assert api.get_guest_order('{}',token)->>'payment_status'='unpaid';
+  perform api.report_payment(attachment,token);
+  perform api.report_payment(attachment,token);
+  assert api.get_guest_order('{}',token)->>'payment_status'='pending_review';
+  assert jsonb_array_length(api.get_admin_order(target,a)->'messages')=1;
+  assert api.get_admin_order(target,a)#>>'{messages,0,kind}'='proof';
+  assert decode(api.admin_message(target||jsonb_build_object('kind','image','id',attachment->>'id'),a)->>'photo','base64')
+    = decode(attachment->>'photo','base64');
   assert jsonb_array_length(api.list_orders('{"review":true}',a))=1;
   begin
     perform api.set_order_status(target||'{"expected":"new","status":"preparing"}',a);
     assert false;
   exception when raise_exception then null; end;
   perform api.set_payment_status(target||'{"expected":"pending_review","status":"unpaid"}',a);
-  perform api.report_payment('{}',token);
+  perform api.report_payment(attachment||jsonb_build_object('id',gen_random_uuid()),token);
   perform api.set_payment_status(target||'{"expected":"pending_review","status":"paid"}',a);
   saved := api.set_order_status(target||'{"expected":"new","status":"cancelled","reason":"Simulasi"}',a);
   assert saved->>'payment_status'='refund_due';

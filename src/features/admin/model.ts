@@ -19,6 +19,7 @@ export const adminCatalog = catalogSchema.extend({
 })
 const fields = receiptSchema.shape
 export const queueSchema = z.array(z.object({
+  awaiting_reply:z.boolean().optional(), rating:z.int().min(1).max(5).nullish(),
   id:z.uuid(),order_no:fields.order_no, created_at:fields.created_at,
   customer_name:nullable,service:fields.service,status:fields.status,method:fields.method,
   total:money,qty:z.int().positive(),payment_status:fields.payment_status,channel:z.enum(['web','pos']),

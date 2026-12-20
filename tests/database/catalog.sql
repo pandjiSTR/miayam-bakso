@@ -11,7 +11,8 @@ begin
     and jsonb_object_agg(code, price) =
     '{"MA01":13000,"MA02":16000,"MA03":17000,"MA04":32000,"BK01":16000,
       "BK02":16000,"BK03":25000,"MN01":3000,"MN02":5000}'::jsonb from private.products);
-  assert (select count(*) = 49 and bool_and(default_selected = (code like 'MA%' and o.name = 'Sawi'))
+  assert (select count(*) = 29 and bool_and(default_selected = (code like 'MA%' and o.name = 'Sawi'))
+    and bool_and(code not like 'MA%' or o.name in ('Sawi','Bawang goreng'))
     from private.product_options po join private.products p on p.id = po.product_id
     join private.options o on o.id = po.option_id);
   assert (select count(*) = 3 and bool_and(enabled = (method = 'cash')) from private.payment_methods);
@@ -28,6 +29,8 @@ select pg_temp.reject($q$update private.products set archived_at = now()$q$);
 select pg_temp.reject($q$update private.products set noodle_choice_required = true where kind = 'drink'$q$);
 select pg_temp.reject($q$insert into private.product_options (product_id, option_id)
   select p.id,o.id from private.products p cross join private.options o where p.kind = 'drink' limit 1$q$,'23503');
+select pg_temp.reject($q$insert into private.product_options(product_id,option_id)
+  select id,'20000000-0000-4000-8000-000000000007' from private.products where code='MA01'$q$,'P0001');
 select pg_temp.reject($q$update private.store_settings set id = 2$q$);
 select pg_temp.reject($q$delete from private.store_settings$q$);
 select pg_temp.reject($q$update private.store_settings set lat = 0$q$);
@@ -57,7 +60,7 @@ begin
   assert (select count(*) = 9 from private.products);
   assert (select count(*) = 3 from private.categories);
   assert (select count(*) = 7 from private.options);
-  assert (select count(*) = 42 from private.product_options);
+  assert (select count(*) = 27 from private.product_options);
   assert (select count(*) = 2 and sum(fee) = 16000 from private.delivery_rates);
   assert (select price = 14000 and not available from private.products where code = 'MA01');
   assert (select paper_bowl_fee = 2500 and mode = 'closed' from private.store_settings);

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Copy, Download, MessageCircle } from 'lucide-react'
+import { Check, Copy, Download, MessageCircle } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { OrderMessages, PaymentProof } from './OrderMessages'
 import { formatRupiah } from '@/lib/format'
 import { api, ApiError, endpoint } from '@/lib/warung'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
@@ -61,33 +61,21 @@ function QrImage({url,retry}: {url: string | null | undefined; retry: () => void
   if (!url || failed) return <p role="alert">QR belum tersedia. <button className="text-action" onClick={retry}>Coba lagi</button></p>
   if (!objectUrl) return <p role="status">Memuat QR…</p>
   return <>
-    <img className="mx-auto my-3" src={objectUrl} width="170" height="170" alt="QRIS simulasi, tidak dapat ditagih" onError={() => setFailed(true)} />
-    <a download="QRIS-simulasi" href={objectUrl} className="text-action"><Download size={16} />Unduh QRIS</a>
+    <img className="mx-auto my-3" src={objectUrl} width="170" height="170" alt="QRIS warung" onError={() => setFailed(true)} />
+    <a download="QRIS-Pak-Dodo" href={objectUrl} className="text-action"><Download size={16} />Unduh QRIS</a>
   </>
 }
 
 function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>void}) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
   const phone = catalogStore(s => s.data?.shop.whatsapp ?? null)
   const target = whatsapp(phone,order)
   const digital = order.method !== 'cash'
   const payable = order.payment_status === 'unpaid' && order.status !== 'cancelled'
   const info = order.instructions
-  async function report() {
-    setBusy(true)
-    setError(false)
-    try {
-      await api('report_payment',{},token)
-      refresh()
-    } catch { setError(true); refresh() }
-    finally { setBusy(false) }
-  }
   return (
     <aside>
       <section className="order-section">
-        <h2>Simulasi pembayaran</h2>
-        <p className="hint">Gunakan data contoh saja. Jangan kirim uang.</p>
+        <h2>Pembayaran</h2>
         <dl className="order-costs">
           <div><dt>Metode</dt><dd>{methodName(order.method, order.service)}</dd></div>
           <div><dt>Status pembayaran</dt><dd role="status">{payments[order.payment_status]}</dd></div>
@@ -101,23 +89,33 @@ function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>
             <CopyButton text={info.account_number} label="Salin rekening" />
           </div>
         )}
-        {payable && (digital ? <>
-          <CopyButton text={String(order.total)} label="Salin nominal" />
-          <p className="hint">Lampirkan bukti secara manual melalui WhatsApp.</p>
-          <Button className="mt-4 w-full" disabled={busy} onClick={report}>
-            {busy ? 'Mengirim…' : 'Saya sudah bayar'}
-          </Button>
-          {error && <p role="alert" className="error-message">Periksa status pembayaran sebelum mencoba lagi.</p>}
-        </> : <p className="mt-4">{order.service === 'delivery'
+        {payable && (digital ? <CopyButton text={String(order.total)} label="Salin nominal" />
+          : <p className="mt-4">{order.service === 'delivery'
           ? 'Bayar tunai saat pesanan diterima.' : 'Bayar tunai di warung saat menerima pesanan.'}</p>)}
-        {order.payment_status === 'refund_due' && <p role="status">Hubungi warung untuk pengembalian dana simulasi.</p>}
+        <PaymentProof order={order} refresh={refresh} report={data=>api('report_payment',data,token)}
+          request={data=>api('guest_message',data,token)}/>
+        {order.payment_status === 'refund_due' && <p role="status">Hubungi warung untuk pengembalian dana.</p>}
       </section>
-      {target ? <a className="text-action" href={target} target="_blank" rel="noopener noreferrer">
+      {target && <a className="text-action" href={target} target="_blank" rel="noopener noreferrer">
         <MessageCircle size={18}/> Buka WhatsApp
-      </a> : <p className="hint">Nomor WhatsApp warung belum tersedia.</p>}
+      </a>}
       <CopyButton text={summary(order)} label="Salin ringkasan" />
     </aside>
   )
+}
+
+function Progress({order}:{order:Order}) {
+  if (order.status==='cancelled') return <p className="notice">Pesanan dibatalkan. Periksa bagian pembayaran untuk informasi dana.</p>
+  const steps:Order['status'][]=['new','preparing','ready']
+  if (order.service==='delivery') steps.push('delivering')
+  steps.push('completed')
+  const current=steps.indexOf(order.status)
+  return <ol className="order-progress" aria-label="Progres pesanan">
+    {steps.map((step,i)=><li key={step} aria-current={i===current?'step':undefined} data-done={i<=current}>
+      <span aria-hidden="true">{i<current || order.status==='completed'?<Check size={15} strokeWidth={3}/>:i+1}</span>
+      {step==='new'?'Masuk':states[step]}
+    </li>)}
+  </ol>
 }
 
 function lookup(reference:string, hash:string) {
@@ -177,7 +175,7 @@ export function OrderStatus() {
           done = true
         } else setError('Status belum diperbarui. Periksa jaringan dan izin penyimpanan.')
       }
-      if (!done && failures < 3) timer = window.setTimeout(check, failures ? 30000 : 15000)
+      if (!done && failures < 3) timer = window.setTimeout(check, failures ? 30000 : 8000)
     }
     void check()
     if (!catalogStore.getState().data) void refreshCatalog()
@@ -208,11 +206,16 @@ export function OrderStatus() {
               <span className="status-pill" role="status">{states[order.status]}</span>
             </div>
             <p className="mt-2">{serviceNames[order.service]}</p>
+            <Progress order={order}/>
             {order.service === 'dine_in' && <p className="hint">Nomor pesanan juga menjadi nomor antrean.</p>}
-            <p className="hint">Menghapus data browser akan menghapus akses di perangkat ini. Jaga kerahasiaan tautan pesanan.</p>
-            <PrivateLink reference={reference} token={token}/>
+            <details className="receipt-access">
+              <summary>Simpan akses pesanan</summary>
+              <p className="hint">Menghapus data browser akan menghapus akses di perangkat ini. Siapa pun dengan tautan ini bisa melihat pesanan, chat, dan bukti pembayaran. Simpan untuk diri sendiri.</p>
+              <PrivateLink reference={reference} token={token}/>
+            </details>
           </section>
           <section className="order-section receipt-items">
+            <OrderMessages order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
             <h2>Rincian pesanan</h2>
             {order.items.map((item, i) => (
               <div className="line-summary" key={i}>

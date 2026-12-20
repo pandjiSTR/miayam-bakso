@@ -39,12 +39,14 @@ function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
       }).on('tileerror', () => { if (!cancelled) onFailure() })
         .on('load', () => { window.clearTimeout(timeout); if (!cancelled) setReady(true) }).addTo(view)
       L.marker({lat,lng}, {
-        title:'Warung', keyboard:false,
-        icon:L.divIcon({className:'shop-marker',html:'Warung',iconSize:[68,30]}),
+        title:'Warung', keyboard:false,interactive:false,
+        icon:L.divIcon({className:'shop-marker',html:'Warung',iconSize:[68,30],iconAnchor:[34,0]}),
       }).addTo(view)
       const point = L.marker(current ?? {lat,lng}, {
         title:'Geser pin tujuan',draggable:true,
-        icon:L.divIcon({className:'target-marker',html:'<span></span>',iconSize:[44,44],iconAnchor:[22,42]}),
+        zIndexOffset:1000,
+        icon:L.divIcon({className:'target-marker',iconSize:[52,60],iconAnchor:[26,57],
+          html:'<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 57C22 51 5 37 5 23a21 21 0 1 1 42 0c0 14-17 28-21 34Z" fill="#b90000" stroke="white" stroke-width="3"/><circle cx="26" cy="23" r="9" fill="white"/></svg>'}),
       })
       marker.current = point
       if (current) point.addTo(view)
@@ -72,7 +74,7 @@ function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
   }, [pin,ready,lat,lng])
   return <>
     <div className="location-map" role="region" aria-label="Peta pengantaran" ref={container} />
-    <p className="hint">{ready ? 'Ketuk peta atau geser pin tujuan. Gunakan tombol panah untuk menggeser peta.' : 'Memuat peta…'}</p>
+    <p className="hint">{ready ? 'Ketuk peta atau geser pin merah ke tujuan. Gunakan tombol panah untuk menggeser peta.' : 'Memuat peta…'}</p>
     <button className="text-action" disabled={!ready} onClick={() => {
       if (map.current) move(coordinates(map.current.getCenter()))
     }}>Pilih tengah peta</button>

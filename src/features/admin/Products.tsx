@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Plus, Soup } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatRupiah } from '@/lib/format'
-import { productPhoto } from '../catalog/catalog'
+import { chickenCategory, chickenOption, productPhoto } from '../catalog/catalog'
 import { refreshCatalog } from '../catalog/useCatalog'
 import { admin, upload } from './client'
 import { adminCatalog, type Products } from './model'
@@ -22,9 +22,12 @@ function ProductEditor({catalog,product:p,close,done}:EditorProps & {product:Pro
   const [available,setAvailable]=useState(p?.available ?? true)
   const [required,setRequired]=useState(p?.noodle_choice_required ?? false)
   const [options,setOptions]=useState(new Map(p?.options.map(o=>[o.id,o.default_selected])))
-  const food=catalog.categories.find(c=>c.id===category)?.kind==='food'
-  const missing=food && required && !catalog.options.some(o=>options.has(o.id) && o.group_name==='noodle')
-  const initial=catalog.options.filter(o=>options.get(o.id)).map(o=>o.name)
+  const group=catalog.categories.find(c=>c.id===category)
+  const food=group?.kind==='food'
+  const chicken=category===chickenCategory || group?.name.toLowerCase()==='mi ayam'
+  const choices=chicken?catalog.options.filter(chickenOption):catalog.options
+  const missing=food && !chicken && required && !choices.some(o=>options.has(o.id) && o.group_name==='noodle')
+  const initial=choices.filter(o=>options.get(o.id)).map(o=>o.name)
   const photo=p && productPhoto(p.code,p.photo_path)
   return <Panel title={p?'Edit produk':'Tambah produk'} busy={save.busy} close={close}>
     {archive && p ? <div className="owner-form">
@@ -49,8 +52,8 @@ function ProductEditor({catalog,product:p,close,done}:EditorProps & {product:Pro
           action:'product',id:p?.id,code:p?.code ?? crypto.randomUUID(),name:name.trim(),category_id:category,
           price,available,description:String(data.get('description')).trim()||null,
           photo_path:file ? await upload(file) : p?.photo_path ?? null,
-          noodle_choice_required:food && required,
-          options:food ? Array.from(options,([id,default_selected])=>({id,default_selected})) : [],
+          noodle_choice_required:food && !chicken && required,
+          options:food ? choices.filter(o=>options.has(o.id)).map(({id})=>({id,default_selected:options.get(id)})) : [],
         })
         done()
       })
@@ -65,9 +68,9 @@ function ProductEditor({catalog,product:p,close,done}:EditorProps & {product:Pro
       <label className="owner-check"><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Tersedia</label>
       {food && <section>
         <h3>Isian per porsi</h3>
-        <label className="owner-check"><input type="checkbox" checked={required} onChange={e=>setRequired(e.target.checked)}/>Wajib memilih dengan atau tanpa mi</label>
+        {!chicken && <label className="owner-check"><input type="checkbox" checked={required} onChange={e=>setRequired(e.target.checked)}/>Wajib memilih dengan atau tanpa mi</label>}
         {missing && <p role="alert" className="owner-alert">Sediakan minimal satu jenis mi.</p>}
-        {catalog.options.map(o=><div key={o.id} className="owner-row">
+        {choices.map(o=><div key={o.id} className="owner-row">
           <label className="owner-check"><input type="checkbox" checked={options.has(o.id)}
             onChange={e=>{const next=new Map(options)
               if (e.target.checked) next.set(o.id,false)

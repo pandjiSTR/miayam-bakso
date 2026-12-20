@@ -118,7 +118,7 @@ export default function Pos({session,refresh,version}:Props) {
     {web ? <WebPayment version={version} refresh={refresh}/> :
     result ? <section className="pos-receipt" aria-live="polite">
       <Check size={32}/><h2>Transaksi #{result.order_no} selesai</h2>
-      <p>Simulasi pembayaran · {methods[result.method]} · Lunas</p>
+      <p>{methods[result.method]} · Lunas</p>
       <strong>{rp(result.total)}</strong>
       {result.change!==null && <p>Kembalian {rp(result.change)}</p>}
       <Button onClick={()=>{store.setState(newSale());reload()}}>Transaksi baru</Button>
@@ -192,7 +192,7 @@ function Sale({catalog,draft,update,submit}:{
       {revised && <div className="owner-alert" role="alert">Harga berubah. Periksa total terbaru.
         <button className="owner-link" onClick={()=>change({lines})}>Setujui harga</button></div>}
       <section className="owner-form">
-        <h3>Simulasi pembayaran</h3>
+        <h3>Metode pembayaran</h3>
         <div className="pos-choices" role="group" aria-label="Metode pembayaran">
           {(['cash','qris','transfer'] as const).map(m=><button key={m} aria-pressed={method===m}
             disabled={!catalog.methods.includes(m)} onClick={()=>change({method:m})}>{methods[m]}</button>)}

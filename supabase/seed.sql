@@ -51,6 +51,7 @@ begin
   insert into private.product_options (product_id, option_id, default_selected)
   select p.id, o.id, p.category_id = ayam and o.id = sawi
   from added p cross join private.options o
-  where p.kind = 'food' and o.id between sawi and '20000000-0000-4000-8000-000000000007';
+  where p.kind = 'food' and o.id between sawi and '20000000-0000-4000-8000-000000000007'
+    and (p.category_id <> ayam or o.id in (sawi,'20000000-0000-4000-8000-000000000006'));
 end
 $$;

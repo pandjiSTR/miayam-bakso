@@ -1,4 +1,5 @@
 const routes = new Map([
+  ['get_reviews','public'], ['guest_message','guest'], ['admin_message','admin'],
   ['get_catalog', 'public'], ['quote_delivery', 'public'],
   ['create_order', 'guest'], ['get_guest_order', 'guest'], ['report_payment', 'guest'],
   ['list_orders', 'admin'], ['get_admin_order', 'admin'], ['create_pos_sale', 'admin'],
@@ -60,6 +61,27 @@ async function signQr(path: string) {
     ? '/storage/v1' + signedURL : null
 }
 
+// Pelanggan dan pemilik mengirim JPEG hasil kompresi kanvas, tanpa metadata asli.
+function validPhoto(value:unknown) {
+  if (typeof value !== 'string' || value.length > 524288 || !value.startsWith('/9j/')) return false
+  try {
+    const bytes = atob(value)
+    if (!bytes.endsWith('\xff\xd9')) return false
+    const word = (i:number) => bytes.charCodeAt(i)*256 + bytes.charCodeAt(i+1)
+    for (let i=2; i+9<bytes.length && bytes.charCodeAt(i)===255;) {
+      const marker=bytes.charCodeAt(i+1)
+      const length=word(i+2)
+      if (length<2 || i+2+length>=bytes.length) return false
+      if (marker===192 || marker===194) {
+        return length>=11 && word(i+5)>0 && word(i+5)<=1600 && word(i+7)>0 && word(i+7)<=1600
+          && bytes.includes('\xff\xda',i+length+2)
+      }
+      i+=2+length
+    }
+  } catch { return false }
+  return false
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   const url = new URL(request.url)
@@ -69,9 +91,13 @@ Deno.serve(async (request: Request) => {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return invalid()
   try {
     const raw = await request.text()
-    if (raw.length > 65536) return invalid()
+    const acceptsImage = ['report_payment','guest_message','admin_message'].includes(op)
+    if (raw.length > (acceptsImage ? 530000 : 65536)) return invalid()
     const input: unknown = JSON.parse(raw, parseValue)
     if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid()
+    if (acceptsImage && 'photo' in input && !validPhoto(input.photo)) {
+      return reply({error:'Gambar tidak dapat dibaca. Pilih gambar lain.'},400)
+    }
     const args: Record<string, unknown> = { p: input }
     if (role === 'guest') {
       const token = request.headers.get('x-order-token')
@@ -94,7 +120,7 @@ Deno.serve(async (request: Request) => {
     const result = await response.json()
     if (!response.ok) {
       if (result.code === '42501') return denied()
-      if (result.code === 'P0001') return reply({ error: result.message }, 409)
+      if (result.code === 'P0001') return reply({ error: result.message.replace('QRIS simulasi','QRIS') }, 409)
       return invalid()
     }
     if (result?.instructions?.qr_path) {

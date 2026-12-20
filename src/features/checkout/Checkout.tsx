@@ -99,7 +99,7 @@ export function Checkout() {
             </section>
             <section className="order-section">
               <h2>Data pelanggan</h2>
-              <p className="hint">Gunakan data contoh untuk demo ini.</p>
+              <p className="hint">Gunakan nama yang mudah dipanggil saat pesanan siap.</p>
               <label className="field">Nama singkat
                 <input name="name" autoComplete="off" required placeholder="Nama pemesan"
                   maxLength={80} value={contact.name} onChange={(e) => cart.setContact({ name: e.target.value })}
@@ -122,8 +122,8 @@ export function Checkout() {
               {lines.map((line, i) => <LineSummary line={line} key={i} compact />)}
             </section>
             <section className="order-section">
-              <h2>Simulasi pembayaran</h2>
-              <p className="hint">Pilih satu metode. Tidak ada penagihan uang.</p>
+              <h2>Metode pembayaran</h2>
+              {method && method!=='cash' && <p className="hint">Unggah bukti pembayaran setelah membuat pesanan.</p>}
               {methods.filter(([value]) => enabled.includes(value)).map(([value, Icon]) => (
                 <label className="payment-choice" key={value}>
                   <Icon size={21} />

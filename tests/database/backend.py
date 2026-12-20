@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
 import secrets
+from base64 import b64encode
+from pathlib import Path
 
 
 def race(action):
@@ -101,8 +103,13 @@ def verify(request, sql, anon, owner, other, qr_path):
         assert request(receipt["instructions"]["qr_url"])
         admin("save_settings", {"action": "payment", "method": "qris", "enabled": False})
         assert call("get_guest_order", token=qr_token)["instructions"]["qr_url"]
-        assert call("report_payment", token=qr_token)["payment_status"] == "pending_review"
-        call("report_payment", token=qr_token, expected=(409,))
+        photo = Path(__file__).resolve().parents[2] / "public/images/mi-ayam.jpg"
+        proof = {"id": str(uuid4()), "photo": b64encode(photo.read_bytes()).decode()}
+        assert call("report_payment", proof, token=qr_token)["id"] == proof["id"]
+        assert call("get_guest_order", token=qr_token)["payment_status"] == "pending_review"
+        assert admin("admin_message", {"kind": "image", "order_id": receipt["id"],
+                                       "id": proof["id"]})["photo"] == proof["photo"]
+        call("report_payment", proof | {"id": str(uuid4())}, token=qr_token, expected=(409,))
         admin("set_order_status", {"order_id": receipt["id"], "status": "cancelled",
                                    "expected": "new", "reason": "Simulasi"})
         admin("save_settings", operations | {"mode": "closed"})

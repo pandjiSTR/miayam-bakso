@@ -10,7 +10,7 @@
 
 ## Lingkup tetap
 
-Satu warung, satu pemilik aktif, pelanggan tamu, transaksi web dan kasir, demo akademik nonkomersial. Semua pembayaran berlabel **Simulasi pembayaran** dengan data contoh dan QR yang tidak dapat ditagih. Jangan mengarang data resmi. Hindari akun pelanggan, voucher, loyalitas, aplikasi atau pelacakan kurir, gateway, pesan otomatis dan pembukuan laba rugi. Jangan menambah fitur di luar PRD.
+Satu warung, satu pemilik aktif, pelanggan tamu, transaksi web dan kasir. Ikuti [perubahan untuk klien](IMPLEMENTATION_PLAN.md#presentasi-klien--21-desember-2026) sebagai amendemen PRD. Gunakan teks operasional untuk pelanggan dan admin. Jangan tampilkan label tugas atau simulasi di aplikasi. Gunakan data fiktif dan QR yang tidak dapat ditagih di lingkungan uji. Jangan mengarang data resmi. Hindari akun pelanggan, voucher, loyalitas, aplikasi atau pelacakan kurir, gateway, pesan otomatis dan pembukuan laba rugi. Batasi fitur pada PRD dan perubahan yang diminta pengguna.
 
 ## Skill dan MCP untuk pengembangan
 
@@ -53,7 +53,7 @@ Sejak [integrasi F6](IMPLEMENTATION_PLAN.md#integrasi-pelanggan-f6--15-desember-
 
 ## Aturan yang harus dipertahankan
 
-- Identitas baris meliputi produk, pilihan mi, isian, kemasan dan catatan. Jumlah hanya untuk porsi identik. Sediakan **Tambah dengan isian berbeda**. Mi ayam dasar melekat. Untuk bakso ikuti `noodle_choice_required`. Dengan mi memerlukan setidaknya satu jenis, Tanpa mi menghapus semuanya. Minuman hanya memiliki jumlah.
+- Identitas baris meliputi produk, pilihan mi, isian, kemasan dan catatan. Jumlah hanya untuk porsi identik. Sediakan **Tambah dengan isian berbeda**. Mi ayam dasar melekat. Untuk kategori Mi Ayam batasi isian pada sawi dan bawang goreng. Untuk bakso ikuti `noodle_choice_required`. Dengan mi memerlukan setidaknya satu jenis, Tanpa mi menghapus semuanya. Minuman hanya memiliki jumlah.
 - Ikuti metode layanan dan data wajib PRD §3–4. Di tempat tanpa kemasan. Bungkus memakai plastik gratis atau paper bowl per porsi makanan. Saat metode berubah, hapus biaya dan data yang tidak berlaku, hitung ulang dan minta pemeriksaan kemasan ketika kembali bungkus.
 - Validasi jam WIB, mode, metode aktif, ketersediaan, isian, minimum porsi makanan dan tarif di server. Hanya minta lokasi setelah tindakan pelanggan. Selalu sediakan pin manual. Hitung Haversine dengan jari-jari 6.371.000 m sebelum pembulatan. Pindah pin membatalkan konfirmasi serta tarif lama. Blokir pengantaran jika verifikasi gagal.
 - Gunakan satu UUID per permintaan dan token acak kriptografis 32 byte untuk web. Pertahankan saat hasil belum pasti. Periksa pengulangan sebelum harga terbaru, cocokkan hash permintaan dan token atau identitas kasir, tangani balapan dengan keunikan dan baca ulang. Tolak ketidakcocokan tanpa membocorkan data. Minta persetujuan ulang saat rincian berubah. Permintaan revisi mendapat UUID baru. Kosongkan keranjang hanya setelah sukses.
@@ -66,7 +66,7 @@ Sejak [integrasi F6](IMPLEMENTATION_PLAN.md#integrasi-pelanggan-f6--15-desember-
 - Aktifkan RLS sebelum akses dibuka. Cabut izin tak perlu dari `PUBLIC`, `anon`, `authenticated`, termasuk EXECUTE bawaan. Beri hak minimum. Utamakan SECURITY INVOKER. Bila SECURITY DEFINER diperlukan, kosongkan `search_path`, gunakan nama objek lengkap dan batasi pemanggil.
 - Verifikasi JWT dan keanggotaan `admins.active` untuk setiap tindakan admin. Ambil aktor dari identitas terverifikasi. Di browser, muat klien Supabase hanya bersama rute admin. Sembunyikan data dan putuskan langganan saat sesi berakhir. Batasi Realtime pada INSERT `order_events` dengan hak baca dan RLS admin aktif. Muat ulang antrean saat tersambung kembali.
 - Token tamu adalah rahasia. Gunakan fragmen `/order/<referensi-lokal>#<rahasia>` sesuai D2. Simpan hanya hash SHA-256 di server, kirim token lewat header, bersihkan fragmen setelah penyimpanan lokal dan terapkan `no-referrer` pada status privat. Referensi lokal, nomor pesanan dan UUID permintaan tidak memberi akses. Gunakan galat umum, cegah cache privat bersama dan jangan menyimpan kontak di riwayat kejadian.
-- Batasi riwayat tamu di perangkat pada kebutuhan akses pesanan. Jelaskan risiko penghapusan data browser. Foto katalog boleh dibaca publik, hanya admin bisa menulis. QRIS privat dengan akses sementara sesuai metode. Bukti hanya dilampirkan manual di WhatsApp. Jangan sertakan token dalam pesan.
+- Batasi riwayat tamu di perangkat pada kebutuhan akses pesanan. Jelaskan risiko penghapusan data browser. Foto katalog boleh dibaca publik, hanya admin bisa menulis. QRIS privat dengan akses sementara sesuai metode. Bukti transfer dan QRIS diunggah lewat halaman pesanan. Admin memeriksa dana secara manual. Lindungi gambar dan chat dengan akses pesanan atau admin aktif. Hanya rating dan komentar yang memang dikirim sebagai ulasan ditampilkan tanpa identitas di Info Toko. Jangan sertakan token dalam pesan.
 
 ## Selesai untuk setiap perubahan
 

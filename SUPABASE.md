@@ -2,6 +2,8 @@
 
 Gunakan satu proyek **baru dan kosong** khusus demo. Langkah berikut dilakukan melalui dashboard pemilik akun. Jangan mengimpor arsip WSL, data pengujian, atau sandi lokal ke layanan hosted.
 
+Untuk proyek lama yang sudah menjalankan 12 migrasi, jangan jalankan inisialisasi ulang. Perubahan 21 Desember menggunakan [migrasi tambahan](supabase/migrations/20261221000100_order_messages.sql), pembaruan fungsi `warung` dan frontend secara berurutan. Proyek online sudah menerima migrasi dan fungsi.
+
 ## 1. Buat proyek
 
 Di [dashboard Supabase](https://supabase.com/dashboard), pilih **New project**. Pilih organisasi dengan paket Free, nama `miayam-bakso` dan [Southeast Asia (Singapore)](https://supabase.com/docs/guides/platform/regions) (`ap-southeast-1`). Simpan sandi database di pengelola sandi pribadi. Jika kuota gratis tidak tersedia, hentikan proses sebelum menyetujui biaya.
@@ -18,7 +20,7 @@ pwsh -NoProfile -File .\scripts\siapkan-dashboard.ps1
 
 Di **SQL Editor**, buat kueri baru, tempel seluruh isi berkas SQL tersebut, lalu jalankan sekali. Untuk menyalin teks secara utuh, gunakan `Get-Content -Raw .\.tools\dashboard\inisialisasi.sql | Set-Clipboard`. Hasil awal yang benar adalah 9 produk, 0 pesanan dan 0 pemilik.
 
-SQL ini menjalankan 12 migrasi dan seed dalam satu transaksi, termasuk kebijakan RLS, dua bucket Storage serta publikasi Realtime untuk `private.order_events`. Jika muncul galat bahwa proyek sudah terisi, periksa proyek tujuan. Jangan menghapus skema atau mengulang migrasi satu per satu. Pemasangan lewat SQL Editor tidak mencatat riwayat migrasi CLI. Selaraskan riwayat sebelum memakai `db push` di kemudian hari.
+SQL ini menjalankan 13 migrasi dan seed dalam satu transaksi, termasuk kebijakan RLS, dua bucket Storage serta publikasi Realtime untuk `private.order_events`. Jika muncul galat bahwa proyek sudah terisi, periksa proyek tujuan. Jangan menghapus skema atau mengulang migrasi satu per satu. Pemasangan lewat SQL Editor tidak mencatat riwayat migrasi CLI. Selaraskan riwayat sebelum memakai `db push` di kemudian hari.
 
 ## 3. Atur Data API dan pemilik
 

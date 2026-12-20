@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 
 for (const hosted of [true, false]) {
   test(`Header fungsi warung dengan kunci ${hosted ? 'hosted' : 'lokal lama'}`, async t => {
@@ -19,8 +20,8 @@ for (const hosted of [true, false]) {
       return Response.json(url.endsWith('/user') ? { id: 'pemilik' } : {})
     })
     await import(`../supabase/functions/warung/index.ts?hosted=${hosted}`)
-    const invoke = (route, headers) => handler(new Request(base + '/functions/v1/warung/' + route, {
-      method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json', ...headers },
+    const invoke = (route, headers, data={}) => handler(new Request(base + '/functions/v1/warung/' + route, {
+      method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json', ...headers },
     }))
     assert.equal((await invoke('list_orders')).status, 403)
     assert.equal(calls.length, 0)
@@ -36,5 +37,16 @@ for (const hosted of [true, false]) {
     }
     assert.equal(calls[1].headers.get('Authorization'), 'Bearer sesi')
     assert.equal(JSON.parse(calls[2].body).actor, 'pemilik')
+    const guest = {'X-Order-Token':'ab'.repeat(32)}
+    const photo = readFileSync('public/images/mi-ayam.jpg').toString('base64')
+    const payload = {id:crypto.randomUUID(),photo}
+    assert.equal((await invoke('report_payment',{},payload)).status,403)
+    assert.equal((await invoke('admin_message',{},payload)).status,403)
+    assert.equal((await invoke('report_payment',guest,{photo:'teks'})).status,400)
+    assert.equal((await invoke('report_payment',guest,{photo:photo.repeat(2)})).status,400)
+    assert.equal((await invoke('report_payment',guest,payload)).status,200)
+    assert.equal(JSON.parse(calls.at(-1).body).p.photo,photo)
+    assert.equal((await invoke('guest_message',guest,{...payload,kind:'chat'})).status,200)
+    assert.equal((await invoke('get_reviews')).status,200)
   })
 }

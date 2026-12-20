@@ -1,5 +1,17 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Presentasi klien · 21 Desember 2026
+
+Perubahan permintaan pengguna untuk PRD §1–2, §4.4–4.5, §5.2, §7–8 mendahului aturan lama yang bertentangan. PRD v1.4 dan aset referensi tetap asli.
+
+- Semua layar dan ringkasan memakai bahasa operasional. Pertahankan data uji terpisah. Jangan menganggap rekening, kontak, alamat, pin dan QR lama telah dikonfirmasi untuk transaksi nyata.
+- Kategori Mi Ayam hanya menawarkan sawi dan bawang goreng. Sawi tetap dipilih di awal pada seed. Bakso tetap memiliki pilihan mi. Progres mengikuti layanan dan status pesanan. Pembayaran dipantau terpisah.
+- Bukti transfer dan QRIS dikirim ke `report_payment` sebagai `{id,photo}`. Bukti dan transisi ke `pending_review` tersimpan atomik. Hanya pemilik yang memverifikasi penerimaan dana. Bukti terbaru bisa dilihat dari rincian, termasuk dari kasir. Setelah penolakan, unggahan baru memakai ID baru.
+- `guest_message` menggunakan header token D2. `admin_message` menambahkan `order_id` dan memerlukan JWT serta admin aktif. Gunakan `kind` bernilai `chat`, `image` untuk membaca lampiran, atau `review` khusus pelanggan. Pertahankan UUID ketika mengulang pengiriman yang sama. Chat dua arah selama pesanan web aktif, lalu hanya baca. Maksimal 500 karakter per pesan, 100 pesan dan 10 gambar per pengirim per pesanan. Pelanggan membaca status tiap delapan detik saat aktif. Admin mengikuti kejadian tanpa isi pesan melalui Realtime.
+- Kompres JPG, PNG atau WebP maksimal 8 MB menjadi JPEG dengan sisi terpanjang 1.600 piksel dan maksimal 384 KiB. Simpan di tabel privat dengan RLS. Baca gambar satu per satu sesuai hak akses tanpa URL publik. Jangan menyimpan lampiran di riwayat perangkat. Pantau kapasitas PostgreSQL dan tetapkan retensi gambar sebelum penggunaan rutin.
+- Satu ulasan setelah pesanan web selesai. `get_reviews` menyajikan rata-rata, jumlah dan sepuluh komentar terbaru tanpa identitas di Info Toko. Pelanggan diberi pemberitahuan sebelum mengirim.
+- Urutan rilis setelah diizinkan dan diverifikasi di lingkungan terpisah adalah [migrasi](supabase/migrations/20261221000100_order_messages.sql), fungsi `warung`, lalu frontend. Kontrak unggahan berubah sehingga versi lama perlu dimuat ulang. Periksa data toko, rekening, aset QR, alur penolakan, chat lintas perangkat serta ulasan sebelum presentasi. Atas permintaan rilis berikutnya, migrasi dan fungsi sudah diterapkan ke proyek terhubung melalui dashboard. Lihat [catatan rilis](TASKS.md#rilis-online--21-desember-2026).
+
 **16 Desember 2026 · Demo aktif di Vercel dan Supabase · Backend WSL diarsipkan**
 
 Acuan utama adalah [PRD v1.4](PRD.md) §1–11. [AGENTS.md](AGENTS.md) berisi panduan lintas sesi. [TASKS.md](TASKS.md) memuat status pekerjaan dan bukti penerimaan. Usulan di sini tidak mengubah PRD.

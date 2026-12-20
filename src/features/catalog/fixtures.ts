@@ -16,7 +16,7 @@ const menu: [string, Product['category'], string, number, string, boolean][] = [
 export const products: Product[] = menu.map(([code, category, name, price, image, required]) => ({
   code, category, name, price,
   id: crypto.randomUUID(), description: null, paperBowlFee: 1500,
-  options: category === 'Minuman' ? [] : fillings.map(name => ({
+  options: category === 'Minuman' ? [] : (required ? fillings : ['Sawi','Bawang goreng']).map(name => ({
     id: crypto.randomUUID(), name, group_name: noodles.includes(name) ? 'noodle' : 'garnish',
     default_selected: !required && name === 'Sawi',
   })),

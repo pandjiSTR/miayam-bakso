@@ -35,13 +35,13 @@ function PaymentFields({method:m,file,select}:{method:Payment;file:File|null;sel
         inputMode={key==='account_number'?'numeric':'text'} onChange={e=>setDraft({...draft,[key]:e.target.value})}/>
     </label>)}
     <div className="owner-note">
-      <h3>Simulasi pembayaran</h3>
+      <h3>Petunjuk pembayaran</h3>
       {m.method==='cash' && <p>Bayar di warung atau saat pesanan diterima.</p>}
-      {m.method==='transfer' && <p>Transfer ke {draft.bank_name||'bank contoh'} · {draft.account_number||'nomor rekening'} atas nama {draft.account_name||'nama contoh'}.</p>}
+      {m.method==='transfer' && <p>Transfer ke {draft.bank_name||'nama bank'} · {draft.account_number||'nomor rekening'} atas nama {draft.account_name||'nama pemilik'}.</p>}
       {m.method==='qris' && <>
-        <p>Gunakan gambar contoh yang tidak dapat ditagih.</p>
+        <p>Pastikan nama penerima pada QRIS sesuai dengan rekening warung.</p>
         {qr.error && <Retry error={qr.error} retry={qr.refresh}/>}
-        <Picture title="QRIS contoh" file={file} select={select} src={qr.data} qr/>
+        <Picture title="QRIS" file={file} select={select} src={qr.data} qr/>
       </>}
       {!draft.enabled && <p>Metode ini tidak tampil saat checkout.</p>}
     </div>
@@ -107,9 +107,9 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     } else {
       const enabled=data.has('enabled')
       if (!method) return save.setError('Pilih metode pembayaran.')
-      if (enabled && method.method==='qris' && !file && !method.qr_path) return save.setError('Unggah gambar QRIS contoh.')
+      if (enabled && method.method==='qris' && !file && !method.qr_path) return save.setError('Unggah gambar QRIS.')
       if (enabled && method.method==='transfer' && ![field('bank_name'),field('account_name'),field('account_number')].every(Boolean))
-        return save.setError('Lengkapi rekening contoh.')
+        return save.setError('Lengkapi data rekening.')
       body={action:'payment',method:method.method,enabled,qr_path:file?await upload(file,true):method.qr_path,
         bank_name:field('bank_name')||null,account_name:field('account_name')||null,account_number:field('account_number')||null}
     }

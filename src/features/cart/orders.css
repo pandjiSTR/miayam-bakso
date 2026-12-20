@@ -137,14 +137,10 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
 .location-map.leaflet-container .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
 .location-map.leaflet-container a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .location-map .shop-marker {
-  display: grid; place-items: center; background: white; color: #181818;
+  display: grid; place-items: center; background: white; color: #181818; border: 2px solid #222;
   box-shadow: 0 2px 8px #0003; border-radius: 20px; font: bold 12px 'Plus Jakarta Sans Variable',sans-serif;
 }
-.target-marker { display: grid; place-items: center; }
-.target-marker span {
-  width: 30px; height: 30px; border: 4px solid white; border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg); background: var(--primary); box-shadow: 0 2px 5px #0004;
-}
+.target-marker svg { width: 52px; height: 60px; filter: drop-shadow(0 2px 3px #0008); pointer-events: none; }
 .history-order { display: flex; gap: 10px; align-items: center; padding: 18px 0; }
 .history-order:hover strong { color: var(--primary); }
 .history-order svg, .history-order > strong { flex-shrink: 0; }

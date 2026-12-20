@@ -1,5 +1,19 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Rilis online · 21 Desember 2026
+
+- [x] SQL Editor proyek Supabase terhubung. Paket migrasi diuji dari 12 migrasi lama pada PostgreSQL 17. Produksi mengembalikan `RILIS_OK`, 7 pesanan sebelum dan sesudah, 0 pesan tersisa, 8 relasi isian Mi Ayam, 16 fungsi API. Uji subtransaksi mencakup bukti transfer, chat bergambar dua arah, status dan ulasan, dengan pembatalan data uji dan nomor sementara.
+- [x] Dashboard mengonfirmasi pembaruan fungsi `warung`. API online memberi 200 untuk katalog dan ulasan, sembilan menu, dua isian untuk masing-masing empat Mi Ayam. Unggahan rusak ditolak 400, akses tamu acak serta admin tanpa sesi ditolak 403. Saat pemeriksaan toko tutup, pengantaran aktif, pembayaran tunai dan QRIS. Transfer masih nonaktif.
+- [ ] Push GitHub main dan periksa deployment Vercel. SHA awal lokal dan origin sama di `35ab417`.
+
+## Presentasi klien · 21 Desember 2026
+
+- [x] Migrasi privat dan seed diuji pada klaster PostgreSQL 17 sementara. Akses silang ditolak, kegagalan bukti di-rollback, pengulangan pesan dan ulasan diperiksa.
+- [x] Pemeriksaan pertama alur lokal pada 360, 390, 768, 1280 dan 1440 px dengan Chrome terisolasi. Kirim gambar dua arah, buka bukti, konfirmasi manual, selesaikan dan ulas pesanan. Pemeriksaan Info Toko terisolasi lewat MCP Playwright pada lima ukuran.
+- [x] Implementasi lokal sesuai amendemen PRD §2, §4–5, §7–8. TypeScript, Deno 2.9.9, lint, 31/31 uji Node, build dan test:db lulus. Uji terkait U01–U03, U06–U10, U14, U19, U26, U34 dan U38 mencakup sebagian skenario melalui modul, SQL dan browser. npm 11.12.1 dipulihkan hanya di .tools/node dari salinan yang tersedia, tanpa perubahan lockfile atau instalasi global.
+- [x] Uji ulang dengan Playwright lokal dan PostgreSQL 17 sementara pada lima lebar. Kode Edge dijalankan lewat Node dengan pengganti Auth, PostgREST, Realtime dan tile peta lokal. Diantar 390 px dan Di tempat pada empat lebar lain. Pin manual, empat/lima tahap, gambar PNG dan JPEG, penolakan berkas teks, percakapan, verifikasi transfer dan ulasan lulus. Tidak terdeteksi luapan horizontal, target tombol di bawah 44 px atau galat konsol. Bukti lokal di `.playwright-mcp/client-status-390.png` dan `.playwright-mcp/client-status-1280.png`. Server uji dihentikan.
+- [ ] Sebelum rilis, jalankan uji HTTP Supabase, Auth, Storage QRIS dan Realtime pada stack uji terpisah, periksa U01–U38 terintegrasi dan data pembayaran pemilik. WSL masih diarsipkan. Belum menerapkan migrasi, fungsi atau frontend ke layanan publik. Lihat [urutan rilis](IMPLEMENTATION_PLAN.md#presentasi-klien--21-desember-2026).
+
 **16 Desember 2026 · [Demo Vercel](https://miayam-bakso.vercel.app/) aktif · Supabase terhubung · 38/38 skenario lulus di lingkungan lokal**
 
 ## Finalisasi 16 Desember 2026
