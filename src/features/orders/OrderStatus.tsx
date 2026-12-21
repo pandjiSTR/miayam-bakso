@@ -142,13 +142,14 @@ function Updates({order,checked}:{order:Order;checked:Date}) {
   const active=['new','preparing','ready','delivering'].includes(order.status)
   const paid=order.method==='cash'?undefined:order.timeline?.find(t=>t.value==='paid')?.at
   const start=order.timeline?.find(t=>t.value==='preparing')?.at??paid??order.created_at
-  const ready=new Date(Date.parse(start)+(order.eta??0)*60000)
+  const ready=new Date(Math.max(Date.parse(start),order.prep_at?Date.parse(order.prep_at):0)+(order.eta??0)*60000)
   const waiting=order.method!=='cash' && order.payment_status!=='paid'
   return <div className="order-updates">
+    {active && order.shop?.busy && <p className="hint">Warung sedang ramai. Waktu persiapan bisa lebih lama.</p>}
     {order.eta && ['new','preparing'].includes(order.status) && <p className="prep-time">{waiting?
       'Estimasi persiapan '+order.eta+' menit setelah pembayaran dikonfirmasi.':
-      ready>checked?'Perkiraan siap pukul '+formatTimeWib(ready)+' WIB':'Melewati estimasi awal. Hubungi warung untuk kabar terbaru.'}</p>}
-    <p className="hint">Diperbarui pukul {formatTimeWib(checked)} WIB</p>
+      ready>checked?'Perkiraan siap pukul '+formatTimeWib(ready):'Melewati estimasi awal. Hubungi warung untuk kabar terbaru.'}</p>}
+    <p className="hint">Diperbarui pukul {formatTimeWib(checked)}</p>
     {active && <button className="text-action" aria-pressed={sound} onClick={async()=>{
       if(sound)return enable(false)
       try{const ctx=audio.current??=new AudioContext();await ctx.resume();chime(ctx);enable(true);fail('')}

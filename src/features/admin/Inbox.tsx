@@ -1,10 +1,12 @@
+import { Activity } from './Operations'
+import { Panel } from './shared'
 import { useEffect, useRef, useState } from 'react'
 import { chime } from '../orders/chime'
 import { OrderMessages,QuickSettings } from '../orders/OrderMessages'
 import { useRemote } from './useRemote'
 import { Retry } from './shared'
 import { Link,useLocation } from 'react-router'
-import { Bell, BellOff, MessageCircle, Search } from 'lucide-react'
+import { Bell, MessageCircle, Search } from 'lucide-react'
 import { formatTimeWib } from '@/lib/format'
 import { readCount, readKey, useReadRevision } from '../orders/readState'
 import { admin } from './client'
@@ -64,41 +66,99 @@ export function unseen(row:Entry,t?:Summary){
 }
 
 type Props={orders:Entry[]|undefined;threads:Threads}
-export function Alerts({orders,threads}:Props){
-  const [sound,enable]=useState(false)
+const kinds=['Pesanan baru','Periksa pembayaran','Chat pelanggan','Menunggu ≥15 menit']
+type Alert={key:string;order:Entry;kind:number;at:number}
+const readKeyAlerts='pak-dodo.notifikasi.v1'
+function readAlerts(){
+  try{
+    const list:unknown=JSON.parse(localStorage.getItem(readKeyAlerts)??'[]')
+    if(Array.isArray(list))return new Set(list.filter((k):k is string=>typeof k==='string'))
+  }catch{ /* Tetap gunakan memori tab saat penyimpanan tidak tersedia. */ }
+  return new Set<string>()
+}
+export function Alerts({orders,threads,connection,version,refresh}:Props & {connection:string;version:number;refresh:()=>void}){
+  const [opened,open]=useState(false)
+  const [selected,select]=useState<Alert>()
+  const [only,filter]=useState(false)
+  const [read,mark]=useState(readAlerts)
+  const [now,tick]=useState(Date.now)
+  const [sounds,setSounds]=useState<number[]>([])
   const audio=useRef<AudioContext|null>(null)
-  const seen=useRef<Map<string,number>|null>(null)
+  const seen=useRef<Set<string>|null>(null)
   useReadRevision()
-  const total=orders?.reduce((sum,o)=>sum+unseen(o,threads.get(o.id)),0)??0
-  useEffect(()=>()=>{void audio.current?.close();audio.current=null},[])
   useEffect(()=>{
-    if(!orders) return
-    const current=new Map(orders.map(o=>[o.id,threads.get(o.id)?.count??-1]))
+    const timer=setInterval(()=>tick(Date.now()),15000)
+    function sync(e:StorageEvent){if(e.key===readKeyAlerts)mark(readAlerts())}
+    window.addEventListener('storage',sync)
+    return ()=>{clearInterval(timer);window.removeEventListener('storage',sync);void audio.current?.close();audio.current=null}
+  },[])
+  const alerts:Alert[]=[]
+  let total=0
+  for(const order of orders??[]){
+    const thread=threads.get(order.id)
+    const count=unseen(order,thread)
+    total+=count
+    const at=Date.parse(order.created_at)
+    function add(kind:number,time:number){
+      alerts.push({key:order.id+'-'+kind+'-'+time,order,kind,at:time})
+    }
+    if(order.status==='new') add(0,at)
+    if(order.payment_status==='pending_review')add(1,Date.parse(order.review_at??order.created_at))
+    if(count && thread)add(2,Date.parse(thread.time))
+    if(order.status==='new' && now-at>=900000)add(3,at+900000)
+  }
+  alerts.sort((a,b)=>b.at-a.at)
+  const unread=alerts.filter(a=>!read.has(a.key))
+  function acknowledge(rows:Alert[]){
+    const next=new Set([...read,...rows.map(a=>a.key)].slice(-400))
+    mark(next)
+    try{localStorage.setItem(readKeyAlerts,JSON.stringify([...next]))}catch{ /* Hanya tab ini. */ }
+  }
+  useEffect(()=>{
+    if(!orders)return
     const previous=seen.current
-    seen.current=current
-    if(!previous) return
-    const fresh=orders.some(o=>!previous.has(o.id) && o.status==='new')
-    const chat=orders.some(o=>o.awaiting_reply && (previous.get(o.id)??-1)>=0 &&
-      (threads.get(o.id)?.count??0)>(previous.get(o.id)??0))
-    if((fresh||chat) && sound && audio.current?.state==='running') chime(audio.current)
-  },[orders,threads,sound])
-  async function toggle(){
-    if(sound){enable(false);return}
+    seen.current=new Set(alerts.map(a=>a.key))
+    const fresh=previous && alerts.find(a=>!previous.has(a.key)&&sounds.includes(a.kind))
+    if(fresh && audio.current?.state==='running')chime(audio.current,fresh.kind)
+  })
+  async function toggle(kind:number){
+    if(sounds.includes(kind)){setSounds(sounds.filter(k=>k!==kind));return}
     try{
       const context=audio.current??=new AudioContext()
       await context.resume()
-      chime(context)
-      enable(true)
-      notify('Suara pesanan dan chat aktif di tab ini')
+      chime(context,kind)
+      setSounds(prev=>[...prev,kind])
     }catch{notify('Browser belum mengizinkan suara')}
   }
-  return <div className="owner-alerts">
-    <button type="button" aria-pressed={sound} aria-label="Suara pesanan dan chat" title="Suara pesanan dan chat" onClick={toggle}>
-      {sound?<Bell size={19}/>:<BellOff size={19}/>}
-    </button>
-    <Link aria-label={'Pusat chat, '+total+' pesan baru'} to="/admin/chat"><MessageCircle size={20}/>
-      {total>0 && <b className="unread">{total}</b>}</Link>
-  </div>
+  return <>
+    <div className="owner-alerts">
+      <button type="button" aria-label={'Pusat notifikasi, '+unread.length+' belum dibaca'} onClick={()=>open(true)}>
+        <Bell size={20}/>{unread.length>0 && <b className="unread">{unread.length}</b>}
+      </button>
+      <Link aria-label={'Pusat chat, '+total+' pesan baru'} to="/admin/chat"><MessageCircle size={20}/>
+        {total>0 && <b className="unread">{total}</b>}</Link>
+    </div>
+    {opened && <Panel title="Pusat notifikasi" close={()=>open(false)}>
+      <div className="owner-row"><strong>{unread.length} belum dibaca</strong><span>{connection}</span></div>
+      <div className="owner-tabs"><button aria-pressed={!only} onClick={()=>filter(false)}>Semua</button>
+        <button aria-pressed={only} onClick={()=>filter(true)}>Belum dibaca</button></div>
+      <button className="owner-link" disabled={!unread.length} onClick={()=>acknowledge(unread)}>Tandai semua dibaca</button>
+      <ul className="alert-list">{(only?unread:alerts).map(a=><li key={a.key}>
+        <button data-read={read.has(a.key)} onClick={()=>{acknowledge([a]);open(false);select(a)}}>
+          <strong>{kinds[a.kind]} · #{a.order.order_no}</strong>
+          <span>{formatTimeWib(new Date(a.at))}</span>
+        </button>
+      </li>)}</ul>
+      {!(only?unread:alerts).length && <p className="owner-note">Tidak ada notifikasi {only?'baru':'aktif'}.</p>}
+      <details className="sound-settings"><summary>Suara di tab ini · {sounds.length} aktif</summary>
+        {kinds.map((kind,i)=><label className="owner-check" key={kind}><input type="checkbox" checked={sounds.includes(i)} onChange={()=>toggle(i)}/>{kind}</label>)}
+      </details>
+      <h3 className="mt-5">Aktivitas terbaru</h3>
+      <Activity/>
+    </Panel>}
+    {selected && <OrderPanel id={selected.order.id} version={version} refresh={refresh} close={()=>select(undefined)}
+      initialTab={selected.kind===1?'payment':selected.kind===2?'chat':'detail'}/>}
+  </>
 }
 function ChatColumn({id,version,close,refresh}:{id:string;version:number;close:()=>void;refresh:()=>void}){
   const [details,toggle]=useState(false)

@@ -1,6 +1,6 @@
 import { notify } from '@/components/Feedback'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, Minus, Plus, X } from 'lucide-react'
+import { Check, ZoomIn, Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatRupiah } from '@/lib/format'
 import {
@@ -118,6 +118,7 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
   const add = useWebCart((s) => s.add)
   const replace = useWebCart((s) => s.replace)
   const [line, update] = useState(() => draft ?? initialLine(product, service))
+  const zoom=useRef<HTMLDialogElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const error = lineError(line)
 
@@ -142,14 +143,23 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
           </button>
         </div>
         <div className="detail-scroll">
-          <div className="detail-image" data-kind={product.kind}><ProductPhoto product={product} detail /></div>
+          <div className="detail-image relative" data-kind={product.kind}><ProductPhoto product={product} detail />
+            {product.photo && <button aria-label="Perbesar foto produk" className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full bg-black/65 text-white" onClick={()=>zoom.current?.showModal()}><ZoomIn/></button>}
+          </div>
+          {product.photo && <dialog className="photo-zoom" ref={zoom} aria-label={'Foto '+product.name}>
+            <button aria-label="Tutup foto" onClick={()=>zoom.current?.close()}><img src={product.photo} alt={product.name}/><X/></button>
+          </dialog>}
           <div className="px-5 sm:px-6">
             <div className="py-4">
               <h2 id="nama-menu" className="text-2xl leading-tight tracking-tight sm:text-3xl">{product.name}</h2>
               {(product.description || descriptions[product.code]) && <p className="hint">{product.description || descriptions[product.code]}</p>}
               <p className="mt-1 text-lg font-medium">{formatRupiah(product.price)}</p>
             </div>
-            {product.kind === 'food' && <FoodFields line={line} update={update} />}
+            {product.kind === 'food' && <><FoodFields line={line} update={update} />
+              <button className="text-action mb-3" onClick={()=>{
+                const {options,noodleChoice}=initialLine(product,service)
+                update({...line,options,noodleChoice})
+              }}>Kembalikan isian awal</button></>}
           </div>
         </div>
         <div className="detail-actions">

@@ -299,3 +299,24 @@ span.ticket-photo { display:grid; place-items:center; background:var(--accent); 
   .chat-column .thread { height:100%; min-height:0; }
   body:has(.chat-column) { overflow:hidden; }
 }
+.hours-row { padding:12px 0; border-top:var(--line); }
+.hours-row>label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:10px; align-items:center; }
+.hours-row .owner-pair { margin-top:10px; }
+.hours-row input { min-width:0; }
+.alert-list button { display:flex; align-items:center; flex-wrap:wrap; gap:6px; justify-content:space-between; padding:16px 12px; border-bottom:var(--line); width:100%; text-align:left; }
+.alert-list button[data-read=false] { background:#fff5ef; color:#9b1111; }
+.alert-list span { font-size:.8rem; }
+.sound-settings { border-block:var(--line); margin:16px 0; }
+.sound-settings summary { padding:16px 0; cursor:pointer; font-weight:700; }
+.sound-settings label { min-height:48px; }
+.owner-bar .owner-panel { font-size:1rem; }
+.owner-bar .owner-panel .owner-link { color:var(--primary); }
+.owner .cash-shortcuts button { min-height:54px; font-size:1rem; }
+.cash-shortcuts button:last-child:nth-child(odd) { grid-column:1/-1; }
+.owner .cash-input strong,.pos-change { font-size:1.25rem; padding:14px; background:#ecfaf1; color:#13673a; border-radius:14px; }
+.owner .cash-input strong[data-short=true] { background:#fff3ee; color:var(--primary); }
+@media(max-width:450px){.owner-bar .owner-connection:not(:has(button)){display:none}}
+.daily-totals .owner-row { padding:10px 6px; border-bottom:var(--line); }
+.daily-totals dd { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.daily-totals .owner-row:nth-child(6) { background:#fff1ed; color:var(--primary); font-weight:750; }
+.cash-shortcuts button[aria-pressed=true] { background:var(--accent); color:var(--primary); border-color:var(--primary); }

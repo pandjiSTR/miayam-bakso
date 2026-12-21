@@ -111,3 +111,7 @@ html:has(dialog.detail[open]) {
   .detail[open] { animation: open-panel 200ms ease-out; }
   @keyframes open-panel { from { transform: translateY(100%); } }
 }
+.photo-zoom { inset:0; margin:auto; border:0; padding:0; background:transparent; color:white; }
+.photo-zoom::backdrop { background:#100600eb; }
+.photo-zoom img { max-height:88dvh; max-width:94vw; border-radius:16px; object-fit:contain; }
+.photo-zoom svg { position:absolute; right:8px; top:8px; width:44px; height:44px; padding:10px; border-radius:50%; background:#0009; }

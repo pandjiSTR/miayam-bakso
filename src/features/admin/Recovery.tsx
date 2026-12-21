@@ -76,6 +76,7 @@ export default function Recovery({reset}:{reset:boolean}) {
     {step==='sent' && <p role="status">Jika email terdaftar, tautan pemulihan akan dikirim. Buka lewat browser dan perangkat yang sama.</p>}
     {step==='done' && <p role="status">Kata sandi diperbarui. Silakan masuk kembali.</p>}
     {(step==='request'||step==='password') && <form className="owner-form" onSubmit={e=>{e.preventDefault();void submit(new FormData(e.currentTarget))}}>
+      {step==='request' && <p className="owner-sub">Buka tautan pemulihan di browser dan perangkat yang sama dengan yang digunakan di sini.</p>}
       {step==='request'?<label>Email pemilik<input name="email" type="email" required autoComplete="email"/></label>:<>
         <label>Kata sandi baru<input name="new-password" minLength={8} required autoComplete="new-password" type="password"/></label>
         <label>Ulangi kata sandi<input name="confirm" minLength={8} required autoComplete="new-password" type="password"/></label>

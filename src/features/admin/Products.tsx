@@ -1,3 +1,4 @@
+import { matchesMenu } from '../catalog/search'
 import { notify } from '@/components/Feedback'
 import { useState } from 'react'
 import { Plus, Search, Soup } from 'lucide-react'
@@ -51,7 +52,7 @@ function ProductEditor({catalog,product:p,close,done}:EditorProps & {product:Pro
       void save.run(async()=>{
         await admin('save_catalog',{
           action:'product',id:p?.id,code:p?.code ?? crypto.randomUUID(),name:name.trim(),category_id:category,
-          price,available,description:String(data.get('description')).trim()||null,
+          recommended:data.has('recommended'),position:Number(data.get('position')),price,available,description:String(data.get('description')).trim()||null,
           photo_path:file ? await upload(file) : p?.photo_path ?? null,
           noodle_choice_required:food && !chicken && required,
           options:food ? choices.filter(o=>options.has(o.id)).map(({id})=>({id,default_selected:options.get(id)})) : [],
@@ -67,6 +68,9 @@ function ProductEditor({catalog,product:p,close,done}:EditorProps & {product:Pro
       <label>Deskripsi<textarea name="description" defaultValue={p?.description ?? ''}/></label>
       <Picture title="Foto produk" file={file} select={setFile} src={photo}/>
       <label className="owner-check"><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Tersedia</label>
+      <label>Urutan dalam kategori<input name="position" type="number" min="0" max="9999" required defaultValue={p?.position??0}/></label>
+      <label className="owner-check"><input name="recommended" type="checkbox" defaultChecked={p?.recommended}/>Rekomendasi warung</label>
+      <p className="owner-sub">Urutan kecil tampil lebih dulu. Terlaris dihitung dari penjualan dan diutamakan jika kedua label aktif.</p>
       {food && <section>
         <h3>Isian per porsi</h3>
         {!chicken && <label className="owner-check"><input type="checkbox" checked={required} onChange={e=>setRequired(e.target.checked)}/>Wajib memilih dengan atau tanpa mi</label>}
@@ -148,7 +152,7 @@ function ProductRow({product:p,edit,refresh}:{product:Product;edit:()=>void;refr
     <div className="owner-row">
       <button className="product-edit" aria-label={'Edit '+p.name} onClick={edit}>
         {photo ? <img src={photo} loading="lazy" alt=""/>:<Soup/>}
-        <span><strong>{p.name}</strong><br/>{formatRupiah(p.price)}</span>
+        <span><strong>{p.name}</strong><br/>{formatRupiah(p.price)}{p.bestseller?' · Terlaris otomatis':p.recommended?' · Rekomendasi':''}</span>
       </button>
       <button className="owner-stock" role="switch" aria-label={'Ketersediaan '+p.name} aria-checked={p.available}
         disabled={save.busy} onClick={toggle}><i/>{save.busy?'Menyimpan…':p.available?'Tersedia':'Habis'}</button>
@@ -161,8 +165,20 @@ export function ProductsPage() {
   const {data,error,refresh}=useRemote(async signal=>adminCatalog.parse(await admin('save_catalog',{action:'read'},signal)))
   const [search,setSearch]=useState('')
   const [category,choose]=useState('')
+  const [stock,setStock]=useState('')
+  const [batch,enable]=useState(false)
+  const [ids,check]=useState<string[]>([])
+  const save=useSave()
   const filtered=data?.products.filter(p=>(!category || p.category_id===category) &&
-    p.name.toLowerCase().includes(search.trim().toLowerCase())) ?? []
+    (!stock||p.available===(stock==='yes')) && matchesMenu(p.name,search)) ?? []
+  const selected=filtered.filter(p=>ids.includes(p.id))
+  function bulk(rows:Product[],available:boolean){
+    if(!rows.length || !window.confirm('Tandai '+rows.length+' produk '+(available?'tersedia':'habis')+'? '+rows.map(p=>p.name).join(', ')))return
+    void save.run(async()=>{
+      await admin('save_catalog',{action:'bulk',ids:rows.map(p=>p.id),available})
+      check([]);enable(false);reload();notify('Stok diperbarui')
+    })
+  }
   const [edit,select]=useState<Product|'new'|'category'|'option'|null>(null)
   const close=()=>select(null)
   const reload=()=>{ refresh();void refreshCatalog() }
@@ -185,14 +201,29 @@ export function ProductsPage() {
           <option value="">Semua kategori</option>
           {data.categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
+        <select aria-label="Filter stok" className="category-select" value={stock} onChange={e=>setStock(e.target.value)}>
+          <option value="">Semua stok</option><option value="yes">Tersedia</option><option value="no">Habis</option></select>
         <p role="status" className="owner-sub">{filtered.length} produk</p>
       </div>
+      <div className="flex flex-wrap gap-x-5">
+        <button className="owner-link" aria-pressed={batch} onClick={()=>{enable(!batch);check([])}}>{batch?'Batal pilih':'Pilih beberapa'}</button>
+        <button className="owner-link" disabled={save.busy} onClick={()=>bulk(data.products,true)}>Sediakan semua produk</button>
+        <a className="owner-link" target="_blank" rel="noreferrer" href="/#menu">Pratinjau pelanggan ↗</a>
+      </div>
+      {batch && <div className="owner-note flex flex-wrap items-center gap-x-5">
+        <button className="owner-link" onClick={()=>check(filtered.map(p=>p.id))}>Pilih semua hasil</button>
+        <button className="owner-link" disabled={!selected.length||save.busy} onClick={()=>bulk(selected,true)}>Tersedia ({selected.length})</button>
+        <button className="owner-link" disabled={!selected.length||save.busy} onClick={()=>bulk(selected,false)}>Habis ({selected.length})</button>
+      </div>}
+      {save.error && <p className="owner-alert" role="alert">{save.error}</p>}
       {!filtered.length && <section className="owner-empty"><Search/><h2>Produk tidak ditemukan</h2>
-        <button className="owner-link" onClick={()=>{setSearch('');choose('')}}>Hapus filter</button></section>}
+        <button className="owner-link" onClick={()=>{setSearch('');choose('');setStock('')}}>Hapus filter</button></section>}
       <div className="product-groups">
         {data.categories.filter(c=>filtered.some(p=>p.category_id===c.id)).map(c=><section key={c.id}>
           <h2>{c.name}</h2>
           <ul>{filtered.filter(p=>p.category_id===c.id).map(p=>
+            batch?<li key={p.id}><label className="owner-check min-h-14"><input type="checkbox" checked={ids.includes(p.id)}
+              onChange={e=>check(e.target.checked?[...ids,p.id]:ids.filter(id=>id!==p.id))}/>{p.name} · {p.available?'Tersedia':'Habis'}</label></li>:
             <ProductRow key={p.id} product={p} edit={()=>select(p)} refresh={reload}/>)}</ul>
         </section>)}
       </div>

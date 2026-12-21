@@ -43,6 +43,7 @@ begin
   assert result->>'change'='18000' and result->>'status'='completed' and result->>'payment_status'='paid';
   assert result=api.create_pos_sale(body,owner_id);
   assert api.get_admin_order(jsonb_build_object('order_no',result->>'order_no'),owner_id)->>'id'=result->>'id';
+  assert api.save_settings('{"action":"cash"}',owner_id) @> '{"web":1,"pos":1,"sales":"80500","shipping":"8000","total":"88500","web_total":"56500","pos_total":"32000"}';
   report := api.get_sales_summary('{}',owner_id);
   assert report->>'revenue'='80500' and report->>'delivery_fee'='8000' and report->>'average'='40250'
     and report->>'transactions'='2' and report->>'food_qty'='4' and report#>>'{methods,cash}'='2';

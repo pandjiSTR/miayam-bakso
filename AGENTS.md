@@ -52,6 +52,8 @@ Sejak [integrasi F6](IMPLEMENTATION_PLAN.md#integrasi-pelanggan-f6--15-desember-
 - Admin memiliki lima tab sesuai PRD §5, Kasir di tengah, navigasi kiri pada layar lebar. Ratakan angka ke kanan. Pesanan masuk tidak boleh mengalihkan layar, menutup formulir atau menggeser kartu yang sedang dibaca.
 - Uji dengan Playwright pada lebar 360, 390, 768, 1280 dan 1440 px. Pastikan target sentuh minimal 44 px, fokus keyboard terlihat, label jelas, status dengan teks dan warna serta galat di dekat input. Periksa gulir horizontal tak disengaja, pergeseran tata letak, elemen tumpang tindih, kontrol yang sulit dijangkau dan kesalahan konsol. Uji keadaan memuat, kosong, gagal, coba lagi dan berhasil.
 
+Ikuti [finalisasi pelanggan dan operasional](IMPLEMENTATION_PLAN.md#finalisasi-pelanggan-dan-operasional--22-desember-2026) untuk prioritas jadwal, jeda dan perhitungan rekap. Gunakan Playwright di browser bawaan dengan layanan lokal terisolasi saat diminta pengguna.
+
 ## Aturan yang harus dipertahankan
 
 - Identitas baris meliputi produk, pilihan mi, isian, kemasan dan catatan. Jumlah hanya untuk porsi identik. Sediakan **Tambah dengan isian berbeda**. Mi ayam dasar melekat. Untuk kategori Mi Ayam batasi isian pada sawi dan bawang goreng. Untuk bakso ikuti `noodle_choice_required`. Dengan mi memerlukan setidaknya satu jenis, Tanpa mi menghapus semuanya. Minuman hanya memiliki jumlah.

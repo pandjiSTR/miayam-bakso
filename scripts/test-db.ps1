@@ -13,6 +13,7 @@ if ((& "$bin\postgres.exe" --version) -notmatch 'PostgreSQL\) 17\.') {
 $base = (New-Item -ItemType Directory -Force -Path "$root\.tools").FullName
 $dir = Join-Path $base ('pg-test-' + [guid]::NewGuid().ToString('N'))
 $data = Join-Path $dir 'data'
+$oldEncoding = $env:PGCLIENTENCODING
 $oldPassword = $env:PGPASSWORD
 $oldHostAddr = $env:PGHOSTADDR
 $running = $false
@@ -24,6 +25,7 @@ function Invoke-TestSql([string] $File) {
 
 New-Item -ItemType Directory -Path $dir | Out-Null
 try {
+    $env:PGCLIENTENCODING = 'UTF8'
     $env:PGPASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     $env:PGHOSTADDR = '127.0.0.1'
     $pwfile = Join-Path $dir 'init.pw'
@@ -47,6 +49,7 @@ try {
     Invoke-TestSql "$root\tests\database\verify.sql"
     Write-Host 'Uji PostgreSQL selesai.'
 } finally {
+    $env:PGCLIENTENCODING = $oldEncoding
     $env:PGPASSWORD = $oldPassword
     $env:PGHOSTADDR = $oldHostAddr
     if ($running) {

@@ -1,5 +1,13 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Finalisasi pelanggan dan operasional · 22 Desember 2026
+
+- **Unduh** menawarkan pemasangan aplikasi web di Info Toko. Sediakan petunjuk saat browser tidak menampilkan dialog. Foto produk asli dipertahankan. Peta memakai pin tengah, pergerakan membatalkan tarif dan pelanggan tetap mengonfirmasi lokasi. Riwayat memuat delapan pesanan per kelompok dan mengutamakan yang aktif di kelompok yang dimuat. Status hanya di memori.
+- Jadwal WIB per tanggal mendahului jadwal mingguan dan jam standar. Mode manual mendahului jadwal. Jeda berjangka menghentikan checkout web hingga batas waktu lalu mengembalikan mode semula. Pertahankan pengaturan lama saat migrasi. Kasir tetap tersedia.
+- Terlaris otomatis. Rekomendasi dan urutan per kategori dipilih pemilik. Perubahan massal memakai satu transaksi dengan pemeriksaan seluruh ID. Notifikasi merujuk pesanan aktif, verifikasi, chat dan pesanan baru yang menunggu 15 menit. Penanda notifikasi lokal terpisah dari tanda baca chat. Suara opsional per tab. Aktivitas menampilkan maksimal 100 kejadian tanpa isi chat, rekening atau identitas pembeli.
+- Rekap mengikuti hari selesai WIB untuk transaksi lunas. Total diterima mencakup ongkir, omzet tidak. Selisih tunai dihitung lokal tanpa mengubah status atau mengunci hari. Struk mengikuti profil publik warung. Tetap tanpa mode dapur dan integrasi printer fisik.
+- Migrasi 20261221000300 memakai rute Edge yang ada. Pemeriksaan admin melalui Auth dan keanggotaan basis data tetap wajib. Lakukan pengujian peran lewat Playwright di browser bawaan dan server loopback terisolasi sebelum penerapan.
+
 ## Penyempurnaan tahap 1 dan 2 sesuai revisi klien · 21 Desember 2026
 
 - Foto produk asli dikonfirmasi pemilik. Label ilustrasi hanya berlaku pada sampul. Prioritaskan deskripsi pemilik, gunakan keterangan menu bawaan saat kosong. Pertahankan banner satu layar. Mode dapur dan integrasi printer fisik di luar lingkup.

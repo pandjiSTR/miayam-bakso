@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Download, Printer } from 'lucide-react'
-import { printReceipt, type Paper, type Receipt } from './print'
+import { receiptLines, printReceipt, type Paper, type Receipt } from './print'
 import type { Range,Report } from './sales'
 
 export function ReceiptActions({order}:{order:Receipt}){
@@ -20,6 +20,10 @@ export function ReceiptActions({order}:{order:Receipt}){
     </select>
     <button onClick={()=>{try{fail(false);printReceipt(order,width)}catch{fail(true)}}}><Printer size={17}/>Cetak struk</button>
     <button disabled={busy} onClick={save}><Download size={17}/>Unduh struk PDF</button>
+    {typeof navigator.share==='function' && <button onClick={async()=>{
+      try{await navigator.share({title:'Struk #'+order.order_no,text:receiptLines(order,width).join('\n')})}
+      catch(e){if(!(e instanceof DOMException && e.name==='AbortError'))fail(true)}
+    }}>Bagikan struk</button>}
     {error && <p role="alert">Struk belum berhasil dibuat. Coba lagi.</p>}
   </div>
 }

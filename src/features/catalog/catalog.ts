@@ -18,13 +18,15 @@ const option = z.object({
 })
 const product = z.object({
   id: z.uuid(), code: z.string(), name: z.string(), category_id: z.uuid(), kind,
-  available: z.boolean(), bestseller: z.boolean(), noodle_choice_required: z.boolean(),
+  available: z.boolean(), bestseller: z.boolean(), recommended:z.boolean().optional(), position:z.int().optional(), noodle_choice_required: z.boolean(),
   options: z.array(option), description: z.string().nullable(), price: money, photo_path: z.string().nullable(),
 })
 export const catalogSchema = z.object({
   store: z.object({
     name: z.string(), address: z.string().nullable(), whatsapp: z.string().nullable(), logo_path: z.string().nullable(),
     lat: z.number().min(-90).max(90).nullable(), lng: z.number().min(-180).max(180).nullable(),
+    hours:z.record(z.string(),z.string()).optional(),today:z.string().optional(),busy:z.boolean().optional(),
+    pause_until:z.iso.datetime({offset:true}).nullish(),pause_reason:z.string().nullish(),thanks:z.string().nullish(),
     open: z.boolean(), opens_at: z.string(), closes_at: z.string(), delivery_enabled: z.boolean(),
     paper_bowl_fee: money, min_food_qty: z.int().positive(), eta_minutes: z.int().positive().nullable(),
   }),

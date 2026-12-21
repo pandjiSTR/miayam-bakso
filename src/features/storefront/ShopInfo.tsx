@@ -13,6 +13,8 @@ export function ShopInfo() {
   const {shop, rates} = useCatalog()
   const phone=shop.whatsapp?.replace(/\D/g,'').replace(/^0/,'62')
   const place=shop.pin ? shop.pin.lat+','+shop.pin.lng : shop.address
+  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place || '')
+  const [shared,notice]=useState('')
   return (
     <article className="shop-info">
       <title>{`Info Toko · ${shop.name}`}</title>
@@ -27,12 +29,24 @@ export function ShopInfo() {
       <section className="info-section">
         <h2><Clock />Jam layanan</h2>
         <ShopStatus />
-        <p>Setiap hari, untuk makan di tempat dan ambil sendiri.</p>
+        <details className="faq"><summary>Jadwal lengkap (WIB)</summary>
+          {['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu',...Object.keys(shop.hours??{}).filter(k=>k.length>1).sort()].map((day,i)=>{
+            const slot=shop.hours?.[i<7?String(i+1):day]
+            return <p key={day} className="flex justify-between gap-3"><span>{day}</span><strong>{slot==='off'?'Libur':slot?.replace('-','–')??shop.opens+'–'+shop.closes}</strong></p>
+          })}
+          <p className="hint">Tanggal khusus menggantikan jadwal mingguan. Periksa status toko sebelum memesan.</p>
+        </details>
       </section>
       <section className="info-section">
         <h2><MapPin />Alamat</h2>
         <p>{shop.address || 'Alamat warung belum tersedia.'}</p>
-        {place && <a className="text-action" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place)} target="_blank" rel="noreferrer">Buka Google Maps ↗</a>}
+        {place && <a className="text-action" href={maps} target="_blank" rel="noreferrer">Buka Google Maps ↗</a>}
+        {place && <div><button className="text-action" onClick={async()=>{
+          try{
+            if(navigator.share) await navigator.share({title:shop.name,url:maps})
+            else {await navigator.clipboard.writeText(maps);notice('Tautan lokasi disalin.')}
+          }catch(e){if(!(e instanceof DOMException && e.name==='AbortError')) notice('Buka Google Maps untuk membagikan lokasi.')}
+        }}>Bagikan lokasi</button><span role="status" className="hint">{shared}</span></div>}
       </section>
       <section className="info-section">
         <h2><Phone />Kontak</h2>
@@ -51,7 +65,13 @@ export function ShopInfo() {
           ))}
         </dl>
       </section>
-      </div><div><Reviews/><Install/></div></div>
+      </div><div><Install/><section className="info-section faq">
+        <h2>Pertanyaan umum</h2>
+        <details><summary>Bagaimana cara memesan?</summary><p>Pilih layanan dan menu, periksa keranjang lalu lanjutkan ke checkout. Ketuk Buat Pesanan setelah memeriksa rincian. Pantau status dan chat di Pesanan.</p></details>
+        <details><summary>Bagaimana mengonfirmasi pembayaran?</summary><p>Untuk pembayaran digital, unggah bukti di halaman pesanan. Pemilik akan memeriksa dana sebelum memproses pesanan.</p></details>
+        <details><summary>Bisa mengubah atau membatalkan pesanan?</summary><p>Segera hubungi warung lewat chat pesanan. Tunggu konfirmasi pemilik untuk perubahan, pembatalan atau pengembalian dana.</p></details>
+        <details><summary>Bagaimana privasi saya dijaga?</summary><p>Kontak dan lokasi dipakai untuk melayani pesanan. Chat dan bukti pembayaran hanya dapat dibuka oleh pemilik dan orang yang memiliki akses pesanan. Jangan bagikan tautan pribadi. Ulasan tampil tanpa nama, jadi hindari menulis data pribadi.</p><p>Riwayat tersimpan di browser ini. Menghapus data browser dapat menghilangkan akses pesanan.</p></details>
+      </section><Reviews/></div></div>
     </article>
   )
 }

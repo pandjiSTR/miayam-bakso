@@ -1,3 +1,5 @@
+import { CalendarFields, PauseFields, Activity } from './Operations'
+import { CalendarDays, Timer, ReceiptText, History } from 'lucide-react'
 import { notify } from '@/components/Feedback'
 import { ShopPin } from './ShopPin'
 import { useState } from 'react'
@@ -13,6 +15,8 @@ import { useRemote } from './useRemote'
 
 const panels=[
   ['layanan','Operasional',Clock3],['profil','Profil, lokasi dan jam buka',Store],
+  ['jadwal','Jadwal harian',CalendarDays],['jeda','Jeda pesanan web',Timer],
+  ['struk','Struk digital',ReceiptText],['aktivitas','Riwayat aktivitas',History],
   ['tarif','Pengiriman dan kemasan',Truck],['pembayaran','Pembayaran',CreditCard],
 ] as const
 const labels={cash:'Tunai / COD',qris:'QRIS',transfer:'Transfer bank'}
@@ -75,6 +79,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
 }) {
   const [initial]=useState(settings)
   const {store:s,methods}=initial
+  const [hours,schedule]=useState(s.hours??{})
   const [rates,setRates]=useState(initial.rates)
   const [file,setFile]=useState<File|null>(null)
   const [confirmed,confirm]=useState<number|null>(null)
@@ -85,12 +90,20 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     const field=(key:string)=>String(data.get(key) ?? '').trim()
     let body:object
     let check=false
-    if (section==='layanan') {
+    if (section==='jadwal'){
+      if(Object.values(hours).some(slot=>slot!=='off' && (slot.length!==11 || slot.slice(0,5)>=slot.slice(6)))) return save.setError('Periksa jam buka dan tutup.')
+      check=true
+      body={action:'calendar',hours}
+    }else if(section==='jeda'){
+      check=field('duration')!=='resume'
+      body={action:'pause',duration:field('duration'),until:field('until'),reason:field('reason')}
+    }else if(section==='struk') body={action:'receipt',thanks:field('thanks')}
+    else if (section==='layanan') {
       const mode=field('mode')
       const delivery_enabled=data.has('delivery')
       check=(mode==='closed' && s.mode!=='closed') || (s.mode==='open' && mode==='scheduled') ||
         (s.delivery_enabled && !delivery_enabled)
-      body={action:'operations',mode,delivery_enabled,eta_minutes:Number(field('eta'))||null}
+      body={action:'operations',mode,busy:data.has('busy'),delivery_enabled,eta_minutes:Number(field('eta'))||null}
     } else if (section==='profil') {
       const lat=field('lat'),lng=field('lng')
       const opens_at=field('opens_at'),closes_at=field('closes_at')
@@ -117,7 +130,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     }
     if (check) {
       const {active}=settingsSchema.parse(await admin('save_settings',{action:'read'}))
-      if (confirmed!==active) return confirm(active)
+      if (active && confirmed!==active) return confirm(active)
     }
     if (section==='profil' && file) body={...body,logo_path:await upload(file)}
     update(settingsSchema.parse(await admin('save_settings',body)))
@@ -126,16 +139,24 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     notify('Pengaturan disimpan')
   }
 
+  if(section==='aktivitas')return <Panel title={title} close={close}><Activity/></Panel>
   return <Panel title={title} close={close} busy={save.busy}>
     <form className="owner-form" onChange={()=>{confirm(null);save.setError('')}} onSubmit={e=>{
       e.preventDefault()
       const data=new FormData(e.currentTarget)
       void save.run(()=>submit(data))
     }}>
+      {section==='jadwal' && <CalendarFields store={s} hours={hours} change={schedule}/>}
+      {section==='jeda' && <PauseFields store={s}/>}
+      {section==='struk' && <>
+        <p className="owner-sub">Logo, nama, alamat dan WhatsApp mengikuti profil toko.</p>
+        <label>Pesan di akhir struk<textarea name="thanks" defaultValue={s.thanks??''} placeholder="Terima kasih!" maxLength={120}/></label>
+      </>}
       {section==='layanan' && <>
         <label>Status toko<select name="mode" defaultValue={s.mode}>
-          <option value="scheduled">Ikuti jadwal</option><option value="open">Buka manual</option><option value="closed">Tutup sementara</option>
+          <option value="scheduled">Ikuti jadwal</option><option value="open">Buka manual</option><option value="closed">Tutup manual</option>
         </select></label>
+        <label className="owner-check"><input type="checkbox" name="busy" defaultChecked={s.busy}/>Tampilkan status sedang ramai</label>
         <label>Estimasi persiapan (menit)<input name="eta" inputMode="numeric" type="number" min="1" placeholder="Opsional" defaultValue={s.eta_minutes ?? ''}/></label>
         <label className="owner-check"><input type="checkbox" name="delivery" disabled={s.lat===null} defaultChecked={s.delivery_enabled}/>Aktifkan pengantaran</label>
         {s.lat===null && <p className="owner-sub">Isi koordinat toko di Profil dan lokasi terlebih dahulu.</p>}
@@ -180,6 +201,9 @@ export function SettingsPage({settings,update,logout}:Props) {
   const summaries={
     layanan:(s.open?'Buka':'Tutup')+' · Pengantaran '+(s.delivery_enabled?'aktif':'nonaktif'),
     profil:s.name+' · '+s.opens_at.slice(0,5)+'–'+s.closes_at.slice(0,5)+' WIB',
+    jadwal:'Jam per hari, libur dan tanggal khusus',
+    jeda:s.pause_until && new Date(s.pause_until)>new Date()?'Jeda aktif · Kelola waktu':'30 menit, 1 jam atau sampai waktu tertentu',
+    struk:s.thanks||'Terima kasih!',aktivitas:'Katalog, pengaturan dan transaksi',
     tarif:'Minimal '+s.min_food_qty+' porsi · '+settings.rates.length+' rentang tarif',
     pembayaran:settings.methods.filter(m=>m.enabled).map(m=>labels[m.method]).join(', ') || 'Tidak ada metode aktif',
   }

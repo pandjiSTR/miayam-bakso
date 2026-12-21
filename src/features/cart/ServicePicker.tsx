@@ -30,12 +30,12 @@ export function ServicePicker() {
         })}
       </div>
       {service==='delivery' && shop.delivery && <div className="delivery-terms" role="status">
-        <Bike size={21}/><span>Minimal {shop.min_food_qty} porsi makanan · Maks. {distanceText(shop.radius)}<br/>
+        <Bike size={21}/><span>Min. {shop.min_food_qty} porsi makanan · <span className="whitespace-nowrap">Maks. {distanceText(shop.radius)}</span><br/>
         Ongkir mulai {formatRupiah(Math.min(...rates.map(rate=>rate.fee)))}</span>
       </div>}
       {review && (
         <div role="status" className="mt-3 rounded-lg bg-muted px-4 pt-3 text-sm">
-          Periksa kembali kemasan setiap makanan di keranjang.
+          <p>Periksa kemasan setiap makanan.</p>
           <button className="text-action block" onClick={confirm}>Kemasan sudah sesuai</button>
         </div>
       )}

@@ -18,6 +18,9 @@ begin
     perform api.guest_message(review,token);
     assert false;
   exception when raise_exception then null; end;
+  perform api.admin_message(target||'{"kind":"estimate","minutes":30}'::jsonb,a);
+  assert api.get_guest_order('{}',token)->>'eta'='30';
+  assert api.get_guest_order('{}',token)->>'prep_at' is not null;
   perform api.guest_message(request,token);
   perform api.guest_message(request,token);
   assert api.list_orders('{}',a)#>>'{0,awaiting_reply}'='true';

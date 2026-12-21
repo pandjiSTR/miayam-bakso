@@ -105,6 +105,7 @@ export function OrderPanel(props:OrderPanelProps) {
   const query=props.mode==='payment'?{order_no:props.number}:{order_id:props.id}
   const {data:o,error,refresh:reload}=useRemote(async signal=>
     detailSchema.parse(await admin('get_admin_order',query,signal)),version)
+  const estimate=useSave()
   const wa=phoneLink(o?.phone ?? null)
   const split=o?.channel==='web' && props.mode!=='payment'
   const reason=o?.events.find(e=>e.new_value==='cancelled')?.reason
@@ -117,6 +118,17 @@ export function OrderPanel(props:OrderPanelProps) {
       {split && <OrderMessages key={o.id} owner order={o} refresh={reload} tab={tab} selectTab={selectTab}
         request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
       <div className="order-pane" hidden={split && tab!=='detail'}>
+        {split && props.mode!=='history' && ['new','preparing'].includes(o.status) && <section className="owner-note">
+          <h3>Estimasi persiapan</h3>
+          <p className="owner-sub">Menit hingga siap. Pelanggan akan melihat perkiraan terbaru.</p>
+          <div className="owner-tabs">{[10,15,20,30,45].map(minutes=><button key={minutes} aria-pressed={o.eta===minutes}
+            aria-label={'Estimasi '+minutes+' menit'} disabled={estimate.busy} onClick={()=>estimate.run(async()=>{
+              await admin('admin_message',{kind:'estimate',order_id:o.id,minutes})
+              reload()
+              notify('Estimasi diperbarui')
+            })}>{minutes}</button>)}</div>
+          {estimate.error && <p role="alert">{estimate.error}</p>}
+        </section>}
         {reason && <p className="owner-note">Alasan pembatalan · {reason}</p>}
         {o.service==='delivery' && o.lat!==null && o.lng!==null && <>
           <h3>Tujuan pengantaran</h3><p>{o.address}</p>

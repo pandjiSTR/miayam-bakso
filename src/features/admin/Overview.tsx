@@ -1,3 +1,4 @@
+import { DailyClose } from './DailyClose'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Bike, ChartColumn, ChevronRight, ClipboardList, ReceiptText, Soup, Wallet } from 'lucide-react'
@@ -200,6 +201,7 @@ export default function Overview(props:Props) {
     document.addEventListener('visibilitychange',sync)
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
   },[])
+  const [daily,openDaily]=useState(false)
   const [full,show]=useState(false)
   const [filters,filter]=useState<Partial<Range>>({})
   const range={...dateRange(period,today,custom),...(full?filters:{})}
@@ -208,6 +210,8 @@ export default function Overview(props:Props) {
     <title>Ringkasan · Mie Ayam Bakso Pak Dodo</title>
     <div className="owner-heading"><h1>{full?'Laporan lengkap':'Ringkasan'}</h1>
       <Link className="owner-link" to="/admin/reviews">Ulasan</Link></div>
+    {daily && <DailyClose version={props.version} close={()=>openDaily(false)}/>}
+    <button className="owner-link mb-3 mr-5" onClick={()=>openDaily(true)}>Rekap tutup kasir</button>
     <button className="owner-link mb-3" onClick={()=>show(!full)}>{full?'Kembali ke ringkasan':'Laporan lengkap'}</button>
     {full && <div className="sales-filters">
       {([['channel','Kanal',{web:'Web',pos:'Kasir'}],['method','Pembayaran',methods],['service','Layanan',serviceNames]] as const).map(([key,name,values])=>

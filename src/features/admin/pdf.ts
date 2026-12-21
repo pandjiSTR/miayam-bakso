@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
-import { brand } from '../catalog/catalog'
+import { brand, productPhoto } from '../catalog/catalog'
 import { formatRupiah } from '@/lib/format'
 import { receiptLines,type Receipt,type Paper } from './print'
 import { reportData } from './reportData'
@@ -19,11 +19,32 @@ export async function receiptPdf(o:Receipt,width:Paper){
   const doc=await PDFDocument.create()
   const font=await doc.embedFont(StandardFonts.Courier)
   const lines=receiptLines(o,width)
+  async function logo(){
+    try {
+      const img=new Image()
+      img.crossOrigin='anonymous'
+      img.src=o.shop?.logo_path?productPhoto('',o.shop.logo_path):'/icon-192.png'
+      await img.decode()
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=144
+      const ctx=canvas.getContext('2d')
+      if(!ctx)return
+      ctx.drawImage(img,0,0,144,144)
+      return await doc.embedPng(canvas.toDataURL('image/png'))
+    }catch{ /* Rincian pembayaran tetap dapat diunduh saat logo tidak tersedia. */ }
+  }
+  const image=await logo()
+  const titleFont=await doc.embedFont(StandardFonts.HelveticaBold)
   for(let start=0;start<lines.length;start+=125){
     const block=lines.slice(start,start+125)
-    const height=block.length*12+24
+    const height=block.length*12+24+(start?0:image?62:24)
     const page=doc.addPage([width*72/25.4,height])
-    block.forEach((line,index)=>page.drawText(safe(line),{font,size:8,x:11,y:height-18-index*12}))
+    if(!start){
+      if(image)page.drawImage(image,{width:36,height:36,x:page.getWidth()/2-18,y:height-42})
+      const title='#'+o.order_no
+      page.drawText(title,{font:titleFont,size:14,x:(page.getWidth()-titleFont.widthOfTextAtSize(title,14))/2,y:height-(image?59:21)})
+    }
+    block.forEach((line,index)=>page.drawText(safe(line),{font,size:8,x:11,y:(block.length-index)*12+6}))
   }
   await save(doc,'Struk-'+o.order_no)
 }
@@ -77,4 +98,20 @@ export async function salesPdf(r:Report,range:Range){
     }
   }
   await save(doc,filename)
+}
+
+export async function dailyPdf(day:string,rows:string[][]){
+  const doc=await PDFDocument.create()
+  const page=doc.addPage([420,595])
+  const bold=await doc.embedFont(StandardFonts.HelveticaBold)
+  const red=rgb(.68,0,0)
+  page.drawText(brand,{font:bold,size:17,x:24,y:550,color:red})
+  page.drawText('Rekap tutup kasir  /  '+day+' WIB',{size:12,x:24,y:523})
+  rows.forEach(([label="",value=""],i)=>{
+    const y=480-i*29
+    page.drawText(safe(label),{size:11,x:24,y})
+    page.drawText(safe(value),{font:bold,size:11,x:396-bold.widthOfTextAtSize(safe(value),11),y})
+  })
+  page.drawText('Selesai dan lunas. Omzet di luar ongkir. Total diterima termasuk ongkir.',{size:9,x:24,y:40})
+  await save(doc,'Rekap-kasir-'+day)
 }

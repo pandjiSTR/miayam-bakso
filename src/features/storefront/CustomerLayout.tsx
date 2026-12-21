@@ -39,7 +39,7 @@ export function CustomerLayout() {
         <div aria-live="polite">
           {count > 0 && (
             <Link to="/cart" className="cart-link">
-              <ShoppingBag size={21} />
+              <ShoppingBag key={count} size={21} />
               <span>Keranjang · {count} item</span>
               <span className="ml-auto tabular-nums">{formatRupiah(subtotal)}</span>
             </Link>

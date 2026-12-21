@@ -26,6 +26,7 @@ savepoint backend;
 \ir checkout.sql
 \ir workflows.sql
 \ir messages.sql
+\ir operations.sql
 \ir permissions.sql
 rollback to backend;
 savepoint service_checks;

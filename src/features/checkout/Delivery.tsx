@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { LocateFixed, MapPinned } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { LocateFixed, MapPinned, MapPin } from 'lucide-react'
 import { z } from 'zod'
-import type { Map as LeafletMap, Marker } from 'leaflet'
+import type { Map as LeafletMap } from 'leaflet'
 import { Button } from '@/components/ui/button'
 import { api, ApiError, money } from '@/lib/warung'
 import { formatRupiah } from '@/lib/format'
@@ -14,12 +14,16 @@ function coordinates(point: Pin) {
   return { lat: Number(point.lat.toFixed(6)), lng: Number(point.lng.toFixed(6)) }
 }
 
-function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
-  const [wide,expand]=useState(false)
-  const container = useRef<HTMLDivElement>(null)
-  const map = useRef<LeafletMap | null>(null)
-  const marker = useRef<Marker | null>(null)
-  const pin = useWebCart(s => s.destination.pin)
+function LocationMap({store,onFailure,close,locate,gps}: {store:Pin;onFailure:()=>void;close:()=>void;locate:()=>void;gps:string}) {
+  const modal=useRef<HTMLDialogElement>(null)
+  const container=useRef<HTMLDivElement>(null)
+  const map=useRef<LeafletMap|null>(null)
+  const pin=useWebCart(s=>s.destination.pin)
+  useLayoutEffect(()=>{
+    const el=modal.current
+    el?.showModal()
+    return ()=>el?.close()
+  },[])
   const move = useWebCart(s => s.movePin)
   const [ready, setReady] = useState(false)
   const {lat, lng} = store
@@ -43,55 +47,37 @@ function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
         title:'Warung', keyboard:false,interactive:false,
         icon:L.divIcon({className:'shop-marker',html:'Warung',iconSize:[68,30],iconAnchor:[34,0]}),
       }).addTo(view)
-      const point = L.marker(current ?? {lat,lng}, {
-        title:'Geser pin tujuan',draggable:true,
-        zIndexOffset:1000,
-        icon:L.divIcon({className:'target-marker',iconSize:[52,60],iconAnchor:[26,57],
-          html:'<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 57C22 51 5 37 5 23a21 21 0 1 1 42 0c0 14-17 28-21 34Z" fill="#b90000" stroke="white" stroke-width="3"/><circle cx="26" cy="23" r="9" fill="white"/></svg>'}),
-      })
-      marker.current = point
-      if (current) point.addTo(view)
-      view.on('click', event => move(coordinates(event.latlng)))
-      point.on('dragstart', () => move(null))
-      point.on('dragend', () => move(coordinates(point.getLatLng())))
+      view.on('movestart',()=>move(null))
+      view.on('moveend',()=>move(coordinates(view.getCenter().wrap())))
+      view.on('click',e=>view.panTo(e.latlng,{animate:false}))
+      if(!current) move({lat,lng})
     }).catch(() => { if (!cancelled) onFailure() })
     return () => {
       cancelled = true
       window.clearTimeout(timeout)
       map.current?.remove()
       map.current = null
-      marker.current = null
     }
   }, [lat,lng,move,onFailure])
 
   useEffect(() => {
-    if (pin && ready && map.current && marker.current) {
-      marker.current.setLatLng(pin).addTo(map.current)
-      const view = map.current
-      if (view.distance(pin, {lat, lng}) > 1800) {
-        view.fitBounds([[lat,lng],[pin.lat,pin.lng]], {padding:[42,54],maxZoom:14,animate:false})
-      } else view.panTo(pin,{animate:false})
-    }
-  }, [pin,ready,lat,lng])
-  useEffect(()=>{
-    map.current?.invalidateSize()
-    if(!wide)return
-    function close(e:KeyboardEvent){if(e.key==='Escape') expand(false)}
-    window.addEventListener('keydown',close)
-    return ()=>window.removeEventListener('keydown',close)
-  },[wide])
-  return <div className={wide?'map-view wide-map':'map-view'}>
-    <button className="text-action" aria-pressed={wide} onClick={()=>expand(!wide)}>{wide?'Kecilkan peta':'Perbesar tampilan peta'}</button>
-    <div className="location-map" role="region" aria-label="Peta pengantaran" ref={container} />
-    <p className="hint">{ready ? 'Ketuk peta atau geser pin merah ke tujuan. Gunakan tombol panah untuk menggeser peta.' : 'Memuat peta…'}</p>
-    <button className="text-action" disabled={!ready} onClick={() => {
-      if (map.current) move(coordinates(map.current.getCenter()))
-    }}>Pilih tengah peta</button>
-    {ready && <Quote />}
-  </div>
+    const view=map.current
+    if(pin && ready && view && view.distance(pin,view.getCenter())>0.2) view.panTo(pin,{animate:false})
+  },[pin,ready])
+  return <dialog ref={modal} aria-label="Pilih tujuan pengantaran" className="wide-map" onCancel={close}>
+    <div className="between"><strong>Titik pengantaran</strong><button className="text-action" onClick={close}>Tutup</button></div>
+    <div className="pin-frame">
+      <div className="location-map" role="region" aria-label="Peta pengantaran" ref={container}/>
+      <MapPin size={54} fill="#b90000" color="white" strokeWidth={1.6} aria-hidden="true"/>
+    </div>
+    <p className="hint">{ready?'Geser peta atau ketuk tujuan hingga pin merah tepat di alamatmu.':'Memuat peta…'}</p>
+    <button className="text-action" disabled={!ready || gps==='Mencari lokasi…'} onClick={locate}><LocateFixed size={18}/> Gunakan lokasi saya</button>
+    <p className="hint" role="status">{gps}</p>
+    {ready && <Quote key={pin?pin.lat+','+pin.lng:'moving'} close={close}/>}
+  </dialog>
 }
 
-function Quote() {
+function Quote({close}:{close:()=>void}) {
   const {destination, lines, setDestination, movePin, selectService} = useWebCart()
   const {pin, quote} = destination
   const {shop} = useCatalog()
@@ -127,7 +113,7 @@ function Quote() {
   return <>
     <p role="status">Radius {distanceText(quote.distance_m)} · Ongkir {formatRupiah(quote.delivery_fee)}</p>
     <p className="hint">Berdasarkan jarak garis lurus.</p>
-    <Button className="mt-3 w-full" onClick={() => setDestination({confirmed:true})}>Gunakan titik ini</Button>
+    <Button className="mt-3 w-full" onClick={() => {setDestination({confirmed:true});close()}}>Gunakan lokasi ini</Button>
   </>
 }
 
@@ -135,13 +121,16 @@ function mapFailure() {
   useWebCart.getState().setDestination({failed:true})
 }
 
-export function Delivery({addressError}: {addressError:string}) {
+export function Delivery({addressError:message,attempted}: {addressError:string;attempted:boolean}) {
+  const [show,open]=useState(false)
+  const [touched,touch]=useState(false)
+  const addressError=attempted || touched?message:''
   const {destination, setDestination, movePin, selectService} = useWebCart()
   const {pin,confirmed,quote,address,landmark,failed} = destination
   const {shop} = useCatalog()
   const [gps,setGps] = useState('')
   const generation = useRef(0)
-  useEffect(() => () => { generation.current++ }, [pin,confirmed])
+  useEffect(() => () => { generation.current++ }, [pin,confirmed,failed])
   useEffect(() => {
     if (!quote) return
     function expire() {
@@ -167,33 +156,29 @@ export function Delivery({addressError}: {addressError:string}) {
       movePin(coordinates({lat:coords.latitude,lng:coords.longitude}))
     },denied,{timeout:10000})
   }
+  function launch(){
+    setGps('')
+    setDestination({confirmed:false,quote:null,failed:false})
+    open(true)
+  }
   return (
     <section className="order-section">
-      <h2>Tujuan pengantaran</h2>
+      <h2 data-done={confirmed && !message}>Tujuan pengantaran</h2>
       {confirmed && quote ? <>
         <p className="mt-3">Radius {distanceText(quote.distance_m)} · Ongkir {formatRupiah(quote.delivery_fee)}</p>
-        <button className="text-action" onClick={() => setDestination({confirmed:false,quote:null})}>Ubah titik</button>
+        <button className="text-action" onClick={launch}>Ubah titik</button>
       </> : failed ? <div className="notice" role="alert">
         <p>Peta tidak dapat dimuat. Periksa koneksi atau pilih ambil sendiri.</p>
         <div className="flex gap-5">
-          <button className="text-action" onClick={() => setDestination({failed:false})}>Coba lagi</button>
+          <button className="text-action" onClick={launch}>Coba lagi</button>
           <button className="text-action" onClick={() => selectService('pickup')}>Ambil sendiri</button>
         </div>
-      </div> : <>
-        <div className="flex flex-wrap gap-x-4">
-          <button className="text-action map-choice" onClick={locate}><LocateFixed size={18}/> Gunakan lokasi saya</button>
-          <button className="text-action" onClick={() => {
-            generation.current++
-            setGps('')
-            document.querySelector<HTMLElement>('.location-map')?.focus()
-          }}><MapPinned size={18}/> Pilih di peta</button>
-        </div>
-        <p className="hint" role="status">{gps}</p>
-        {shop.pin && <LocationMap store={shop.pin} onFailure={mapFailure} />}
-      </>}
+      </div> : <div><button className="text-action map-choice" onClick={launch}><MapPinned size={18}/> Pilih di peta</button>
+        <p className="hint">Tentukan titik untuk menghitung ongkir.</p></div>}
+      {show && !failed && shop.pin && <LocationMap store={shop.pin} onFailure={mapFailure} gps={gps} locate={locate} close={()=>{generation.current++;open(false)}}/>}
       <label className="field">Alamat lengkap
         <textarea name="alamat" rows={2} maxLength={500} placeholder="Nama jalan dan nomor rumah" autoComplete="off" required
-          value={address} onChange={e => setDestination({ address: e.target.value })}
+          value={address} onBlur={()=>touch(true)} onChange={e => setDestination({ address: e.target.value })}
           aria-invalid={Boolean(addressError)} aria-describedby="alamat-error" />
       </label>
       <p id="alamat-error" className="error-message">{addressError}</p>

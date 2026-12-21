@@ -1,35 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { RotateCcw } from 'lucide-react'
-import { api } from '@/lib/warung'
 import { formatDateWib, formatRupiah, formatTimeWib } from '@/lib/format'
 import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
 import { useWebCart } from '../cart/webCart'
-import { accessToken, receiptSchema, type Order } from './localOrders'
+import { type Order } from './localOrders'
 import { repeatLines } from './reorder'
 
 const labels={new:'Baru',preparing:'Diproses',ready:'Siap',delivering:'Diantar',completed:'Selesai',cancelled:'Dibatalkan'}
-export function HistoryCard({entry}:{entry:{reference:string;number:string;created:number}}) {
-  const [order,setOrder]=useState<Order|null>()
+export function HistoryCard({entry,order}:{order:Order|null|undefined;entry:{reference:string;number:string;created:number}}) {
   const [busy,wait]=useState(false)
   const [error,fail]=useState('')
   const products=catalogStore(s=>s.data?.products)
   const navigate=useNavigate()
   const {reference,number,created}=entry
-  useEffect(()=>{
-    const controller=new AbortController()
-    if (!catalogStore.getState().data) void refreshCatalog()
-    async function read(){
-      try {
-        const token=accessToken(localStorage,reference,'')
-        if(!token) throw new Error()
-        const next=receiptSchema.parse(await api('get_guest_order',{},token,controller.signal))
-        if (!controller.signal.aborted) setOrder(next)
-      } catch { if(!controller.signal.aborted) setOrder(null) }
-    }
-    void read()
-    return ()=>controller.abort()
-  },[reference])
   const item=order?.items[0]
   const photo=products?.find(p=>p.id===item?.product_id)?.photo
   async function repeat(){

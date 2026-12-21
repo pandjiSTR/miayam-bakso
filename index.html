@@ -14,6 +14,13 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      if (location.pathname === '/' || location.pathname === '/info') {
+        const cover = new Image()
+        cover.fetchPriority = 'high'
+        cover.src = '/images/sampul.jpg'
+      }
+    </script>
     <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

@@ -1,6 +1,6 @@
 import { useCatalog } from '../catalog/useCatalog'
 import { initialLine, lineError } from './line'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { ProductPhoto } from '@/features/catalog/ProductPhoto'
@@ -18,6 +18,12 @@ type Edit = { draft: Line; editIndex?: number }
 export function Cart() {
   const [panel, setPanel] = useState<Edit | null>(null)
   const { lines, replace, service, selectService, destination, pending, reviewPackaging } = useWebCart()
+  const [removed,undo]=useState<{line:Line; service:typeof service; review:boolean}|null>(null)
+  useEffect(()=>{
+    if(!removed) return
+    const timer=setTimeout(()=>undo(null),6500)
+    return ()=>clearTimeout(timer)
+  },[removed])
   const navigate = useNavigate()
   const {shop, methods, products} = useCatalog()
   const {revised,add}=useWebCart()
@@ -27,10 +33,20 @@ export function Cart() {
     : service === 'delivery' && !shop.delivery ? 'Pilih layanan lain.'
     : lines.some(lineError) ? 'Periksa menu yang tidak tersedia atau isiannya.' : ''
   if (pending) return <Navigate to="/checkout" replace />
-  if (!lines.length) return <EmptyCart />
+  const restore=removed && service===removed.service && <div className="undo-line" role="status">
+    <span>{removed.line.product.name} dihapus</span>
+    <button onClick={()=>{
+      add(removed.line)
+      if(removed.review) useWebCart.setState({reviewPackaging:true})
+      undo(null)
+    }}>Urungkan</button></div>
+  if (!lines.length) return <><EmptyCart />{restore}</>
+  const meals=lines.reduce((n,l)=>n+(l.product.kind==='food'?l.qty:0),0)
+  const beverages=lines.reduce((n,l)=>n+l.qty,0)-meals
 
   return (
     <div className="order-page has-action">
+      {restore}
       <PageHeading title="Keranjang" back="/#menu" />
       <div className="order-layout">
         <div>
@@ -39,6 +55,10 @@ export function Cart() {
             <h2>Pesananmu</h2>
             <Link className="text-action" to="/#menu"><Plus size={18} /> Tambah menu</Link>
           </div>
+          <div className="between"><p className="hint">{meals} makanan · {beverages} minuman</p>
+            <button className="text-action" onClick={()=>{
+              if(window.confirm('Kosongkan semua menu dan data checkout?')) {undo(null);useWebCart.getState().reset()}
+            }}>Kosongkan</button></div>
           {revised && <p className="notice" role="status">Harga atau ketersediaan menu berubah. Periksa kembali pesananmu.</p>}
           <ul className="divide-y">
             {lines.map((line, index) => (
@@ -47,7 +67,7 @@ export function Cart() {
                 <div><LineSummary line={line} />{lineError(line) && <p className="error-message">{lineError(line)}</p>}</div>
                 <div className="cart-tools">
                   <button className="text-action" onClick={() => setPanel({ draft: { ...line, noodleChoice: line.product.noodle_choice_required ? line.noodleChoice : null, options: line.options.filter(name => line.product.options.some(o => o.name === name)) }, editIndex: index })}>Ubah</button>
-                  <button className="text-action remove" onClick={() => replace(index, null)}>
+                  <button className="text-action remove" onClick={() => {undo({line,service,review:reviewPackaging});replace(index,null)}}>
                     <Trash2 size={16} /> Hapus
                   </button>
                   <div className="quantity ml-auto" role="group" aria-label={`Jumlah ${line.product.name} baris ${index + 1}`}>
@@ -77,23 +97,18 @@ export function Cart() {
         </div>
         <aside>
           <CostSummary lines={lines} />
-          {missing > 0 && (
-            <div className="notice" role="status">
-              <strong>{shop.min_food_qty-missing} dari {shop.min_food_qty} porsi makanan</strong>
-              <progress className="meal-progress" aria-label="Minimal pengantaran" max={shop.min_food_qty} value={shop.min_food_qty-missing}/>
-              <p>Tambah {missing} porsi makanan lagi untuk diantar.</p>
-              <div className="flex flex-wrap gap-x-5">
-                <Link className="text-action" to="/#menu">Tambah menu</Link>
-                <button className="text-action" onClick={() => selectService('pickup')}>Ambil sendiri</button>
-              </div>
-            </div>
-          )}
           <div className="order-action">
+            {missing>0 && <div role="status">
+              <strong>Tambah {missing} porsi lagi untuk diantar</strong>
+              <progress className="meal-progress" aria-label="Minimal pengantaran" max={shop.min_food_qty} value={meals}/>
+              <div className="between"><small>{meals} dari {shop.min_food_qty} porsi makanan</small>
+                <button className="text-action" onClick={()=>selectService('pickup')}>Ambil sendiri</button></div>
+            </div>}
             {blocked ? <p role="status">{blocked}</p>
-              : reviewPackaging && <p>Periksa kemasan di bagian layanan.</p>}
+              : !missing && reviewPackaging && <p>Periksa kemasan di bagian layanan.</p>}
             <div className="between">
               <span>Subtotal<strong>{formatRupiah(subtotal)}</strong></span>
-              <Button disabled={Boolean(blocked) || missing > 0 || reviewPackaging} onClick={() => navigate('/checkout')}>Lanjut ke checkout</Button>
+              {missing>0?<Button onClick={()=>navigate('/#menu')}>Tambah menu</Button>:<Button disabled={Boolean(blocked) || reviewPackaging} onClick={() => navigate('/checkout')}>Lanjut ke checkout</Button>}
             </div>
           </div>
         </aside>

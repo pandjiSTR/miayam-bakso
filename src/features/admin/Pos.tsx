@@ -13,6 +13,7 @@ import { refreshCatalog } from '../catalog/useCatalog'
 import { repeatLines } from '../orders/reorder'
 import { recoverDraft } from '../checkout/request'
 import { admin, message } from './client'
+import { matchesMenu } from '../catalog/search'
 import { CashInput } from './CashInput'
 import { ReceiptActions } from './Documents'
 import { OrderPanel } from './Orders'
@@ -78,6 +79,7 @@ function WebPayment({version,refresh}:{version:number;refresh:()=>void}) {
 }
 
 export default function Pos({session,refresh,version}:Props) {
+  const [haptic,vibrate]=useState(false)
   const [web,setWeb]=useState(false)
   const {store}=session
   const draft=useStore(store)
@@ -100,7 +102,8 @@ export default function Pos({session,refresh,version}:Props) {
     try {
       const receipt=resultSchema.parse(await admin('create_pos_sale',request))
       session.forget()
-      store.setState({...newSale(),result:receipt})
+      store.setState({...newSale(),result:{...receipt,shop:data?{...data.shop,thanks:data.shop.thanks??null,busy:!!data.shop.busy}:undefined}})
+      if(haptic){try{navigator.vibrate?.(65)}catch{ /* Getaran bersifat opsional. */ }}
       refresh()
       void refreshCatalog()
     } catch(e) {
@@ -119,7 +122,7 @@ export default function Pos({session,refresh,version}:Props) {
 
   return <>
     <title>Kasir · Mie Ayam Bakso Pak Dodo</title>
-    <div className="owner-heading"><h1>Kasir</h1></div>
+    <div className="owner-heading"><h1>Kasir</h1>{typeof navigator.vibrate==='function' && <label className="owner-check"><input type="checkbox" checked={haptic} onChange={e=>vibrate(e.target.checked)}/>Getar saat berhasil</label>}</div>
     <div className="owner-tabs" role="group" aria-label="Sumber transaksi">
       <button aria-pressed={!web} onClick={()=>setWeb(false)}>{result?'Hasil transaksi':pending?'Transaksi tertunda':'Transaksi baru'}</button>
       <button aria-pressed={web} onClick={()=>setWeb(true)}>Bayar pesanan web</button>
@@ -129,7 +132,7 @@ export default function Pos({session,refresh,version}:Props) {
       <Check size={32}/><h2>Transaksi #{result.order_no} selesai</h2>
       <p>{methods[result.method]} · Lunas</p>
       <strong>{rp(result.total)}</strong>
-      {result.change!==null && <p>Kembalian {rp(result.change)}</p>}
+      {result.change!==null && <p className="pos-change">Kembalian {rp(result.change)}</p>}
       <ReceiptActions order={result}/>
       <button className="owner-link" onClick={async()=>{
         explain('')
@@ -260,7 +263,7 @@ function Sale({catalog,draft,update,submit}:{
         {catalog.categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>choose(c)}>{c}</button>)}
       </div>
       <ul className="pos-products">
-        {catalog.products.filter(p=>(category==='Semua'||category===p.category) && p.name.toLowerCase().includes(term.trim().toLowerCase())).map(p=><li key={p.id}>
+        {catalog.products.filter(p=>(category==='Semua'||category===p.category) && matchesMenu(p.name,term)).map(p=><li key={p.id}>
           <button aria-label={'Tambah '+p.name} disabled={!p.available} onClick={()=>add(p)}>
             <span className="pos-photo"><ProductPhoto product={p}/></span>
             <strong>{p.name}</strong><span>{p.available?rp(p.price):'Habis'}</span>
@@ -268,7 +271,7 @@ function Sale({catalog,draft,update,submit}:{
           </button>
         </li>)}
       </ul>
-      {term && !catalog.products.some(p=>(category==='Semua'||category===p.category) && p.name.toLowerCase().includes(term.trim().toLowerCase())) &&
+      {term && !catalog.products.some(p=>(category==='Semua'||category===p.category) && matchesMenu(p.name,term)) &&
         <p role="status">Tidak ada hasil. <button className="owner-link" onClick={()=>search('')}>Hapus pencarian</button></p>}
       {!catalog.products.length && <p>Belum ada produk. Tambahkan melalui Produk.</p>}
     </div>

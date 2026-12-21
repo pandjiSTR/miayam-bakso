@@ -1,3 +1,4 @@
+import { matchesMenu } from '../catalog/search'
 import { useState } from 'react'
 import { Plus, Search, Flame } from 'lucide-react'
 import { useCatalog } from '../catalog/useCatalog'
@@ -17,8 +18,9 @@ export function Menu() {
   const pending = useWebCart((s) => s.pending)
   const [term,search]=useState('')
   const [popular,filter]=useState(false)
+  const hasPopular=products.some(p=>p.bestseller && p.available && (category==='Semua' || category===p.category))
   const visible = products.filter(p=>(category==='Semua'||p.category===category) &&
-    (!popular || p.bestseller) && p.name.toLowerCase().includes(term.trim().toLowerCase()))
+    (!popular || !hasPopular || (p.bestseller && p.available)) && matchesMenu(p.name,term))
 
   return (
     <section id="menu" aria-label="Menu" className="menu">
@@ -31,13 +33,13 @@ export function Menu() {
       <div className="menu-title"><h2>Menu warung</h2><span>{visible.length} pilihan</span></div>
       <div className="menu-filters">
         <label><Search size={19}/><input type="search" value={term} onChange={e=>search(e.target.value)} placeholder="Cari menu…" aria-label="Cari menu"/></label>
-        <button aria-pressed={popular} onClick={()=>filter(!popular)}><Flame size={18}/>Terlaris</button>
+        {hasPopular && <button aria-pressed={popular} onClick={()=>filter(!popular)}><Flame size={18}/>Terlaris</button>}
       </div>
       <div className="categories" role="group" aria-label="Kategori menu">
         {categories.map((label) => (
           <button
             type="button" key={label} aria-pressed={category === label}
-            onClick={() => setCategory(label)}
+            onClick={() => {setCategory(label);filter(false)}}
           >
             {label}
           </button>
@@ -49,13 +51,13 @@ export function Menu() {
           <li key={p.code}>
             <button
               className="menu-product" type="button" disabled={!p.available || Boolean(pending)}
-              aria-label={`${p.available ? 'Tambah' : 'Habis'} ${p.name}, ${formatRupiah(p.price)}${p.available && p.bestseller ? ', Terlaris' : ''}`}
+              aria-label={`${p.available ? 'Tambah' : 'Habis'} ${p.name}, ${formatRupiah(p.price)}${p.available && p.bestseller ? ', Terlaris' : p.available && p.recommended ? ', Rekomendasi' : ''}`}
               aria-haspopup="dialog" onClick={() => setSelected(p)}
             >
               <span className="product-image">
                 <ProductPhoto product={p} />
                 {!p.available ? <span className="badge bg-zinc-800">Habis</span>
-                  : p.bestseller && <span className="badge bg-primary">Terlaris</span>}
+                  : p.bestseller ? <span className="badge bg-primary">Terlaris</span> : p.recommended && <span className="badge bg-amber-900">Rekomendasi</span>}
               </span>
               <span className="product-name">{p.name}</span>
               <span className="product-price">{formatRupiah(p.price)}</span>
@@ -64,7 +66,7 @@ export function Menu() {
           </li>
         ))}
       </ul>
-      {visible.length === 0 && <p role="status">Menu tidak ditemukan. <button className="text-action" onClick={()=>{search('');filter(false);setCategory('Semua')}}>Hapus filter</button></p>}
+      {visible.length === 0 && <p role="status">{popular && hasPopular?'Tidak ada menu terlaris yang cocok.':'Menu tidak ditemukan.'} <button className="text-action" onClick={()=>{if(popular)filter(false);else search('')}}>{popular?'Lihat semua hasil':'Hapus pencarian'}</button></p>}
 
       {selected && <ProductDetail product={selected} onDismiss={() => setSelected(null)} />}
     </section>

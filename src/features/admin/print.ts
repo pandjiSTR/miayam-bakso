@@ -28,7 +28,9 @@ export function receiptLines(o:Receipt,width:Paper){
     lines.push(name+price.padStart(columns-name.length))
   }
   const rule='-'.repeat(columns)
-  put(brand,true)
+  put(o.shop?.name||brand,true)
+  if(o.shop?.address) put(o.shop.address,true)
+  if(o.shop?.whatsapp) put(o.shop.whatsapp,true)
   put('Pesanan #'+o.order_no+' · '+serviceNames[o.service],true)
   put(formatDateWib(new Date(o.created_at))+' '+formatTimeWib(new Date(o.created_at)),true)
   lines.push(rule)
@@ -43,7 +45,7 @@ export function receiptLines(o:Receipt,width:Paper){
   put(methodName(o.method,o.service)+' · '+(o.payment_status==='paid'?'LUNAS':'BELUM LUNAS'),true)
   if(o.status==='cancelled')put('DIBATALKAN',true)
   lines.push(rule)
-  put('Terima kasih!',true)
+  put(o.shop?.thanks||'Terima kasih!',true)
   return lines
 }
 

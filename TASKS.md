@@ -1,5 +1,16 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Finalisasi pelanggan dan operasional · 21–22 Desember 2026
+
+- [x] Uji Playwright dua peran di browser bawaan dengan PostgreSQL 17 sementara, kode Edge lokal, Auth, Realtime, gambar dan tile simulasi. Web transfer Rp31.000 selesai lunas termasuk ongkir Rp5.000. Tunai kasir Rp5.000 kembali Rp15.000. Rekap Rp36.000 diterima, omzet Rp31.000 serta selisih lebih Rp1.000 ketika kas aktual Rp6.000. Satu bukti, dua chat bergambar, satu ulasan. Uji jeda dan buka kembali, jadwal, libur khusus, stok massal, rekomendasi dan urutan, notifikasi, estimasi, pencarian, riwayat dan petunjuk Unduh.
+- [x] Pemeriksaan lebar 360, 390, 768, 1280 dan 1440 px di browser bawaan. Tidak ada luapan halaman saat memeriksa katalog, detail, keranjang, checkout, peta, riwayat, info, pengaturan, produk, notifikasi dan rekap. Perbaikan lanjutan pada tinggi peta, keterangan kemasan dan panel minimum. Koneksi alat sempat terputus saat pemeriksaan PDF, transaksi diperiksa kembali tanpa pengiriman ulang.
+- [x] Build hosted index-0isdipJE.js, tipe, lint tanpa peringatan, 40 tes aplikasi, 15 migrasi dan test:db lulus. U12 juga diuji terhadap rekap Rp88.500 diterima dengan omzet Rp80.500.
+
+- [x] Tahap 1, PRD §4, cakupan terkait U01–U10, U16–U22. Pencarian, foto, keranjang, checkout, peta, riwayat, FAQ dan tombol Unduh. Pergerakan peta menghapus tarif lama. Untuk titik di luar radius, pengganti PostgREST mengembalikan 503 generik, konfirmasi diblokir. Penolakan jarak diuji terpisah di PostgreSQL.
+- [x] Tahap 2, PRD §5–8, cakupan terkait U11–U15, U23–U30, U34–U37. Notifikasi, katalog massal, jadwal, jeda, estimasi, rekap harian, kasir, struk dan aktivitas. Ekstraksi teks PDF lokal dari modul yang sama memeriksa pesan struk, kembalian, ukuran 58 dan 80 mm, rekap serta gambar logo. Penyimpanan berkas di perangkat melalui dialog unduhan browser belum dikonfirmasi.
+- [x] Migrasi 20261221000300 via SQL Editor Supabase di browser bawaan setelah uji transaksi. OPERASIONAL_OK true true true. Tidak ada perubahan kode Edge. Uji tambahan COD dan kasir lalu regresi penyegaran keranjang dari kasir. Build final index-Cn8hgrwA.js, tipe, lint, 40/40 tes lulus. Enam transaksi lokal, tiga web dan tiga kasir. Uji lintas tab setelah perbaikan memeriksa keranjang kosong tanpa galat konsol. Klaster dihentikan. Belum mengulang seluruh U01–U38 pada lingkungan terintegrasi.
+- [ ] Uji terisolasi dengan Playwright sebelum publikasi. Verifikasi produksi lewat browser bawaan tanpa transaksi.
+
 ## Penyempurnaan tahap 1 dan 2 sesuai revisi klien · 21 Desember 2026
 
 - [x] PRD §4, cakupan terkait U01–U12, U14–17. Label ilustrasi hanya pada banner. Uji draf, syarat pengantaran, peta besar, checkout dengan konfirmasi, minuman, status dan PDF pelanggan. Keranjang tidak menyimpan catatan atau kontak. Pengujian laporan dan struk dari transaksi Rp13.000 sesuai.
