@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, ClipboardList } from 'lucide-react'
+import { ClipboardList } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { formatDateWib, formatTimeWib } from '@/lib/format'
+import { HistoryCard } from './HistoryCard'
 import { listOrders } from './localOrders'
 
 function load() {
@@ -10,6 +10,7 @@ function load() {
 }
 
 export function Orders() {
+  const [page,setPage]=useState(0)
   const [orders, setOrders] = useState(load)
   return (
     <div className="order-page narrow">
@@ -28,22 +29,16 @@ export function Orders() {
           <Link to="/#menu" className={buttonVariants()}>Lihat menu</Link>
         </section>
       ) : (
-        <ul className="mt-6 divide-y">
-          {orders.map((order) => {
-            const date = new Date(order.created)
-            return (
-              <li key={order.reference}>
-                <Link className="history-order justify-between" to={`/order/${order.reference}`}>
-                  <div>
-                    <strong>Pesanan {order.number}</strong>
-                    <p className="hint">{formatDateWib(date)} · {formatTimeWib(date)}</p>
-                  </div>
-                  <ChevronRight aria-hidden="true" size={19} />
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+        <>
+          <ul className="mt-6">
+            {orders.slice(page*4,page*4+4).map(entry=><HistoryCard key={entry.reference} entry={entry}/>)}
+          </ul>
+          {orders.length>4 && <div className="between">
+            <button className="text-action" disabled={!page} onClick={()=>setPage(page-1)}>Sebelumnya</button>
+            <span>{page+1} / {Math.ceil(orders.length/4)}</span>
+            <button className="text-action" disabled={(page+1)*4>=orders.length} onClick={()=>setPage(page+1)}>Berikutnya</button>
+          </div>}
+        </>
       )}
     </div>
   )

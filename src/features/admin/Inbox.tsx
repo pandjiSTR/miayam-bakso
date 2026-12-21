@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { Bell, BellOff, MessageCircle, Search } from 'lucide-react'
+import { formatTimeWib } from '@/lib/format'
+import { readCount, readKey, useReadRevision } from '../orders/readState'
+import { admin } from './client'
+import { detailSchema, type Entry } from './model'
+import { OrderPanel } from './Orders'
+import { notify } from '@/components/Feedback'
+
+type Summary={preview:string;time:string;count:number;answered:number;product?:string|undefined}
+export type Threads=Map<string,Summary>
+export function useThreads(orders:Entry[]|undefined,dirty:Set<string>){
+  const [threads,setThreads]=useState<Threads>(()=>new Map())
+  const cache=useRef<Threads>(new Map())
+  useEffect(()=>{
+    if(!orders) return
+    const controller=new AbortController()
+    const rows=orders.filter(o=>o.channel==='web')
+    const ids=new Set(rows.map(row=>row.id))
+    const saved=cache.current
+    for(const id of saved.keys()) if(!ids.has(id)) saved.delete(id)
+    const changed=new Set(dirty)
+    const all=dirty.has('*')
+    dirty.clear()
+    const jobs=rows.filter(o=>{
+      const old=saved.get(o.id)
+      return !old || all || changed.has(o.id) || (old.answered<old.count)!==!!o.awaiting_reply
+    })
+    const pending=new Set(jobs.map(o=>o.id))
+    async function worker(){
+      while(jobs.length && !controller.signal.aborted){
+        const row=jobs.shift()
+        if(!row) break
+        try{
+          const detail=detailSchema.parse(await admin('get_admin_order',{order_id:row.id},controller.signal))
+          if(controller.signal.aborted) return
+          const chat=detail.messages?.filter(m=>m.kind==='chat')??[]
+          const last=chat.at(-1)
+          saved.set(row.id,{preview:last?.body || (last?.has_photo?'Gambar':'Belum ada pesan'),
+            time:last?.created_at??row.created_at,count:chat.length,product:detail.items[0]?.product_id,
+            answered:chat.findLastIndex(m=>m.sender==='admin')+1})
+          pending.delete(row.id)
+          setThreads(new Map(saved))
+        }catch{ /* Status antrean tetap tersedia saat pratinjau gagal. */ }
+      }
+    }
+    if(!jobs.length) queueMicrotask(()=>{if(!controller.signal.aborted)setThreads(new Map(saved))})
+    else for(let n=0;n<3;n++) void worker()
+    return ()=>{
+      controller.abort()
+      for(const id of pending) dirty.add(id)
+    }
+  },[orders,dirty])
+  return threads
+}
+export function unseen(row:Entry,t?:Summary){
+  if(!t) return row.awaiting_reply?1:0
+  return Math.max(0,t.count-Math.max(t.answered,readCount(readKey(row,'admin'))))
+}
+
+function chime(audio:AudioContext) {
+  for(const [i,hz] of [659,880].entries()){
+    const at=audio.currentTime+i*.135
+    const tone=audio.createOscillator()
+    const gain=audio.createGain()
+    tone.frequency.value=hz
+    gain.gain.setValueAtTime(0,at)
+    gain.gain.linearRampToValueAtTime(.12,at+.01)
+    gain.gain.exponentialRampToValueAtTime(.001,at+.28)
+    tone.connect(gain).connect(audio.destination)
+    tone.start(at)
+    tone.stop(at+.3)
+  }
+}
+type Props={orders:Entry[]|undefined;threads:Threads}
+export function Alerts({orders,threads}:Props){
+  const [sound,enable]=useState(false)
+  const audio=useRef<AudioContext|null>(null)
+  const seen=useRef<Map<string,number>|null>(null)
+  useReadRevision()
+  const total=orders?.reduce((sum,o)=>sum+unseen(o,threads.get(o.id)),0)??0
+  useEffect(()=>()=>{void audio.current?.close();audio.current=null},[])
+  useEffect(()=>{
+    if(!orders) return
+    const current=new Map(orders.map(o=>[o.id,threads.get(o.id)?.count??-1]))
+    const previous=seen.current
+    seen.current=current
+    if(!previous) return
+    const fresh=orders.some(o=>!previous.has(o.id) && o.status==='new')
+    const chat=orders.some(o=>o.awaiting_reply && (previous.get(o.id)??-1)>=0 &&
+      (threads.get(o.id)?.count??0)>(previous.get(o.id)??0))
+    if((fresh||chat) && sound && audio.current?.state==='running') chime(audio.current)
+  },[orders,threads,sound])
+  async function toggle(){
+    if(sound){enable(false);return}
+    try{
+      const context=audio.current??=new AudioContext()
+      await context.resume()
+      chime(context)
+      enable(true)
+      notify('Suara pesanan dan chat aktif di tab ini')
+    }catch{notify('Browser belum mengizinkan suara')}
+  }
+  return <div className="owner-alerts">
+    <button type="button" aria-pressed={sound} aria-label="Suara pesanan dan chat" title="Suara pesanan dan chat" onClick={toggle}>
+      {sound?<Bell size={19}/>:<BellOff size={19}/>}
+    </button>
+    <Link aria-label={'Pusat chat, '+total+' pesan baru'} to="/admin/chat"><MessageCircle size={20}/>
+      {total>0 && <b className="unread">{total}</b>}</Link>
+  </div>
+}
+export function Inbox({orders,threads,version,refresh}:Props & {version:number;refresh:()=>void}){
+  const [term,search]=useState('')
+  const [id,select]=useState('')
+  useReadRevision()
+  const list=orders?.filter(o=>o.channel==='web' &&
+    [o.customer_name,o.order_no,threads.get(o.id)?.preview].some(v=>v?.toLowerCase().includes(term.trim().toLowerCase().replace(/^#/,''))))
+    .sort((a,b)=>Date.parse(threads.get(b.id)?.time??b.created_at)-Date.parse(threads.get(a.id)?.time??a.created_at))
+  return <>
+    <title>Pusat chat · Pak Dodo</title>
+    <div className="owner-heading"><h1>Pusat chat</h1><button className="owner-link" onClick={refresh}>Muat ulang</button></div>
+    <p className="owner-sub">Semua pesanan web aktif. Lihat riwayat percakapan lama di rincian pesanan.</p>
+    <label className="owner-search my-5"><Search size={19}/><input type="search" aria-label="Cari percakapan"
+      placeholder="Nama, nomor atau pesan terakhir" value={term} onChange={e=>search(e.target.value)}/></label>
+    {!list ? <p className="loading-bar" role="status">Memuat percakapan…</p> : !list.length?
+      <section className="owner-empty"><MessageCircle/><h2>{term?'Percakapan tidak ditemukan':'Belum ada pesanan web aktif'}</h2></section>:
+      <ul className="inbox-list">{list.map(o=>{
+        const t=threads.get(o.id)
+        const n=unseen(o,t)
+        return <li key={o.id}><button onClick={()=>select(o.id)} aria-haspopup="dialog">
+          <span className="inbox-avatar">{(o.customer_name?.trim()[0]||'P').toUpperCase()}</span>
+          <span><strong>#{o.order_no} · {o.customer_name||'Pelanggan'}</strong>
+            <small>{t?.preview??(o.awaiting_reply?'Menunggu balasan':'Lihat percakapan')}</small></span>
+          <span>{formatTimeWib(new Date(t?.time??o.created_at))}
+            {n>0 && <b className="unread">{n}</b>}{o.awaiting_reply && !n && <small>Belum dibalas</small>}</span>
+        </button></li>
+      })}</ul>}
+    {id && <OrderPanel id={id} initialTab="chat" version={version} refresh={refresh} close={()=>select('')}/>}
+  </>
+}

@@ -53,3 +53,14 @@ export function hourlyRevenue(hourly:Report['hourly'],day:string,now=new Date())
     label:String(hour).padStart(2,'0')+'.00',revenue:values.get(hour)??0,
   }))
 }
+
+export function previousRange({from,to}:Range):Range {
+  const days=(Date.parse(to)-Date.parse(from))/86400000+1
+  return {from:shift(from,-days),to:shift(from,-1)}
+}
+export function compareMetric(now:number,before:number){
+  if(now===before) return 'Tetap'
+  if(!before) return 'Sebelumnya 0'
+  const percent=(Math.abs(now-before)*100/before).toLocaleString('id-ID',{maximumFractionDigits:1})
+  return (now>before?'Naik ':'Turun ')+percent+'%'
+}

@@ -7,7 +7,10 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { amount, detail } from '../orders/localOrders'
 import { OrderMessages, PaymentProof, Review, type OrderTab } from '../orders/OrderMessages'
+import { ReceiptActions } from './Documents'
 import { CashInput } from './CashInput'
+import type { Threads } from './Inbox'
+import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
 import { admin } from './client'
 import { defaultTab, detailSchema, nextAction, paymentLabel, phoneLink, queueSchema, statusLabel, type Detail, type Entry } from './model'
 import { Panel, Retry, useSave } from './shared'
@@ -132,6 +135,7 @@ export function OrderPanel(props:OrderPanelProps) {
           {o.service==='delivery' && <div className="owner-row">Ongkir<span>{formatRupiah(o.delivery_fee)}</span></div>}
           <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>
         </section>
+        <ReceiptActions order={o}/>
         {split && <Review owner order={o} refresh={reload} request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
       </div>
       <div className="order-pane" hidden={split && tab!=='payment'}>
@@ -150,7 +154,8 @@ export function OrderPanel(props:OrderPanelProps) {
   </Panel>
 }
 
-type QueueProps={failed:boolean;active:Entry[]|undefined;version:number;refresh:()=>void}
+const stages=['new','preparing','ready','delivering'] as const
+type QueueProps={threads:Threads;failed:boolean;active:Entry[]|undefined;version:number;refresh:()=>void}
 export function Orders(props:QueueProps) {
   const [tab,setTab]=useState<Tab>('active')
   const [search,setSearch]=useState('')
@@ -159,13 +164,15 @@ export function Orders(props:QueueProps) {
   const history=useRemote(async signal=>tab==='active'?[]:queueSchema.parse(await admin('list_orders',{tab},signal)),tab+props.version)
   const [stage,setStage]=useState('')
   const orders=tab==='active'?props.active:history.data
-  const stages=['new','preparing','ready','delivering'] as const
+  const [board,showBoard]=useState(false)
+  const [service,choose]=useState('')
+  useEffect(()=>{if(!catalogStore.getState().data)void refreshCatalog()},[])
   return <>
     <title>Pesanan · Mie Ayam Bakso Pak Dodo</title>
     <div className="owner-heading"><h1>Pesanan</h1><button className="owner-link" onClick={props.refresh}>Muat ulang</button></div>
     <div className="owner-tabs" role="group" aria-label="Status pesanan">
       {tabs.map(([key,title])=><button key={key} aria-pressed={tab===key}
-        onClick={()=>{if(tab!==key)history.setData(undefined);setTab(key);setStage('');setReview(false)}}>
+        onClick={()=>{if(tab!==key)history.setData(undefined);setTab(key);choose('');setStage('');setReview(false)}}>
           {title}{(key==='active'?props.active:tab===key?orders:null) && <span className="tab-count" aria-hidden="true">
             {key==='active'?props.active?.length:orders?.length}</span>}
         </button>)}
@@ -174,6 +181,12 @@ export function Orders(props:QueueProps) {
       <label className="owner-search"><Search aria-hidden="true" size={20}/>
         <input type="search" aria-label="Cari nomor atau nama" placeholder="Cari nomor atau nama" value={search}
           onChange={e=>setSearch(e.target.value)}/></label>
+      <select value={service} className="category-select" aria-label="Filter layanan" onChange={e=>choose(e.target.value)}>
+        <option value="">Semua layanan</option>
+        {Object.entries(serviceNames).map(([value,name])=><option key={value} value={value}>{name}</option>)}
+      </select>
+      {tab==='active' && <button className="board-toggle" aria-pressed={board && !stage}
+        onClick={()=>{showBoard(!board || !!stage);setStage('')}}>Kanban</button>}
       {tab==='active' && <label className="owner-check"><input type="checkbox" checked={review}
         onChange={e=>setReview(e.target.checked)}/>Perlu verifikasi</label>}
     </div>
@@ -184,35 +197,37 @@ export function Orders(props:QueueProps) {
       </button>)}
     </div>}
     {history.error && tab!=='active' && <Retry error={history.error} retry={history.refresh}/>}
-    <Queue orders={orders} stage={stage} key={tab} failed={tab==='active'?props.failed:!!history.error} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
+    <Queue threads={props.threads} board={board && tab==='active' && !stage} service={service} orders={orders} stage={stage} key={tab} failed={tab==='active'?props.failed:!!history.error} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
     {selected && <OrderPanel {...selected} version={props.version} refresh={props.refresh} close={()=>select(undefined)}/>}
   </>
 }
 
-function Queue({orders,failed,stage,tab,search,review,select}: {
-  failed:boolean;orders:Entry[]|undefined;stage:string;tab:Tab;search:string;review:boolean;select:(value:{id:string;initialTab:OrderTab})=>void
+function Queue({threads,board,service,orders,failed,stage,tab,search,review,select}: {
+  threads:Threads;board:boolean;service:string;failed:boolean;orders:Entry[]|undefined;stage:string;tab:Tab;search:string;review:boolean;select:(value:{id:string;initialTab:OrderTab})=>void
 }) {
+  const products=catalogStore(s=>s.data?.products)
   const [now,setNow]=useState(Date.now)
   useEffect(()=>{
     if(tab!=='active') return
     const timer=window.setInterval(()=>setNow(Date.now()),30000)
     return ()=>clearInterval(timer)
   },[tab])
-  const filtered=orders?.filter(o=>(!stage || o.status===stage) && (!review || o.payment_status==='pending_review') &&
+  const filtered=orders?.filter(o=>(!service||o.service===service) && (!stage || o.status===stage) && (!review || o.payment_status==='pending_review') &&
     (o.order_no.toLowerCase().includes(search.replace(/^#/,''))||o.customer_name?.toLowerCase().includes(search)))
-  return <>
-    {!filtered && !failed && <p role="status" className="loading-bar">Memuat pesanan…</p>}
-    {filtered?.length===0 && <section className="owner-empty">
-      <ClipboardList size={38}/>
-      <h2>{review||search||stage?'Tidak ada hasil yang cocok':tab==='active'?'Belum ada pesanan aktif':'Belum ada pesanan di sini'}</h2>
-      {tab==='active' && !search && !review && !stage && <Link className={buttonVariants()} to="/admin/pos">Buka kasir</Link>}
-    </section>}
-    <ul className="queue-grid">
-      {filtered?.map(o=><li className="queue-card" key={o.id}>
+  function cards(list:Entry[]){
+    return list.map(o=>{
+      const photo=products?.find(p=>p.id===threads.get(o.id)?.product)?.photo
+      const delayed=tab==='active' && o.status==='new' && now-Date.parse(o.created_at)>=15*60000
+      return <li data-late={delayed} className="queue-card" key={o.id}>
         <div className="owner-row"><h2>#{o.order_no} · {o.customer_name || 'Kasir'}</h2>
           <p className="owner-sub"><Clock3 size={15}/>{tab==='active'?elapsed(o.created_at,now):formatDateWib(new Date(o.created_at))}
           </p></div>
-        <div className="owner-row">{serviceNames[o.service]}<PayStatus order={o}/></div>
+        {delayed && <strong className="text-primary">Menunggu lebih dari 15 menit</strong>}
+        <div className="owner-row">
+          {tab==='active' && (photo?<img className="ticket-photo" alt="" src={photo}/>:
+            <span className="ticket-photo" aria-hidden="true"><ClipboardList size={20}/></span>)}
+          {serviceNames[o.service]}<PayStatus order={o}/>
+        </div>
         <div className="owner-row"><p>{o.qty} item · {methodName(o.method,o.service)}</p><strong>{formatRupiah(o.total)}</strong></div>
         {tab==='active' && o.awaiting_reply && <button className="queue-chat" onClick={()=>select({id:o.id,initialTab:'chat'})}>
           <MessageCircle size={17}/> Chat menunggu balasan
@@ -221,7 +236,21 @@ function Queue({orders,failed,stage,tab,search,review,select}: {
         <div className="owner-row"><strong className="order-stage" data-stage={o.status}>{statusLabel[o.status]}</strong>
           <Button onClick={()=>select({id:o.id,initialTab:defaultTab(o)})} aria-haspopup="dialog">{nextAction(o)}</Button>
         </div>
-      </li>)}
-    </ul>
+      </li>
+    })
+  }
+  return <>
+    {!filtered && !failed && <p role="status" className="loading-bar">Memuat pesanan…</p>}
+    {filtered?.length===0 && <section className="owner-empty">
+      <ClipboardList size={38}/>
+      <h2>{review||search||stage||service?'Tidak ada hasil yang cocok':tab==='active'?'Belum ada pesanan aktif':'Belum ada pesanan di sini'}</h2>
+      {tab==='active' && !search && !review && !stage && <Link className={buttonVariants()} to="/admin/pos">Buka kasir</Link>}
+    </section>}
+    {board && filtered?.length ? <div className="kanban">
+      {stages.map(key=>{
+        const items=filtered.filter(o=>o.status===key)
+        return <section key={key}><h2>{statusLabel[key]} · {items.length}</h2><ul>{cards(items)}</ul></section>
+      })}
+    </div> : <ul className="queue-grid">{cards(filtered??[])}</ul>}
   </>
 }

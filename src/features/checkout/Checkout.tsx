@@ -11,6 +11,7 @@ import { api, ApiError } from '../../lib/warung'
 import { receiptSchema, remember, storePending } from '../orders/localOrders'
 import { lineError } from '../cart/line'
 import { makeRequest, recoverDraft } from './request'
+import { ProductPhoto } from '../catalog/ProductPhoto'
 import { Delivery } from './Delivery'
 
 const methods = [['qris', QrCode], ['transfer', Landmark], ['cash', Banknote]] as const
@@ -119,7 +120,7 @@ export function Checkout() {
             {service === 'delivery' && shop.delivery && <Delivery addressError={destination.confirmed ? errors.address : ''} />}
             <section className="order-section">
               <div className="between"><h2>Pesanan</h2><Link className="text-action" to="/cart" aria-label="Ubah pesanan">Ubah</Link></div>
-              {lines.map((line, i) => <LineSummary line={line} key={i} compact />)}
+              {lines.map((line, i) => <div className="checkout-row" key={i}><div className="cart-photo"><ProductPhoto product={line.product}/></div><LineSummary line={line} compact /></div>)}
             </section>
             <section className="order-section">
               <h2>Metode pembayaran</h2>

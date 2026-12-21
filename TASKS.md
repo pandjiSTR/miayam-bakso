@@ -1,5 +1,14 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Persiapan presentasi tahap 1 dan 2 · 21 Desember 2026
+
+- [x] Banner satu layar dengan tombol Lihat Menu, jadwal, tautan Maps dan WhatsApp, metadata, riwayat, pesan lagi dan PWA. Playwright MCP memeriksa enam ukuran layar pada pratinjau, ikon 192/512, service worker aktif dan pesan koneksi terputus. Ikon gagal dimuat saat jaringan sengaja dimatikan.
+- [x] Pemulihan akses pemilik lewat Auth tiruan, pemicu nada, pin warung, pusat chat, Kanban, struk, perbandingan dan ekspor laporan. Nilai transaksi uji Rp13.000 cocok pada Excel dan PDF. Lebar halaman PDF struk 58 dan 80 mm sesuai. Pemeriksaan cetak memakai pengganti perintah cetak browser.
+- [x] Pemasangan bersih dari lockfile di folder uji, build hosted `index-l1tRsl4j.js`, pemeriksaan tipe, lint dan 37 tes lulus. Peringatan konfigurasi npm pengguna `allow-scripts` tidak menghalangi pemasangan.
+- [ ] Verifikasi operasional dengan printer fisik dan email pemilik sungguhan, termasuk URL pengalihan Supabase. Pengujian sesi ini tidak mengirim email atau transaksi nyata.
+- [x] Sebelum push, empat rangkaian Playwright terisolasi lulus. Cakupan terkait PRD §4–7, U01–03, U10–12, U14–17, U21–26 dan U30. Lebar 360, 390, 768, 1280 dan 1440 px tanpa luapan horizontal terdeteksi pada tampilan yang diuji. Status tutup manual tidak menjanjikan waktu siap. Pin batal kembali ke nilai semula. Transfer, kirim ulang bukti, chat gambar, balasan cepat, ulasan, pesan lagi, pembatalan QRIS, kasir dan COD lulus. Klaster PostgreSQL sementara dihentikan. Pengujian memakai Edge lokal dan pengganti Auth, Realtime, tile dan QRIS. Belum mengulang seluruh U01–U38.
+- [ ] Cocokkan versi Vercel sesudah push dan periksa halaman publik tanpa transaksi produksi.
+
 ## Penyegaran antarmuka · 21 Desember 2026
 
 - [x] PRD §4–7. Beranda dan menu, isian, keranjang dan pembayaran, progres dan chat, Info Toko serta lima menu admin diperbarui.

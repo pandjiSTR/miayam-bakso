@@ -10,6 +10,7 @@ import { admin, client } from './client'
 import { queueSchema, settingsSchema, type Settings } from './model'
 import { useRemote } from './useRemote'
 import { Retry } from './shared'
+import { Alerts, Inbox, useThreads } from './Inbox'
 import { Orders } from './Orders'
 import { ProductsPage } from './Products'
 import { SettingsPage } from './Settings'
@@ -17,6 +18,7 @@ import './admin.css'
 
 import { createRegister } from './register'
 
+const Recovery=lazy(()=>import('./Recovery'))
 const Pos=lazy(()=>import('./Pos'))
 const Overview=lazy(()=>import('./Overview'))
 const links = [
@@ -62,13 +64,14 @@ function Login({denied}:{denied:boolean}) {
         {(error || denied) && <p role="alert" className="owner-alert">{error || 'Akses pemilik tidak tersedia. Masuk kembali.'}</p>}
         <Button disabled={waiting || !client} type="submit">{waiting?'Memeriksa…':'Masuk'}</Button>
       </form>
+      <Link className="owner-link mt-5 block" to="/admin/lupa">Lupa kata sandi?</Link><br/>
       <Link className="owner-link mt-5" to="/"><ArrowLeft size={18}/>Kembali ke warung</Link>
     </section>
     <div className="login-photo" aria-hidden="true"/>
   </div>
 }
 
-function useEvents() {
+function useEvents(dirty:Set<string>) {
   const [connection,setConnection]=useState('Menghubungkan')
   const [version,bump]=useState(0)
   const [attempt,reconnect]=useState(0)
@@ -82,12 +85,12 @@ function useEvents() {
       timer=window.setTimeout(()=>{if(active)bump(n=>n+1)},150)
     }
     const channel=db.channel('pesanan-'+crypto.randomUUID())
-      .on('postgres_changes',{schema:'private',table:'order_events',event:'INSERT'},update)
+      .on('postgres_changes',{schema:'private',table:'order_events',event:'INSERT'},event=>{dirty.add(typeof event.new.order_id==='string'?event.new.order_id:'*');update()})
       .subscribe(status=>{
         if (!active) return
         const connected=status==='SUBSCRIBED'
         setConnection(connected?'Tersambung':'Terputus')
-        if (connected) update()
+        if (connected) {dirty.add('*');update()}
       })
     function offline(){setConnection('Terputus')}
     function online(){reconnect(n=>n+1)}
@@ -100,8 +103,8 @@ function useEvents() {
       window.removeEventListener('online',online)
       void db.removeChannel(channel)
     }
-  },[attempt])
-  return {version,connection,retry:()=>reconnect(n=>n+1),refresh:()=>bump(n=>n+1)}
+  },[attempt,dirty])
+  return {version,connection,retry:()=>reconnect(n=>n+1),refresh:()=>{dirty.add('*');bump(n=>n+1)}}
 }
 
 function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owner:string}) {
@@ -109,8 +112,10 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
   const {pathname}=useLocation()
   useEffect(()=>{window.scrollTo(0,0)},[pathname])
   const [settings,setSettings]=useState(initial)
-  const {connection,version,retry,refresh}=useEvents()
+  const [dirty]=useState(()=>new Set<string>())
+  const {connection,version,retry,refresh}=useEvents(dirty)
   const queue=useRemote(async signal=>queueSchema.parse(await admin('list_orders',{tab:'active'},signal)),version)
+  const threads=useThreads(queue.data,dirty)
   const fresh=queue.data?.filter(o=>o.status==='new').length ?? 0
   const [syncError,setSyncError]=useState(false)
   useEffect(()=>{
@@ -151,6 +156,7 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
         <Link to="/admin/orders" className="owner-count" aria-live="polite" aria-atomic="true">
           <span>{fresh}<span className="sr-only"> pesanan</span> baru</span>
         </Link>
+        <Alerts orders={queue.data} threads={threads}/>
         <div role="status" className="owner-connection">
           {connection==='Terputus' ? <button onClick={retry}>Terputus · Coba lagi</button> : connection}
         </div>
@@ -159,11 +165,12 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
       {queue.error && <Retry error={queue.error} retry={queue.refresh}/>}
       <Routes>
         <Route index element={<Navigate replace to={opened || settings.active>0?'orders':'overview'}/>}/>
-        <Route path="orders" element={<Orders failed={Boolean(queue.error)} active={queue.data} version={version} refresh={refresh}/>}/>
+        <Route path="chat" element={<Inbox orders={queue.data} threads={threads} version={version} refresh={refresh}/>}/>
+        <Route path="orders" element={<Orders threads={threads} failed={Boolean(queue.error)} active={queue.data} version={version} refresh={refresh}/>}/>
         <Route path="products" element={<ProductsPage/>}/>
         <Route path="settings" element={<SettingsPage settings={settings} update={setSettings} logout={logout}/>}/>
         <Route path="pos" element={<Suspense fallback={<p role="status">Memuat kasir…</p>}><Pos session={session} refresh={refresh} version={version}/></Suspense>}/>
-        <Route path="overview" element={<Suspense fallback={<p role="status">Memuat ringkasan…</p>}><Overview version={version} active={queue.data?.length}/></Suspense>}/>
+        <Route path="overview" element={<Suspense fallback={<p role="status">Memuat ringkasan…</p>}><Overview version={version} active={queue.data}/></Suspense>}/>
         <Route path="*" element={<NotFound/>}/>
       </Routes>
     </div>
@@ -205,6 +212,7 @@ export default function AdminRoutes() {
       window.removeEventListener('owner-denied',reject)
     }
   },[])
+  if (pathname==='/admin/lupa' || pathname==='/admin/pulihkan') return <Recovery key={pathname} reset={pathname==='/admin/pulihkan'}/>
   if (identity===undefined) return <PageState status="loading"/>
   if (!identity) return pathname==='/admin'?<Login denied={denied}/>:<Navigate replace to="/admin"/>
   return <Access key={identity} owner={identity} logout={logout}/>

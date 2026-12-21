@@ -1,4 +1,5 @@
 import { notify } from '@/components/Feedback'
+import { ShopPin } from './ShopPin'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, Clock3, CreditCard, LogOut, Store, Trash2, Truck } from 'lucide-react'
@@ -145,10 +146,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
         <label>WhatsApp<input type="tel" name="whatsapp" defaultValue={s.whatsapp ?? ''}/></label>
         <label>Alamat<textarea name="address" defaultValue={s.address ?? ''}/></label>
         <h3>Pin toko</h3>
-        <div className="owner-pair">
-          <label>Lintang<input name="lat" type="number" step="0.000001" min="-90" max="90" defaultValue={s.lat ?? ''}/></label>
-          <label>Bujur<input name="lng" type="number" step="0.000001" min="-180" max="180" defaultValue={s.lng ?? ''}/></label>
-        </div>
+        <ShopPin lat={s.lat} lng={s.lng}/>
         <h3>Jam operasional</h3>
         <div className="owner-pair">
           <label>Buka (WIB)<input required name="opens_at" type="time" defaultValue={s.opens_at.slice(0,5)}/></label>

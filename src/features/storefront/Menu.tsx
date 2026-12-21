@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Search, Flame } from 'lucide-react'
 import { useCatalog } from '../catalog/useCatalog'
 import type { Product } from '@/features/catalog/catalog'
 import { ProductPhoto } from '@/features/catalog/ProductPhoto'
@@ -15,7 +15,10 @@ export function Menu() {
   const category = categories.includes(tab) ? tab : 'Semua'
   const [selected, setSelected] = useState<Product | null>(null)
   const pending = useWebCart((s) => s.pending)
-  const visible = products.filter((p) => category === 'Semua' || p.category === category)
+  const [term,search]=useState('')
+  const [popular,filter]=useState(false)
+  const visible = products.filter(p=>(category==='Semua'||p.category===category) &&
+    (!popular || p.bestseller) && p.name.toLowerCase().includes(term.trim().toLowerCase()))
 
   return (
     <section id="menu" aria-label="Menu" className="menu">
@@ -26,6 +29,10 @@ export function Menu() {
         </div>
       ) : <ServicePicker />}
       <div className="menu-title"><h2>Menu warung</h2><span>{visible.length} pilihan</span></div>
+      <div className="menu-filters">
+        <label><Search size={19}/><input type="search" value={term} onChange={e=>search(e.target.value)} placeholder="Cari menu…" aria-label="Cari menu"/></label>
+        <button aria-pressed={popular} onClick={()=>filter(!popular)}><Flame size={18}/>Terlaris</button>
+      </div>
       <div className="categories" role="group" aria-label="Kategori menu">
         {categories.map((label) => (
           <button
@@ -57,7 +64,7 @@ export function Menu() {
           </li>
         ))}
       </ul>
-      {visible.length === 0 && <p role="status">Belum ada menu di kategori ini.</p>}
+      {visible.length === 0 && <p role="status">Menu tidak ditemukan. <button className="text-action" onClick={()=>{search('');filter(false);setCategory('Semua')}}>Hapus filter</button></p>}
       <p className="mt-7 text-center text-xs text-muted-foreground">Foto menu merupakan ilustrasi.</p>
       {selected && <ProductDetail product={selected} onDismiss={() => setSelected(null)} />}
     </section>

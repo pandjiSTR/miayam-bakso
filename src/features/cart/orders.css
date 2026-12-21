@@ -186,3 +186,10 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
   .order-action { box-shadow: none; }
   .order-layout aside { padding: 24px; }
 }
+
+.past-order { padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 18px; box-shadow:var(--shadow); }
+.past-item { display:flex; align-items:center; gap:12px; margin:16px 0; font-size:.9rem; }
+.past-item img { border-radius:14px; width:62px; height:62px; object-fit:cover; }
+.past-item > strong { margin-left:auto; white-space:nowrap; }
+.past-order .between:last-of-type { margin-top:12px; border-top:1px dashed var(--border); padding-top:8px; }
+.past-order button { padding:8px 13px; border-radius:14px; background:var(--accent); }

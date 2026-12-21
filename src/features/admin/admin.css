@@ -206,3 +206,60 @@ button[aria-pressed=true] .tab-count { background: #ffe5de; }
   .owner-panel .order-tabs { top: -16px; }
   .owner-panel .thread { height: max(290px,100dvh - 270px); }
 }
+
+.leaflet-marker-icon.owner-pin { display:grid; place-items:center; background:var(--primary); color:white; border:3px solid white; font:bold 14px 'Plus Jakarta Sans Variable',sans-serif; border-radius:16px; box-shadow:0 2px 8px #0006; }
+.owner-pin::after { content:""; position:absolute; left:calc(50% - 8px); bottom:-10px; border:8px solid transparent; border-top-color:var(--primary); border-bottom:0; }
+.owner-form .location-map { min-height:255px; }
+.owner-alerts { display:flex; align-items:center; }
+.owner-alerts :is(a,button) { min-width:44px; display:grid; place-items:center; position:relative; color:var(--muted-foreground); }
+.owner-alerts .unread { position:absolute; top:0; right:0; height:18px; min-width:18px; font-size:.68rem; }
+.owner-alerts :is(a:hover,button:hover,[aria-pressed=true]) { color:var(--primary); }
+.inbox-list { max-width:800px; border:var(--line); border-radius:20px; background:white; box-shadow:var(--shadow); overflow:hidden; }
+.inbox-list li+li { border-top:var(--line); }
+.inbox-list button { width:100%; text-align:left; display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; padding:18px 16px; }
+.inbox-list button:focus-visible { outline-offset:-4px; }
+.inbox-list button:hover { background:var(--cream); }
+.inbox-avatar { background:var(--accent); color:var(--primary); display:grid; place-items:center; width:44px; height:44px; border-radius:50%; font-weight:800; }
+.inbox-list small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.86rem; margin-top:4px; color:var(--muted-foreground); }
+.inbox-list button > span:last-child { display:grid; gap:6px; justify-items:end; font-size:.76rem; }
+.inbox-list button > span:last-child small { font-size:.72rem; font-weight:700; color:var(--primary); }
+.thread fieldset .quick-reply { grid-area:1/1/2/-1; padding:6px 10px; min-height:44px; width:100%; border:var(--line); border-radius:12px; color:var(--primary); font-weight:650; font-size:.84rem; }
+.thread fieldset:has(.message-preview) .quick-reply { display:none; }
+.queue-card[data-late=true] { border:1px solid #c94435; }
+.ticket-photo { width:48px; height:48px; border-radius:12px; object-fit:cover; flex-shrink:0; }
+span.ticket-photo { display:grid; place-items:center; background:var(--accent); color:var(--primary); }
+.board-toggle { display:none; }
+.kanban { display:grid; gap:14px; }
+.kanban section > h2 { padding:12px; font-size:.95rem; }
+.kanban ul { display:grid; gap:12px; }
+@media(min-width:1100px) {
+  .board-toggle { display:block; border-radius:14px; border:var(--line); padding:8px 14px; font-weight:700; }
+  .board-toggle[aria-pressed=true] { background:var(--primary); color:white; }
+  .kanban { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .kanban section { border-top:4px solid #e59b21; background:#f2ede8; border-radius:10px; padding:6px; }
+  .kanban section:nth-child(2) { border-color:#265097; }
+  .kanban section:nth-child(3) { border-color:#13804e; }
+  .kanban section:nth-child(4) { border-color:var(--primary); }
+  .kanban .queue-card { padding:12px; gap:10px; font-size:.82rem; }
+  .kanban .queue-card h2 { font-size:.98rem; }
+  .kanban .owner-row { flex-wrap:wrap; gap:6px; }
+  .kanban .owner-pill { max-width:100%; }
+  .kanban .owner-row button { width:100%; }
+}
+.document-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0 20px; }
+.document-tools button { display:inline-flex; align-items:center; gap:6px; border:1px solid #e6dcd7; background:white; padding:10px 14px; font-weight:750; color:var(--primary); border-radius:14px; font-size:.86rem; }
+.document-tools button:hover { border-color:var(--primary); }
+.document-tools button svg { width:17px; height:17px; color:inherit; background:none; padding:0; border-radius:0; }
+.document-tools p[role=alert] { color:var(--primary); }
+.owner-bar { flex-wrap:wrap; }
+@media(max-width:540px) {
+  .owner-bar { gap:2px; }
+  .owner-bar .owner-link { font-size:.75rem; }
+  .owner-bar .owner-link svg { display:none; }
+  .owner-bar .owner-connection { font-size:.69rem; }
+  .inbox-list button { padding:14px 10px; gap:8px; }
+  .inbox-list button strong { font-size:.85rem; }
+}
+@media(max-width:1099px) {
+  .kanban section:has(ul:empty) { display:none; }
+}

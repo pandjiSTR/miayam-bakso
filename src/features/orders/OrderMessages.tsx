@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { formatTimeWib } from '@/lib/format'
 import { ApiError } from '@/lib/warung'
+import { markRead, readCount, readKey, useReadRevision } from './readState'
 import { unreadCount, type Order, type OrderMessage } from './localOrders'
 import './messages.css'
 
@@ -85,7 +86,7 @@ function Attachment({message,request}:{message:OrderMessage;request:Request}) {
   </>
 }
 
-function Composer({kind,request,refresh}:{kind:OrderMessage['kind'];request:Request;refresh:()=>void}) {
+function Composer({kind,request,refresh,owner=false}:{owner?:boolean;kind:OrderMessage['kind'];request:Request;refresh:()=>void}) {
   const [id,setId]=useState(()=>crypto.randomUUID())
   const [body,setBody]=useState('')
   const [photo,setPhoto]=useState('')
@@ -141,6 +142,11 @@ function Composer({kind,request,refresh}:{kind:OrderMessage['kind'];request:Requ
         <p>Rating dan komentar akan tampil tanpa nama di Info Toko. Hindari data pribadi.</p>
       </>}
       {proof && <p>Unggah foto atau tangkapan layar. Tutupi saldo dan informasi lain yang tidak diperlukan.</p>}
+      {owner && kind==='chat' && <select className="quick-reply" aria-label="Balasan cepat" value="" disabled={!!body.trim()}
+        onChange={e=>{change();setBody(e.target.value)}}>
+        <option value="">{body.trim()?'Hapus draf untuk memilih balasan':'Pilih balasan cepat'}</option>
+        {['Baik, kami catat ya, Kak.','Pesanan sedang disiapkan.','Pesanan sudah siap diambil.','Terima kasih, Kak!'].map(text=><option key={text}>{text}</option>)}
+      </select>}
       {!proof && <textarea rows={review?3:1} maxLength={500} value={body} name={review?'komentar':'pesan'}
         aria-label={review?'Komentar (opsional)':'Pesan'} autoComplete="off"
         placeholder={review?'Tulis komentar (opsional)…':'Tulis pesan…'}
@@ -207,10 +213,9 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
   const [open,setOpen]=useState(false)
   const shown=owner ? tab==='chat' : open
   const title=owner?'Chat dengan pelanggan':'Chat dengan warung'
-  const key='pak-dodo.read.'+self+'.'+order.order_no+'.'+order.created_at
-  const [seen,setSeen]=useState(()=>{
-    try {return Number(sessionStorage.getItem(key)) || 0} catch {return 0}
-  })
+  const key=readKey(order,self)
+  useReadRevision()
+  const seen=readCount(key)
   const unread=unreadCount(chat,self,seen)
   const size=chat.length
   useLayoutEffect(()=>{
@@ -227,8 +232,7 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
       follow.current=true
       node.scrollTop=node.scrollHeight
       if (!size) return
-      setSeen(size)
-      try {sessionStorage.setItem(key,String(size))} catch { /* Tetap tersedia di memori. */ }
+      markRead(key,size)
     }
     function scroll(){
       if (!node) return
@@ -258,7 +262,7 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
         <small>{m.sender===self?'Anda':owner?'Pelanggan':'Warung'} · {formatTimeWib(new Date(m.created_at))}</small>
       </div>)}
     </div>
-    {active ? <Composer kind="chat" request={request} refresh={refresh}/> : <p>Percakapan sudah ditutup.</p>}
+    {active ? <Composer owner={owner} kind="chat" request={request} refresh={refresh}/> : <p>Percakapan sudah ditutup.</p>}
   </section>
   if (owner) return <>
     <div className="owner-tabs order-tabs" role="group" aria-label="Bagian pesanan">

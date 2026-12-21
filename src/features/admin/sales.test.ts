@@ -1,6 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dailyRevenue, dateRange, hourlyRevenue, todayWib } from './sales.ts'
+import { compareMetric, dailyRevenue, dateRange, hourlyRevenue, previousRange, todayWib } from './sales.ts'
+
+test('U30 · periode pembanding sama panjang, berurutan dan mencakup tahun kabisat',()=>{
+  assert.deepEqual(previousRange({from:'2024-03-01',to:'2024-03-03'}),{from:'2024-02-27',to:'2024-02-29'})
+  assert.deepEqual(previousRange({from:'2027-01-01',to:'2027-01-01'}),{from:'2026-12-31',to:'2026-12-31'})
+})
+
+test('U30 · perubahan metrik aman untuk periode kosong',()=>{
+  assert.equal(compareMetric(0,0),'Tetap')
+  assert.equal(compareMetric(15000,0),'Sebelumnya 0')
+  assert.equal(compareMetric(0,5000),'Turun 100%')
+  assert.equal(compareMetric(9,8),'Naik 12,5%')
+})
 
 test('U30 · batas kalender WIB dan periode inklusif melewati tahun baru',()=>{
   assert.equal(todayWib(new Date('2026-12-31T16:59:59Z')),'2026-12-31')

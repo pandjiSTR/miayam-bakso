@@ -6,8 +6,8 @@ import { distanceText, methodName, serviceNames } from '../cart/estimate.ts'
 
 const service = z.enum(['dine_in','pickup','delivery'])
 const item = z.object({
-  product_name: z.string(), qty: z.int().positive(), unit_price: money, packaging_unit_fee: money,
-  selected_options: z.array(z.object({name:z.string()})), note: z.string().nullable(),
+  product_id:z.uuid().optional(), product_name: z.string(), qty: z.int().positive(), unit_price: money, packaging_unit_fee: money,
+  selected_options: z.array(z.object({id:z.uuid().optional(),name:z.string()})), note: z.string().nullable(),
   noodle_choice: z.enum(['with','without']).nullable(), packaging: z.enum(['none','plastic','paper_bowl']),
 })
 export const messageSchema = z.object({

@@ -14,7 +14,7 @@ const requestSchema=z.object({
   confirmed:z.literal(true).optional(),cash_received:nominal.optional(),
 })
 type Request=z.infer<typeof requestSchema>
-export const resultSchema=receiptSchema.pick({order_no:true,total:true,method:true}).extend({
+export const resultSchema=receiptSchema.extend({
   change:money.nullable(),channel:z.literal('pos'),payment_status:z.literal('paid'),status:z.literal('completed'),
 })
 type Draft={

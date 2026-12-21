@@ -5,11 +5,14 @@ import { Clock, MapPin, Phone, Star, Truck } from 'lucide-react'
 import { useCatalog } from '../catalog/useCatalog'
 import { distanceText } from '../cart/estimate'
 import { formatRupiah } from '@/lib/format'
+import { Install } from './Install'
 import { ShopLogo } from '../catalog/ShopLogo'
 import { ShopStatus } from './ShopStatus'
 
 export function ShopInfo() {
   const {shop, rates} = useCatalog()
+  const phone=shop.whatsapp?.replace(/\D/g,'').replace(/^0/,'62')
+  const place=shop.pin ? shop.pin.lat+','+shop.pin.lng : shop.address
   return (
     <article className="shop-info">
       <title>{`Info Toko · ${shop.name}`}</title>
@@ -29,10 +32,12 @@ export function ShopInfo() {
       <section className="info-section">
         <h2><MapPin />Alamat</h2>
         <p>{shop.address || 'Alamat warung belum tersedia.'}</p>
+        {place && <a className="text-action" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place)} target="_blank" rel="noreferrer">Buka Google Maps ↗</a>}
       </section>
       <section className="info-section">
         <h2><Phone />Kontak</h2>
         <p>{shop.whatsapp || 'Nomor WhatsApp belum tersedia.'}</p>
+        {phone && /^628\d{7,12}$/.test(phone) && <a className="text-action" href={'https://wa.me/'+phone} target="_blank" rel="noreferrer">Hubungi lewat WhatsApp ↗</a>}
       </section>
       <section className="info-section">
         <h2><Truck />Pengantaran</h2>
@@ -46,7 +51,7 @@ export function ShopInfo() {
           ))}
         </dl>
       </section>
-      </div><Reviews/></div>
+      </div><div><Reviews/><Install/></div></div>
     </article>
   )
 }

@@ -30,6 +30,7 @@ type WebCart = Draft & {
   setMethod: (method: Method) => void
   movePin: (pin: Pin | null) => void
   setDestination: (patch: Partial<Omit<Destination, 'pin'>>) => void
+  reorder:(lines:Line[],service:Service)=>void
   reset: () => void
 }
 
@@ -67,5 +68,7 @@ export const useWebCart = create<WebCart>((set) => ({
   setDestination: (patch) => set((s) => ({
     destination: { ...s.destination, ...patch, ...(patch.failed ? { confirmed: false, quote: null } : {}) },
   })),
+  reorder:(lines,service)=>set(s=>s.pending?s:{...newDraft(),service,lines:mergeLines(lines),
+    reviewPackaging:service!=='dine_in' && lines.some(l=>l.product.kind==='food')}),
   reset: () => set(newDraft()),
 }))

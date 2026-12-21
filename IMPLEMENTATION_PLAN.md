@@ -1,9 +1,19 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Persiapan presentasi tahap 1 dan 2 · 21 Desember 2026
+
+- Banner memenuhi layar pertama di atas navigasi dan keranjang. Tombol Lihat Menu dan gulir manual menuju katalog yang sama. Saat tutup, tampilkan jadwal dan hilangkan estimasi siap. Peta dan WhatsApp memakai informasi profil yang tersedia.
+- Riwayat memuat empat pesanan per halaman dengan akses tamu masing-masing. Pesan lagi memeriksa harga, stok dan isian terbaru sebelum mengisi keranjang. Minta konfirmasi penggantian keranjang dan periksa ulang kemasan. Jangan menyalin tujuan atau membuat transaksi otomatis.
+- Pasang aplikasi dari Info Toko bila browser mendukung. Service worker hanya memberi pemberitahuan ketika navigasi publik gagal. Jangan menyimpan respons API, halaman pesanan privat atau lampiran ke cache.
+- Gunakan antrean aktif untuk pusat chat. Batasi pengambilan rincian secara paralel. Penghitung baca per browser mengikuti peran, nomor dan waktu pesanan. Balasan cepat tetap membutuhkan tindakan Kirim. Suara diaktifkan pemilik di setiap tab. Gunakan Kanban pada lebar mulai 1.100 px dan daftar di HP. Tandai pesanan baru yang menunggu 15 menit.
+- Pin warung bisa dipindahkan lewat peta atau koordinat. Perubahan berlaku setelah disimpan. Lupa kata sandi memakai Supabase Auth PKCE di browser yang sama. Izinkan URL produksi `/admin/pulihkan` pada pengaturan Auth. Sesi pemulihan terpisah dari sesi admin.
+- Cetak dan unduh struk 58 atau 80 mm dari rincian admin dan hasil kasir. Bandingkan penjualan dengan rentang berurutan sebelumnya yang sama panjang. Muat `pdf-lib` 1.17.1 dan `write-excel-file` 4.1.21 hanya saat mengunduh. Gunakan laporan Selesai dan Lunas dari server, tanpa kontak pelanggan. Omzet tidak termasuk ongkir.
+- Kontrak Edge dan migrasi yang ada mencukupi. Tidak ada perubahan data produksi untuk tahap ini.
+
 ## Antarmuka pelanggan dan pemilik · 21 Desember 2026
 
 - Gunakan dialog untuk chat pelanggan. Di panel pesanan web pemilik, pisahkan Detail, Pembayaran dan Chat. Pertahankan draf ketika berpindah bagian. Muat gambar privat saat pratinjau terlihat menggunakan akses pesanan yang sama.
-- Simpan penghitung baca per peran dan pesanan di sesi tab. Jangan salin isi chat atau gambar ke penyimpanan browser. Antrean tetap menandai chat pelanggan yang belum dibalas. Rata-rata mencakup seluruh penilaian, grafik bintang memakai maksimal 10 penilaian terbaru dari API. Gunakan ilustrasi makanan dan logo hingga foto warung tersedia.
+- Simpan penghitung baca per peran dan pesanan di browser untuk sinkronisasi antartab. Jangan salin isi chat atau gambar ke penyimpanan browser. Antrean tetap menandai chat pelanggan yang belum dibalas. Rata-rata mencakup seluruh penilaian, grafik bintang memakai maksimal 10 penilaian terbaru dari API. Gunakan ilustrasi makanan dan logo hingga foto warung tersedia.
 - Pemeriksaan dengan Playwright mendahului push ke main yang memicu Vercel. Transaksi simulasi dijalankan terpisah dari produksi.
 
 ## Presentasi klien · 21 Desember 2026

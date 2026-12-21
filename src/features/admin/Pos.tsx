@@ -13,6 +13,7 @@ import { refreshCatalog } from '../catalog/useCatalog'
 import { recoverDraft } from '../checkout/request'
 import { admin, message } from './client'
 import { CashInput } from './CashInput'
+import { ReceiptActions } from './Documents'
 import { OrderPanel } from './Orders'
 import { Panel, Retry } from './shared'
 import { useRemote } from './useRemote'
@@ -121,6 +122,7 @@ export default function Pos({session,refresh,version}:Props) {
       <p>{methods[result.method]} · Lunas</p>
       <strong>{rp(result.total)}</strong>
       {result.change!==null && <p>Kembalian {rp(result.change)}</p>}
+      <ReceiptActions order={result}/>
       <Button onClick={()=>{store.setState(newSale());reload()}}>Transaksi baru</Button>
     </section> : pending ? <section className="pos-receipt">
       <h2>{busy?'Menyimpan transaksi…':'Periksa transaksi terakhir'}</h2>
@@ -140,6 +142,7 @@ function Sale({catalog,draft,update,submit}:{
   catalog:Catalog;draft:Register;update:(patch:Partial<Register>)=>void;submit:(sale:Register)=>void
 }) {
   const [category,choose]=useState('Semua')
+  const [term,search]=useState('')
   const [edit,setEdit]=useState<Edit|null>(null)
   const [cart,showCart]=useState(false)
   const [clear,askClear]=useState(false)
@@ -214,11 +217,12 @@ function Sale({catalog,draft,update,submit}:{
           if(s!==service) change({service:s,lines:switchPackaging(lines,s),review:s==='pickup' && hasFood?true:null})
         }}>{s==='dine_in'?'Di tempat':'Bungkus'}</button>)}
       </div>
+      <label className="owner-search mt-4"><Search size={18}/><input type="search" aria-label="Cari menu kasir" placeholder="Cari menu…" value={term} onChange={e=>search(e.target.value)}/></label>
       <div className="owner-tabs pos-categories" role="group" aria-label="Kategori menu">
         {catalog.categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>choose(c)}>{c}</button>)}
       </div>
       <ul className="pos-products">
-        {catalog.products.filter(p=>category==='Semua'||category===p.category).map(p=><li key={p.id}>
+        {catalog.products.filter(p=>(category==='Semua'||category===p.category) && p.name.toLowerCase().includes(term.trim().toLowerCase())).map(p=><li key={p.id}>
           <button aria-label={'Tambah '+p.name} disabled={!p.available} onClick={()=>add(p)}>
             <span className="pos-photo"><ProductPhoto product={p}/></span>
             <strong>{p.name}</strong><span>{p.available?rp(p.price):'Habis'}</span>
@@ -226,6 +230,8 @@ function Sale({catalog,draft,update,submit}:{
           </button>
         </li>)}
       </ul>
+      {term && !catalog.products.some(p=>(category==='Semua'||category===p.category) && p.name.toLowerCase().includes(term.trim().toLowerCase())) &&
+        <p role="status">Tidak ada hasil. <button className="owner-link" onClick={()=>search('')}>Hapus pencarian</button></p>}
       {!catalog.products.length && <p>Belum ada produk. Tambahkan melalui Produk.</p>}
     </div>
     {!cart && <aside className="pos-side">{basket}</aside>}

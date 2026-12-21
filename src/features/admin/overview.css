@@ -66,3 +66,10 @@
   .sales-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .sales-metrics div:last-child { grid-column: span 2; }
 }
+
+.sales-metrics small { font-weight:650; font-size:.76rem; }
+.sales-metrics dd { font-variant-numeric:tabular-nums; }
+.action-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:-6px 0 24px; }
+.action-summary a { display:flex; gap:12px; align-items:center; background:white; border:var(--line); padding:14px; border-radius:16px; font-size:.88rem; font-weight:650; }
+.action-summary b { font-size:1.3rem; color:var(--primary); }
+@media(max-width:720px) { .sales-metrics div:last-child { flex-wrap:wrap; } }

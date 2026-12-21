@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button'
 import { serviceNames } from '../cart/estimate'
 import { admin } from './client'
 import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
+import type { Entry } from './model'
+import { ExportActions } from './Documents'
 import { OrderPanel } from './Orders'
-import { dailyRevenue, hourlyRevenue, dateRange, periods, reportSchema, todayWib, type Period, type Range, type Report } from './sales'
+import { dailyRevenue, hourlyRevenue, dateRange, previousRange, compareMetric, periods, reportSchema, todayWib, type Period, type Range, type Report } from './sales'
 import { Retry } from './shared'
 import { useRemote } from './useRemote'
 import './overview.css'
@@ -18,7 +20,7 @@ const methods={cash:'Tunai',qris:'QRIS',transfer:'Transfer'}
 const shortDate=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:'Asia/Jakarta'})
 const compact=new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1})
 
-type Props={version:number;active:number|undefined}
+type Props={version:number;active:Entry[]|undefined}
 
 function Distribution({title,entries}:{title:string;entries:[string,number][]}) {
   const rows=entries.map(([name,value],i)=>({name,value,fill:colors[i]}))
@@ -90,20 +92,30 @@ function Rankings({items}:{items:Report['products']}) {
 
 function Sales({range,version,active}:Props & {range:Range}) {
   const {data:r,error,refresh}=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',range,signal)),version)
+  const before=previousRange(range)
+  const previous=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',before,signal)))
+  const [expanded,expand]=useState(false)
   const [id,select]=useState('')
   if(error) return <Retry error={error} retry={refresh}/>
   if(!r) return <p role="status" className="loading-bar">Memuat ringkasan…</p>
   return <>
+    <ExportActions report={r} range={range}/>
+    <p className="owner-sub mb-3">{previous.error?'Perbandingan belum tersedia.':previous.data?
+      'Dibandingkan '+formatDateWib(new Date(before.from))+(before.from!==before.to?' – '+formatDateWib(new Date(before.to)):''):'Memuat perbandingan…'}</p>
     <dl className="sales-metrics">
-      <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd></div>
-      <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd></div>
-      <div><dt><Soup/>Porsi makanan</dt><dd>{r.food_qty}</dd></div>
-      <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd></div>
-      <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd></div>
+      <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd>{previous.data && <small>{compareMetric(r.revenue,previous.data.revenue)}</small>}</div>
+      <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd>{previous.data && <small>{compareMetric(r.transactions,previous.data.transactions)}</small>}</div>
+      <div><dt><Soup/>Porsi makanan</dt><dd>{r.food_qty}</dd>{previous.data && <small>{compareMetric(r.food_qty,previous.data.food_qty)}</small>}</div>
+      <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd>{previous.data && <small>{compareMetric(r.average,previous.data.average)}</small>}</div>
+      <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd>{previous.data && <small>{compareMetric(r.delivery_fee,previous.data.delivery_fee)}</small>}</div>
     </dl>
     <Link to="/admin/orders" className="sales-active">
-      <ClipboardList size={20}/>{active??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
+      <ClipboardList size={20}/>{active?.length??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
     </Link>
+    <div className="action-summary">
+      <Link to="/admin/orders"><b>{active?.filter(o=>o.payment_status==='pending_review').length??'–'}</b> Perlu verifikasi</Link>
+      <Link to="/admin/chat"><b>{active?.filter(o=>o.awaiting_reply).length??'–'}</b> Belum dibalas</Link>
+    </div>
     {!r.transactions?<div className="owner-empty">
       <h2>Belum ada transaksi pada periode ini</h2>
       <p className="owner-sub">Hanya transaksi yang selesai dan lunas yang masuk laporan.</p>
@@ -119,9 +131,9 @@ function Sales({range,version,active}:Props & {range:Range}) {
         ] as const).map(s=>[serviceNames[s],r.services[s]??0])}/>
       </div>
       <section className="sales-list">
-        <h2>Rincian transaksi</h2>
+        <h2>{expanded?'Rincian transaksi':'Transaksi terbaru'}</h2>
         <p className="owner-sub">Total termasuk ongkir · Waktu selesai dalam WIB</p>
-        {r.orders.map(o=>{
+        {(expanded?r.orders:r.orders.slice(0,5)).map(o=>{
           const time=new Date(o.completed_at)
           return <button key={o.id} onClick={()=>select(o.id)} aria-haspopup="dialog">
             <span><strong>#{o.order_no} · {o.channel==='pos'?'Kasir':'Web'}</strong>
@@ -130,6 +142,7 @@ function Sales({range,version,active}:Props & {range:Range}) {
             <strong>{rp(o.total)}</strong><ChevronRight size={18}/>
           </button>
         })}
+        {r.orders.length>5 && <button className="owner-link" onClick={()=>expand(!expanded)}>{expanded?'Ringkas':'Lihat semua transaksi'}</button>}
       </section>
       {id && <OrderPanel mode="history" version={0} id={id} close={()=>select('')}/>}
     </>}
