@@ -155,14 +155,15 @@ export function OrderPanel(props:OrderPanelProps) {
 }
 
 const stages=['new','preparing','ready','delivering'] as const
-type QueueProps={threads:Threads;failed:boolean;active:Entry[]|undefined;version:number;refresh:()=>void}
+type QueueProps={filter:string|null;threads:Threads;failed:boolean;active:Entry[]|undefined;version:number;refresh:()=>void}
 export function Orders(props:QueueProps) {
   const [tab,setTab]=useState<Tab>('active')
   const [search,setSearch]=useState('')
-  const [review,setReview]=useState(false)
+  const filter=props.filter
+  const [review,setReview]=useState(filter==='verify')
   const [selected,select]=useState<{id:string;initialTab:OrderTab}>()
   const history=useRemote(async signal=>tab==='active'?[]:queueSchema.parse(await admin('list_orders',{tab},signal)),tab+props.version)
-  const [stage,setStage]=useState('')
+  const [stage,setStage]=useState(filter==='new'||filter==='late'?filter:'')
   const orders=tab==='active'?props.active:history.data
   const [board,showBoard]=useState(false)
   const [service,choose]=useState('')
@@ -192,6 +193,7 @@ export function Orders(props:QueueProps) {
     </div>
     {tab==='active' && props.active && props.active.length>0 && <div className="stage-filter" role="group" aria-label="Tahap pesanan">
       <button aria-pressed={!stage} onClick={()=>setStage('')}>Semua · {props.active.length}</button>
+      <button aria-pressed={stage==='late'} onClick={()=>setStage('late')}>Menunggu ≥15 menit</button>
       {stages.map(key=><button key={key} aria-pressed={stage===key} onClick={()=>setStage(key)}>
         {statusLabel[key]} · {props.active?.filter(o=>o.status===key).length}
       </button>)}
@@ -212,7 +214,7 @@ function Queue({threads,board,service,orders,failed,stage,tab,search,review,sele
     const timer=window.setInterval(()=>setNow(Date.now()),30000)
     return ()=>clearInterval(timer)
   },[tab])
-  const filtered=orders?.filter(o=>(!service||o.service===service) && (!stage || o.status===stage) && (!review || o.payment_status==='pending_review') &&
+  const filtered=orders?.filter(o=>(!service||o.service===service) && (!stage || o.status===stage || (stage==='late' && o.status==='new' && now-Date.parse(o.created_at)>=900000)) && (!review || o.payment_status==='pending_review') &&
     (o.order_no.toLowerCase().includes(search.replace(/^#/,''))||o.customer_name?.toLowerCase().includes(search)))
   function cards(list:Entry[]){
     return list.map(o=>{

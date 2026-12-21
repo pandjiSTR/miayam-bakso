@@ -15,6 +15,7 @@ function coordinates(point: Pin) {
 }
 
 function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
+  const [wide,expand]=useState(false)
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<LeafletMap | null>(null)
   const marker = useRef<Marker | null>(null)
@@ -72,14 +73,22 @@ function LocationMap({store, onFailure}: {store: Pin; onFailure: () => void}) {
       } else view.panTo(pin,{animate:false})
     }
   }, [pin,ready,lat,lng])
-  return <>
+  useEffect(()=>{
+    map.current?.invalidateSize()
+    if(!wide)return
+    function close(e:KeyboardEvent){if(e.key==='Escape') expand(false)}
+    window.addEventListener('keydown',close)
+    return ()=>window.removeEventListener('keydown',close)
+  },[wide])
+  return <div className={wide?'map-view wide-map':'map-view'}>
+    <button className="text-action" aria-pressed={wide} onClick={()=>expand(!wide)}>{wide?'Kecilkan peta':'Perbesar tampilan peta'}</button>
     <div className="location-map" role="region" aria-label="Peta pengantaran" ref={container} />
     <p className="hint">{ready ? 'Ketuk peta atau geser pin merah ke tujuan. Gunakan tombol panah untuk menggeser peta.' : 'Memuat peta…'}</p>
     <button className="text-action" disabled={!ready} onClick={() => {
       if (map.current) move(coordinates(map.current.getCenter()))
     }}>Pilih tengah peta</button>
     {ready && <Quote />}
-  </>
+  </div>
 }
 
 function Quote() {
@@ -172,7 +181,7 @@ export function Delivery({addressError}: {addressError:string}) {
         </div>
       </div> : <>
         <div className="flex flex-wrap gap-x-4">
-          <button className="text-action" onClick={locate}><LocateFixed size={18}/> Gunakan lokasi saya</button>
+          <button className="text-action map-choice" onClick={locate}><LocateFixed size={18}/> Gunakan lokasi saya</button>
           <button className="text-action" onClick={() => {
             generation.current++
             setGps('')
@@ -183,7 +192,7 @@ export function Delivery({addressError}: {addressError:string}) {
         {shop.pin && <LocationMap store={shop.pin} onFailure={mapFailure} />}
       </>}
       <label className="field">Alamat lengkap
-        <textarea rows={2} maxLength={500} placeholder="Nama jalan dan nomor rumah" autoComplete="off" required
+        <textarea name="alamat" rows={2} maxLength={500} placeholder="Nama jalan dan nomor rumah" autoComplete="off" required
           value={address} onChange={e => setDestination({ address: e.target.value })}
           aria-invalid={Boolean(addressError)} aria-describedby="alamat-error" />
       </label>

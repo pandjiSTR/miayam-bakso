@@ -58,7 +58,7 @@ export function ShopInfo() {
 
 const reviews=z.object({
   average:z.number().min(1).max(5).nullable(),count:z.int().nonnegative(),
-  recent:z.array(z.object({body:z.string(),rating:z.int().min(1).max(5)})),
+  recent:z.array(z.object({body:z.string(),reply:z.string().optional(),rating:z.int().min(1).max(5)})),
 })
 
 function Reviews() {
@@ -93,6 +93,7 @@ function Reviews() {
         <ul className="divide-y">{result.recent.map((r,i)=><li key={i} className="py-4 wrap-anywhere">
           <strong className="stars" aria-label={r.rating+' dari 5 bintang'}>{'★'.repeat(r.rating)}<span>{'★'.repeat(5-r.rating)}</span></strong>
           <p>{r.body}</p>
+          {r.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{r.reply}</p></blockquote>}
         </li>)}</ul>
       </>}
   </section>

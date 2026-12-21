@@ -1,7 +1,7 @@
 \echo Hak akses, RLS, publikasi dan kebijakan objek
 do $$
 begin
-  assert (select count(*) = 13 and bool_and(rowsecurity) from pg_tables where schemaname = 'private');
+  assert (select count(*) = 14 and bool_and(rowsecurity) from pg_tables where schemaname = 'private');
   assert (select count(*) = 5 from pg_indexes where schemaname = 'private'
     and indexname in ('orders_queue','orders_completed','order_items_order_product',
       'order_events_history','products_category_available'));

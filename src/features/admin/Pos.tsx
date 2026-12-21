@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect,useState } from 'react'
 import { useStore } from 'zustand'
 import { Check, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { FoodFields } from '../catalog/ProductDetail'
 import { ProductPhoto } from '../catalog/ProductPhoto'
 import { parseCatalog, type Catalog, type Product } from '../catalog/catalog'
 import { refreshCatalog } from '../catalog/useCatalog'
+import { repeatLines } from '../orders/reorder'
 import { recoverDraft } from '../checkout/request'
 import { admin, message } from './client'
 import { CashInput } from './CashInput'
@@ -82,6 +83,13 @@ export default function Pos({session,refresh,version}:Props) {
   const draft=useStore(store)
   const {data,error,refresh:reload}=useRemote(async signal=>parseCatalog(await api('get_catalog',{},undefined,signal)))
   const {pending,busy,result}=draft
+  const [repeatError,explain]=useState('')
+  useEffect(()=>{
+    if(!draft.lines.length || pending) return
+    function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
+    window.addEventListener('beforeunload',warn)
+    return ()=>window.removeEventListener('beforeunload',warn)
+  },[draft.lines,pending])
 
   async function submit(sale:Register) {
     if(store.getState().busy) return
@@ -123,6 +131,19 @@ export default function Pos({session,refresh,version}:Props) {
       <strong>{rp(result.total)}</strong>
       {result.change!==null && <p>Kembalian {rp(result.change)}</p>}
       <ReceiptActions order={result}/>
+      <button className="owner-link" onClick={async()=>{
+        explain('')
+        try{
+          const latest=parseCatalog(await api('get_catalog'))
+          if(store.getState().result!==result) return
+          const copy=repeatLines(result,latest)
+          if(!copy.lines)return explain(copy.error)
+          store.setState({...newSale(),lines:copy.lines,service:result.service==='pickup'?'pickup':'dine_in',
+            review:result.service==='pickup' && copy.lines.some(l=>l.product.kind==='food')?true:null})
+          reload()
+        }catch{explain('Menu belum bisa dimuat. Coba lagi.')}
+      }}>Ulangi sebagai draf</button>
+      {repeatError && <p role="alert">{repeatError}</p>}
       <Button onClick={()=>{store.setState(newSale());reload()}}>Transaksi baru</Button>
     </section> : pending ? <section className="pos-receipt">
       <h2>{busy?'Menyimpan transaksi…':'Periksa transaksi terakhir'}</h2>
@@ -153,6 +174,22 @@ function Sale({catalog,draft,update,submit}:{
   const hasFood=lines.some(l=>l.product.kind==='food')
   const phoneError=fieldErrors('dine_in',draft,initialDestination()).phone
   const valid=canPay({...draft,lines}) && !phoneError && !revised && catalog.methods.includes(method)
+  useEffect(()=>{
+    function keys(e:KeyboardEvent){
+      if(e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || edit || clear) return
+      if(e.key==='F2' && !cart){
+        e.preventDefault()
+        document.querySelector<HTMLInputElement>('.pos-menu input[type=search]')?.focus()
+      }
+      if(e.key==='F4' && lines.length){
+        e.preventDefault()
+        if(!matchMedia('(min-width:1040px)').matches && !cart) showCart(true)
+        else document.querySelector<HTMLElement>('.cash-input input, .pos-checkout:not(:disabled)')?.focus()
+      }
+    }
+    window.addEventListener('keydown',keys)
+    return ()=>window.removeEventListener('keydown',keys)
+  },[cart,edit,clear,lines.length])
   function change(patch:Partial<Register>) {update({...patch,error:'',confirmed:false})}
   function replace(index:number,line:Line|null) {
     const items=lines.slice()
@@ -205,13 +242,14 @@ function Sale({catalog,draft,update,submit}:{
           <label className="owner-check"><input type="checkbox" checked={confirmed}
             onChange={e=>update({confirmed:e.target.checked})}/>Saya sudah memeriksa dan menerima {rp(total)} melalui {methods[method]}.</label>}
 
-        <Button disabled={!valid} onClick={()=>submit({...draft,lines})}>Simpan transaksi</Button>
+        <Button className="pos-checkout" disabled={!valid} onClick={()=>submit({...draft,lines})}>Simpan transaksi</Button>
       </section>
     </>}
   </div>
 
   return <div className="pos-layout">
     <div className="pos-menu">
+      <p className="owner-sub hidden lg:block mb-3">F2 · Cari menu | F4 · Pembayaran</p>
       <div className="pos-choices" role="group" aria-label="Layanan kasir">
         {(['dine_in','pickup'] as const).map(s=><button key={s} aria-pressed={s===service} onClick={()=>{
           if(s!==service) change({service:s,lines:switchPackaging(lines,s),review:s==='pickup' && hasFood?true:null})

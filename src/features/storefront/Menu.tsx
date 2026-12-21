@@ -65,7 +65,7 @@ export function Menu() {
         ))}
       </ul>
       {visible.length === 0 && <p role="status">Menu tidak ditemukan. <button className="text-action" onClick={()=>{search('');filter(false);setCategory('Semua')}}>Hapus filter</button></p>}
-      <p className="mt-7 text-center text-xs text-muted-foreground">Foto menu merupakan ilustrasi.</p>
+
       {selected && <ProductDetail product={selected} onDismiss={() => setSelected(null)} />}
     </section>
   )

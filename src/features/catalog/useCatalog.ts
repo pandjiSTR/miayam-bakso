@@ -1,3 +1,4 @@
+import { restoreCart, saveCart } from '../cart/savedCart.ts'
 import { create } from 'zustand'
 import { api } from '../../lib/warung.ts'
 import { useWebCart } from '../cart/webCart.ts'
@@ -33,10 +34,23 @@ function reconcile(catalog: Catalog) {
   })
 }
 
+let restored=false
+useWebCart.subscribe((cart,prev)=>{
+  if (!cart.pending && (cart.lines!==prev.lines || cart.reviewPackaging!==prev.reviewPackaging || prev.pending)) saveCart(cart)
+})
+
 let loading: Promise<void> | undefined
 export function refreshCatalog() {
   loading ??= api('get_catalog').then(value => {
     const data = parseCatalog(value)
+    if(!restored){
+      restored=true
+      const cart=useWebCart.getState()
+      if(!cart.pending && !cart.lines.length){
+        const draft=restoreCart(data.products)
+        if(draft) useWebCart.setState(draft)
+      }
+    }
     reconcile(data)
     catalogStore.setState({ data, failed: false, updated: Date.now() })
   }).catch(() => catalogStore.setState({ failed: true })).finally(() => { loading = undefined })

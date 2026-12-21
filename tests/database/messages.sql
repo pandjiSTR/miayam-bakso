@@ -28,6 +28,17 @@ begin
   assert api.get_guest_order('{}',token)#>>'{messages,1,sender}'='admin';
   assert api.get_guest_order('{}',token)#>'{messages,1,photo}' is null;
   assert api.guest_message(read_photo,token) ? 'photo';
+  assert not has_table_privilege('authenticated','private.order_feedback','select');
+  perform api.admin_message(target||jsonb_build_object('kind','read','id',request->>'id'),a);
+  perform api.guest_message(picture-'photo'||'{"kind":"read"}',token);
+  perform api.guest_message(request-'body'||'{"kind":"read"}',token);
+  assert api.get_guest_order('{}',token)->>'guest_seen'='2';
+  assert api.get_admin_order(target,a)->>'admin_seen'='1';
+  assert api.get_guest_order('{}',token)#>>'{timeline,0,value}'='new';
+  begin
+    perform api.guest_message(picture-'photo'||'{"kind":"read"}',repeat('ab',32));
+    assert false;
+  exception when raise_exception then null; end;
   begin
     perform api.guest_message(read_photo,repeat('ab',32));
     assert false;
@@ -39,6 +50,12 @@ begin
   assert not exists(select from private.order_events where new_value like '%kecap%');
   perform api.guest_message(review,repeat('ab',32));
   assert api.get_reviews('{}')='{"count":1,"average":5,"recent":[{"rating":5,"body":"Enak"}]}'::jsonb;
+  perform api.admin_message(jsonb_build_object('kind','reply','reply','Terima kasih','order_id',private.guest_id(repeat('ab',32))),a);
+  perform api.admin_message(jsonb_build_object('kind','follow','follow',true,'order_id',private.guest_id(repeat('ab',32))),a);
+  assert api.get_reviews('{}')#>>'{recent,0,reply}'='Terima kasih';
+  assert not (api.get_reviews('{}')#>'{recent,0}' ?| array['order_id','follow','number']);
+  assert api.admin_message('{"kind":"reviews"}',a)#>>'{0,follow}'='true';
+  assert api.get_sales_summary('{"channel":"pos","service":"delivery"}',a)->>'transactions'='0';
   begin
     perform api.guest_message(review||jsonb_build_object('id',gen_random_uuid()),repeat('ab',32));
     assert false;

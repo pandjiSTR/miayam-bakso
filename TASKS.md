@@ -1,5 +1,13 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Penyempurnaan tahap 1 dan 2 sesuai revisi klien · 21 Desember 2026
+
+- [x] PRD §4, cakupan terkait U01–U12, U14–17. Label ilustrasi hanya pada banner. Uji draf, syarat pengantaran, peta besar, checkout dengan konfirmasi, minuman, status dan PDF pelanggan. Keranjang tidak menyimpan catatan atau kontak. Pengujian laporan dan struk dari transaksi Rp13.000 sesuai.
+- [x] PRD §5–8, cakupan terkait U21–26 dan U30. Dasbor, pintasan, chat dua kolom, penanda baca lintas konteks, kasir, laporan, balasan dan tindak lanjut ulasan. Uji terisolasi pertama lulus, termasuk dua browser pelanggan tanpa penyimpanan bersama dan pengulangan kasir tanpa duplikasi.
+- [x] PostgreSQL 17 sementara dan test:db lulus setelah mempertahankan bentuk respons ulasan tanpa balasan dan memperbarui jumlah tabel privat yang diuji RLS menjadi 14. Seusai Playwright terisolasi, migrasi 20261221000200 diterapkan melalui SQL Editor proyek warung di browser bawaan. Hasil LAYANAN_OK, RLS aktif, akses anonim ke tabel baru ditolak. Rute Edge yang terpasang tetap digunakan. Tidak ada pesanan, perubahan rekening atau ulasan uji di produksi.
+- [x] Build hosted `index-Db8Yn72B.js`, pemeriksaan tipe, lint, 39 tes Node dan lima rangkaian Playwright terisolasi sebelum push lulus. Ukuran 360, 390, 768, 1280 dan 1440 px mencakup konfirmasi checkout, pusat chat, ulasan dan laporan. COD sentuh, pengulangan draf kasir, F2/F4, verifikasi transfer, gambar, sinkronisasi baca, QRIS batal serta ekspor bulanan terfilter lulus. Excel QRIS memuat satu pembatalan dan omzet Rp0. Auth, Realtime, QRIS dan tile digantikan secara lokal. Klaster sementara sudah dihentikan. Belum menjalankan ulang seluruh U01–U38 di lingkungan terintegrasi.
+- [ ] Cocokkan deployment dan lakukan pemeriksaan publik di browser bawaan.
+
 ## Persiapan presentasi tahap 1 dan 2 · 21 Desember 2026
 
 - [x] Banner satu layar dengan tombol Lihat Menu, jadwal, tautan Maps dan WhatsApp, metadata, riwayat, pesan lagi dan PWA. Playwright MCP memeriksa enam ukuran layar pada pratinjau, ikon 192/512, service worker aktif dan pesan koneksi terputus. Ikon gagal dimuat saat jaringan sengaja dimatikan.

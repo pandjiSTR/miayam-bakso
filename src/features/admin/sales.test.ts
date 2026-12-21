@@ -23,6 +23,8 @@ test('U30 · batas kalender WIB dan periode inklusif melewati tahun baru',()=>{
   assert.deepEqual(dateRange('Kemarin',today,custom),{from:'2026-12-31',to:'2026-12-31'})
   assert.deepEqual(dateRange('7 hari',today,custom),{from:'2026-12-26',to:today})
   assert.deepEqual(dateRange('30 hari',today,custom),{from:'2026-12-03',to:today})
+  assert.deepEqual(dateRange('Bulan ini','2024-02-29',custom),{from:'2024-02-01',to:'2024-02-29'})
+  assert.deepEqual(previousRange({...custom,channel:'pos',method:'cash'}),{from:'2026-01-01',to:'2026-01-04',channel:'pos',method:'cash'})
   assert.deepEqual(dateRange('Kustom',today,custom),custom)
 })
 

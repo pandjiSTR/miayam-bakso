@@ -20,6 +20,7 @@ import { createRegister } from './register'
 
 const Recovery=lazy(()=>import('./Recovery'))
 const Pos=lazy(()=>import('./Pos'))
+const Reviews=lazy(()=>import('./Reviews'))
 const Overview=lazy(()=>import('./Overview'))
 const links = [
   ['overview','Ringkasan',ChartNoAxesCombined],['orders','Pesanan',ClipboardList],
@@ -109,7 +110,7 @@ function useEvents(dirty:Set<string>) {
 
 function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owner:string}) {
   const [session]=useState(()=>createRegister(owner))
-  const {pathname}=useLocation()
+  const {pathname,search}=useLocation()
   useEffect(()=>{window.scrollTo(0,0)},[pathname])
   const [settings,setSettings]=useState(initial)
   const [dirty]=useState(()=>new Set<string>())
@@ -153,7 +154,7 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
         <Link to="/admin/settings#layanan" className="owner-link" aria-label={opened?'Toko buka, atur layanan':'Toko tutup, atur layanan'}>
           <i data-on={opened}/>{opened?'Toko buka':'Toko tutup'}<ChevronRight size={17}/>
         </Link>
-        <Link to="/admin/orders" className="owner-count" aria-live="polite" aria-atomic="true">
+        <Link to="/admin/orders?filter=new" className="owner-count" aria-live="polite" aria-atomic="true">
           <span>{fresh}<span className="sr-only"> pesanan</span> baru</span>
         </Link>
         <Alerts orders={queue.data} threads={threads}/>
@@ -165,11 +166,12 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
       {queue.error && <Retry error={queue.error} retry={queue.refresh}/>}
       <Routes>
         <Route index element={<Navigate replace to={opened || settings.active>0?'orders':'overview'}/>}/>
-        <Route path="chat" element={<Inbox orders={queue.data} threads={threads} version={version} refresh={refresh}/>}/>
-        <Route path="orders" element={<Orders threads={threads} failed={Boolean(queue.error)} active={queue.data} version={version} refresh={refresh}/>}/>
+        <Route path="chat" element={<Inbox key={search} orders={queue.data} threads={threads} version={version} refresh={refresh}/>}/>
+        <Route path="orders" element={<Orders key={search} filter={new URLSearchParams(search).get('filter')} threads={threads} failed={Boolean(queue.error)} active={queue.data} version={version} refresh={refresh}/>}/>
         <Route path="products" element={<ProductsPage/>}/>
         <Route path="settings" element={<SettingsPage settings={settings} update={setSettings} logout={logout}/>}/>
         <Route path="pos" element={<Suspense fallback={<p role="status">Memuat kasir…</p>}><Pos session={session} refresh={refresh} version={version}/></Suspense>}/>
+        <Route path="reviews" element={<Suspense fallback={<p>Memuat ulasan…</p>}><Reviews version={version}/></Suspense>}/>
         <Route path="overview" element={<Suspense fallback={<p role="status">Memuat ringkasan…</p>}><Overview version={version} active={queue.data}/></Suspense>}/>
         <Route path="*" element={<NotFound/>}/>
       </Routes>

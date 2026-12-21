@@ -47,7 +47,7 @@
 }
 .report-box details dl { max-height:15rem; overflow:auto; padding-right:.5rem; }
 @media(max-width:480px) {
-  .sales-period { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+  .sales-period { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
   .sales-period button { font-size:.75rem; padding:0 2px; border-radius:.72rem; }
 }
 
@@ -73,3 +73,16 @@
 .action-summary a { display:flex; gap:12px; align-items:center; background:white; border:var(--line); padding:14px; border-radius:16px; font-size:.88rem; font-weight:650; }
 .action-summary b { font-size:1.3rem; color:var(--primary); }
 @media(max-width:720px) { .sales-metrics div:last-child { flex-wrap:wrap; } }
+
+.sales-filters { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:4px 0 20px; }
+.sales-filters label { display:grid; gap:6px; flex:1 1 145px; font-size:.85rem; font-weight:650; }
+.sales-filters select { width:100%; }
+.insights>p { margin-top:9px; font-size:.9rem; }
+.insights>.report-box { padding:16px 0 0; margin-top:16px; border:0; border-top:var(--line); box-shadow:none; border-radius:0; }
+.compare-bar { margin-top:25px; }
+.compare-bar:last-child progress { accent-color:#233955; }
+@media(max-width:500px) {
+ .action-summary { gap:8px; }
+ .action-summary a { padding:10px; gap:8px; font-size:.78rem; }
+ .report-page .owner-heading { flex-wrap:wrap; gap:8px; }
+}

@@ -1,5 +1,13 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Penyempurnaan tahap 1 dan 2 sesuai revisi klien · 21 Desember 2026
+
+- Foto produk asli dikonfirmasi pemilik. Label ilustrasi hanya berlaku pada sampul. Prioritaskan deskripsi pemilik, gunakan keterangan menu bawaan saat kosong. Pertahankan banner satu layar. Mode dapur dan integrasi printer fisik di luar lingkup.
+- Draf keranjang disimpan per browser dan proyek dengan ID produk, harga pembanding, isian, kemasan, jumlah dan layanan. Periksa ulang saat katalog dimuat. Catatan bebas, pembayaran, lokasi dan data pelanggan dikecualikan. Permintaan dengan hasil belum pasti tetap mengikuti mekanisme sesi tab D2. Pemilihan ulang minuman bersifat manual.
+- Perlihatkan minimum dan ongkir awal dari tarif warung saat memilih Diantar. Konfirmasi ringkasan sebelum membuat pesanan. Estimasi persiapan berdasarkan pengaturan warung, tanpa pelacakan kurir. Suara status bersifat opsional selama halaman aktif. Pelanggan bisa mengunduh PDF saat lunas.
+- Migrasi 20261221000200 memperluas kontrak melalui rute Edge yang sama. Penanda baca admin dan tamu dihitung server berdasarkan ID pesan terlihat. Penghitung antartab tetap tersedia sebagai pelengkap. Tabel privat memakai RLS dan akses terbatas. Pilihan balasan cepat dapat diubah per browser. Pesan tetap dikirim manual.
+- Ringkasan menautkan antrean terfilter, pusat chat, ulasan dan laporan lengkap. Pemilik dapat membalas ulasan dan menandai tindak lanjut. Respons publik hanya menambah teks balasan. Hindari informasi pribadi pada jawaban. Pembatalan disaring berdasarkan waktu pembatalan WIB dan tidak dihitung dalam omzet. Pertahankan filter pada periode pembanding dan ekspor. Kasir dapat mengulang transaksi sebagai draf tanpa menyalin identitas atau pembayaran.
+
 ## Persiapan presentasi tahap 1 dan 2 · 21 Desember 2026
 
 - Banner memenuhi layar pertama di atas navigasi dan keranjang. Tombol Lihat Menu dan gulir manual menuju katalog yang sama. Saat tutup, tampilkan jadwal dan hilangkan estimasi siap. Peta dan WhatsApp memakai informasi profil yang tersedia.

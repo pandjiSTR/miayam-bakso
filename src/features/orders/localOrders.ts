@@ -25,6 +25,9 @@ export function unreadCount(chat: Pick<OrderMessage,'sender'>[], self: OrderMess
 
 export const receiptSchema = z.object({
   messages:z.array(messageSchema).optional(),
+  guest_seen:z.int().nonnegative().optional(),admin_seen:z.int().nonnegative().optional(),
+  reply:z.string().nullish(),eta:z.int().positive().nullish(),
+  timeline:z.array(z.object({at:z.iso.datetime({offset:true}),value:z.enum(['new','preparing','ready','delivering','completed','cancelled','paid'])})).optional(),
   order_no: z.string(), created_at: z.iso.datetime({offset:true}), service, method: methodSchema,
   status: z.enum(['new','preparing','ready','delivering','completed','cancelled']),
   payment_status: z.enum(['unpaid','pending_review','paid','refund_due','refunded']),

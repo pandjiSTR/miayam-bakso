@@ -7,6 +7,7 @@ import { receiptSchema } from '../orders/localOrders.ts'
 const count=z.int().nonnegative()
 const service=receiptSchema.shape.service
 export const reportSchema=z.object({
+  cancelled:z.array(z.object({number:z.string(),at:z.iso.datetime({offset:true}),reason:z.string()})).optional(),
   revenue:money,transactions:count,average:money,delivery_fee:money,food_qty:money,active:count,
   hourly:z.array(z.object({hour:z.int().min(0).max(23),revenue:money})),
   trend:z.array(z.object({day:z.iso.date(),revenue:money})),
@@ -16,9 +17,9 @@ export const reportSchema=z.object({
     service,method:methodSchema,total:money,completed_at:z.iso.datetime({offset:true})})),
 })
 export type Report=z.infer<typeof reportSchema>
-export const periods=['Hari ini','Kemarin','7 hari','30 hari','Kustom'] as const
+export const periods=['Hari ini','Kemarin','7 hari','30 hari','Bulan ini','Kustom'] as const
 export type Period=typeof periods[number]
-export type Range={from:string;to:string}
+export type Range={from:string;to:string;method?:string;service?:string;channel?:string}
 const dateKey=new Intl.DateTimeFormat('sv-SE',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'})
 export function todayWib(now=new Date()) { return dateKey.format(now) }
 
@@ -29,6 +30,7 @@ function shift(day:string,offset:number) {
 }
 export function dateRange(period:Period,today:string,custom:Range) {
   if(period==='Kustom') return custom
+  if(period==='Bulan ini')return {from:today.slice(0,8)+'01',to:today}
   const to=period==='Kemarin'?shift(today,-1):today
   return {from:shift(to,period==='7 hari'?-6:period==='30 hari'?-29:0),to}
 }
@@ -54,9 +56,9 @@ export function hourlyRevenue(hourly:Report['hourly'],day:string,now=new Date())
   }))
 }
 
-export function previousRange({from,to}:Range):Range {
+export function previousRange({from,to,...filters}:Range):Range {
   const days=(Date.parse(to)-Date.parse(from))/86400000+1
-  return {from:shift(from,-days),to:shift(from,-1)}
+  return {...filters,from:shift(from,-days),to:shift(from,-1)}
 }
 export function compareMetric(now:number,before:number){
   if(now===before) return 'Tetap'

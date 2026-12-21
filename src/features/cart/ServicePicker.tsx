@@ -1,12 +1,13 @@
 import { useCatalog } from '../catalog/useCatalog'
 import { Utensils, Bike, ShoppingBag } from 'lucide-react'
-import { serviceNames } from './estimate'
+import { formatRupiah } from '@/lib/format'
+import { distanceText, serviceNames } from './estimate'
 import { useWebCart } from './webCart'
 
 const icons = {dine_in: Utensils, pickup: ShoppingBag, delivery: Bike}
 
 export function ServicePicker() {
-  const {shop} = useCatalog()
+  const {shop,rates} = useCatalog()
   const service = useWebCart((s) => s.service)
   const select = useWebCart((s) => s.selectService)
   const review = useWebCart((s) => s.reviewPackaging)
@@ -28,9 +29,13 @@ export function ServicePicker() {
           )
         })}
       </div>
+      {service==='delivery' && shop.delivery && <div className="delivery-terms" role="status">
+        <Bike size={21}/><span>Minimal {shop.min_food_qty} porsi makanan · Maks. {distanceText(shop.radius)}<br/>
+        Ongkir mulai {formatRupiah(Math.min(...rates.map(rate=>rate.fee)))}</span>
+      </div>}
       {review && (
         <div role="status" className="mt-3 rounded-lg bg-muted px-4 pt-3 text-sm">
-          Kemasan kembali ke plastik gratis. Periksa lagi pilihan kemasan di keranjang.
+          Periksa kembali kemasan setiap makanan di keranjang.
           <button className="text-action block" onClick={confirm}>Kemasan sudah sesuai</button>
         </div>
       )}

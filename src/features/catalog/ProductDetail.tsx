@@ -12,6 +12,18 @@ import type { Product } from './catalog'
 import { ProductPhoto } from './ProductPhoto'
 import './detail.css'
 
+const descriptions:Record<string,string>={
+  MA01:'Mi dengan topping ayam. Pilih sawi dan bawang goreng sesuai selera.',
+  MA02:'Mi ayam dengan tambahan bakso biasa. Sawi dan bawang goreng bisa dipilih gratis.',
+  MA03:'Mi ayam dengan bakso urat untuk tekstur yang lebih kenyal.',
+  MA04:'Mi ayam dengan bakso jumbo, pilihan untuk pencinta bakso berukuran besar.',
+  BK01:'Bakso kuah klasik. Nikmati dengan mi pilihanmu atau tanpa mi.',
+  BK02:'Bakso urat bertekstur kenyal. Pilih sendiri mi dan pelengkapnya.',
+  BK03:'Bakso kuah ukuran jumbo dengan pilihan mi dan pelengkap sesuai selera.',
+  MN01:'Air mineral kemasan untuk menemani pesananmu.',
+  MN02:'Teh manis dalam kemasan untuk pendamping mi ayam atau bakso.',
+}
+
 type EditProps = { line: Line; update: (next: Line) => void }
 
 function Options({ line, update, choices }: EditProps & { choices: readonly Filling[] }) {
@@ -134,7 +146,7 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
           <div className="px-5 sm:px-6">
             <div className="py-4">
               <h2 id="nama-menu" className="text-2xl leading-tight tracking-tight sm:text-3xl">{product.name}</h2>
-              {product.description && <p className="hint">{product.description}</p>}
+              {(product.description || descriptions[product.code]) && <p className="hint">{product.description || descriptions[product.code]}</p>}
               <p className="mt-1 text-lg font-medium">{formatRupiah(product.price)}</p>
             </div>
             {product.kind === 'food' && <FoodFields line={line} update={update} />}

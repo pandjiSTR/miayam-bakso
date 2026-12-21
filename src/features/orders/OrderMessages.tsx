@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, ImagePlus, MessageCircle, Send, Star, X, ZoomIn } from 'lucide-react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import { formatTimeWib } from '@/lib/format'
+import { formatDateWib,formatTimeWib } from '@/lib/format'
 import { ApiError } from '@/lib/warung'
 import { markRead, readCount, readKey, useReadRevision } from './readState'
 import { unreadCount, type Order, type OrderMessage } from './localOrders'
@@ -10,6 +10,26 @@ import './messages.css'
 
 type Request = (data:object)=>Promise<unknown>
 type Props = {order:Order; request:Request; refresh:()=>void; owner?:boolean}
+const standard=['Baik, kami catat ya, Kak.','Pesanan sedang disiapkan.','Pesanan sudah siap diambil.','Terima kasih, Kak!']
+function replies(){
+  try{return z.array(z.string().max(160)).min(1).max(8).parse(JSON.parse(localStorage.getItem('pak-dodo.quick')??'null'))}
+  catch{return standard}
+}
+export function QuickSettings(){
+  const [draft,edit]=useState(()=>replies().join('\n'))
+  const [note,setNote]=useState('')
+  return <details className="quick-settings"><summary>Atur balasan cepat</summary>
+    <label>Satu balasan per baris, maksimal 8 di browser ini.
+      <textarea rows={5} value={draft} onChange={e=>{edit(e.target.value);setNote('')}}/></label>
+    <button className="owner-link" onClick={()=>{
+      const values=[...new Set(draft.split('\n').map(v=>v.trim()).filter(Boolean))]
+      if(!values.length || values.length>8 || values.some(v=>v.length>160))return setNote('Gunakan 1–8 balasan hingga 160 karakter per baris.')
+      try{localStorage.setItem('pak-dodo.quick',JSON.stringify(values));window.dispatchEvent(new Event('quick-change'));setNote('Balasan disimpan.')}
+      catch{setNote('Penyimpanan browser tidak tersedia.')}
+    }}>Simpan balasan</button>
+    <p role="status">{note}</p>
+  </details>
+}
 const jpeg='data:image/jpeg;base64,'
 const imageSchema=z.object({photo:z.string().max(524288).startsWith('/9j/')})
 
@@ -96,6 +116,13 @@ function Composer({kind,request,refresh,owner=false}:{owner?:boolean;kind:OrderM
   const [sent,setSent]=useState(false)
   const file=useRef<HTMLInputElement>(null)
   const review=kind==='review'
+  const [quick,replaceQuick]=useState(replies)
+  useEffect(()=>{
+    if(!owner)return
+    const load=()=>replaceQuick(replies())
+    window.addEventListener('quick-change',load)
+    return ()=>window.removeEventListener('quick-change',load)
+  },[owner])
   const proof=kind==='proof'
   function change() {
     setId(crypto.randomUUID())
@@ -145,7 +172,7 @@ function Composer({kind,request,refresh,owner=false}:{owner?:boolean;kind:OrderM
       {owner && kind==='chat' && <select className="quick-reply" aria-label="Balasan cepat" value="" disabled={!!body.trim()}
         onChange={e=>{change();setBody(e.target.value)}}>
         <option value="">{body.trim()?'Hapus draf untuk memilih balasan':'Pilih balasan cepat'}</option>
-        {['Baik, kami catat ya, Kak.','Pesanan sedang disiapkan.','Pesanan sudah siap diambil.','Terima kasih, Kak!'].map(text=><option key={text}>{text}</option>)}
+        {quick.map(text=><option key={text}>{text}</option>)}
       </select>}
       {!proof && <textarea rows={review?3:1} maxLength={500} value={body} name={review?'komentar':'pesan'}
         aria-label={review?'Komentar (opsional)':'Pesan'} autoComplete="off"
@@ -194,15 +221,15 @@ export function Review({order,request,refresh,owner=false}:Props) {
   if (order.status!=='completed' || (owner && !review)) return null
   return <section className="conversation review">
     <h3>{owner?'Ulasan pelanggan':'Ulasan pesanan'}</h3>
-    {review ? <><strong>★ {review.rating} dari 5</strong><p>{review.body}</p></>
+    {review ? <><strong>★ {review.rating} dari 5</strong><p>{review.body}</p>{order.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{order.reply}</p></blockquote>}</>
       : <Composer kind="review" request={request} refresh={refresh}/>}
   </section>
 }
 
 export type OrderTab='detail'|'payment'|'chat'
-type ChatProps=Props & {tab?: OrderTab; selectTab?:(tab:OrderTab)=>void}
+type ChatProps=Props & {tab?: OrderTab; selectTab?:(tab:OrderTab)=>void;inline?:boolean}
 
-export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:ChatProps) {
+export function OrderMessages({order,request,refresh,owner=false,tab,selectTab,inline}:ChatProps) {
   const chat=order.messages?.filter(m=>m.kind==='chat') ?? []
   const active=order.status!=='completed' && order.status!=='cancelled'
   const list=useRef<HTMLDivElement>(null)
@@ -215,7 +242,15 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
   const title=owner?'Chat dengan pelanggan':'Chat dengan warung'
   const key=readKey(order,self)
   useReadRevision()
-  const seen=readCount(key)
+  const synced=owner?order.admin_seen:order.guest_seen
+  const other=(owner?order.guest_seen:order.admin_seen)??0
+  const seen=Math.max(synced??0,readCount(key))
+  const submitted=useRef('')
+  const sync=useEffectEvent(()=>{
+    if(!last || synced===undefined || synced>=chat.length || submitted.current===last.id) return
+    submitted.current=last.id
+    void request({kind:'read',id:last.id}).catch(()=>{submitted.current=''})
+  })
   const unread=unreadCount(chat,self,seen)
   const size=chat.length
   useLayoutEffect(()=>{
@@ -233,6 +268,7 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
       node.scrollTop=node.scrollHeight
       if (!size) return
       markRead(key,size)
+      sync()
     }
     function scroll(){
       if (!node) return
@@ -256,14 +292,17 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:
     </div>
     <div role="log" aria-label="Percakapan pesanan" ref={list}>
       {!size && <p className="chat-empty">Belum ada pesan. {active && 'Kirim teks atau gambar terkait pesanan ini.'}</p>}
-      {chat.map(m=><div className="bubble" data-own={m.sender===self} key={m.id}>
+      {chat.map((m,i)=><Fragment key={m.id}>
+        {formatDateWib(new Date(chat[i-1]?.created_at??0))!==formatDateWib(new Date(m.created_at)) && <p className="hint text-center">{formatDateWib(new Date(m.created_at))}</p>}
+        <div className="bubble" data-own={m.sender===self}>
         {m.has_photo && <Attachment message={m} request={request}/>}
         {m.body && <p>{m.body}</p>}
-        <small>{m.sender===self?'Anda':owner?'Pelanggan':'Warung'} · {formatTimeWib(new Date(m.created_at))}</small>
-      </div>)}
+        <small>{m.sender===self?'Anda':owner?'Pelanggan':'Warung'} · {formatTimeWib(new Date(m.created_at))}{m.sender===self && i<other && ' · Dibaca'}</small>
+      </div></Fragment>)}
     </div>
     {active ? <Composer owner={owner} kind="chat" request={request} refresh={refresh}/> : <p>Percakapan sudah ditutup.</p>}
   </section>
+  if(inline) return conversation
   if (owner) return <>
     <div className="owner-tabs order-tabs" role="group" aria-label="Bagian pesanan">
       <button aria-pressed={tab==='detail'} onClick={()=>selectTab?.('detail')}>Detail</button>

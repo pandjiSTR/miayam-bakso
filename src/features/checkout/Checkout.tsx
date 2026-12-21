@@ -24,6 +24,7 @@ export function Checkout() {
   const {shop, methods: enabled} = catalog
   const stale = catalogStore(s => s.failed)
   const [busy, setBusy] = useState(false)
+  const review=useRef<HTMLDialogElement>(null)
   const sending = useRef(false)
   const [problem, setProblem] = useState('')
   const [touched, setTouched] = useState({ name: false, phone: false })
@@ -43,6 +44,14 @@ export function Checkout() {
     : errors.name || errors.phone || (cost.fee === null ? 'Konfirmasi titik pengantaran.' : '')
       || errors.address || (!method || !enabled.includes(method) ? 'Pilih metode pembayaran.' : '')
 
+  function inspect(){
+    if(!blocked){review.current?.showModal();return}
+    setTouched({name:true,phone:true})
+    const selector=errors.name?'[name=name]':errors.phone?'[name=phone]':cost.fee===null?'.map-choice':errors.address?'[name=alamat]':'[name=pembayaran]'
+    const el=document.querySelector<HTMLElement>(selector)
+    el?.focus({preventScroll:true})
+    el?.scrollIntoView({block:'center'})
+  }
   async function submit() {
     if (sending.current || (!pending && blocked)) return
     sending.current = true
@@ -93,7 +102,7 @@ export function Checkout() {
         </div>
       ) : (
         <div className="order-layout">
-          <fieldset className="min-w-0" disabled={busy}>
+          <fieldset className="min-w-0 checkout-steps" disabled={busy}>
             <section className="order-section">
               <div className="between"><h2>Layanan</h2><Link className="text-action" to="/cart" aria-label="Ubah layanan">Ubah</Link></div>
               <p>{serviceNames[service]}</p>
@@ -118,9 +127,10 @@ export function Checkout() {
               <p id="ponsel-error" className="error-message">{phoneError}</p>
             </section>
             {service === 'delivery' && shop.delivery && <Delivery addressError={destination.confirmed ? errors.address : ''} />}
-            <section className="order-section">
-              <div className="between"><h2>Pesanan</h2><Link className="text-action" to="/cart" aria-label="Ubah pesanan">Ubah</Link></div>
-              {lines.map((line, i) => <div className="checkout-row" key={i}><div className="cart-photo"><ProductPhoto product={line.product}/></div><LineSummary line={line} compact /></div>)}
+            <section className="order-section"><details open>
+              <summary>Pesanan · {lines.reduce((n,l)=>n+l.qty,0)} item</summary>
+              <div className="between"><Link className="text-action" to="/cart" aria-label="Ubah pesanan">Ubah</Link></div>
+              {lines.map((line, i) => <div className="checkout-row" key={i}><div className="cart-photo"><ProductPhoto product={line.product}/></div><LineSummary line={line} compact /></div>)}</details>
             </section>
             <section className="order-section">
               <h2>Metode pembayaran</h2>
@@ -140,8 +150,19 @@ export function Checkout() {
             {cart.revised && <p className="notice" role="alert">Periksa rincian terbaru dan setujui kembali sebelum memesan.</p>}
             <div className="order-action">
               {(problem || blocked) && <p role="status">{blocked || problem}</p>}
+              <dialog ref={review} className="checkout-confirm" aria-labelledby="check-title">
+                <h2 id="check-title">Konfirmasi pesanan</h2>
+                <p>{contact.name} · {serviceNames[service]}</p>
+                {contact.phone && <p>{contact.phone}</p>}
+                {service==='delivery' && <p>{destination.address} {destination.landmark}</p>}
+                {lines.map((line,i)=><LineSummary key={i} line={line} compact/>)}
+                <CostSummary lines={lines}/>
+                {method && <p>{methodName(method,service)}</p>}
+                <Button className="w-full mt-4" disabled={!!blocked || busy} onClick={()=>{review.current?.close();void submit()}}>Ya, kirim pesanan</Button>
+                <button className="text-action w-full" onClick={()=>review.current?.close()}>Periksa lagi</button>
+              </dialog>
               {stale && <button className="text-action" onClick={refreshCatalog}>Muat ulang menu</button>}
-              <Button className="w-full" disabled={busy || Boolean(blocked)} onClick={submit}>
+              <Button className="w-full" disabled={busy || stale || !shop.open || !enabled.length || cart.reviewPackaging || !!cost.missing || lines.some(lineError) || (service==='delivery' && !shop.delivery)} onClick={inspect}>
                 {action}{!busy && cost.total !== null && ` · ${formatRupiah(cost.total)}`}
               </Button>
             </div>

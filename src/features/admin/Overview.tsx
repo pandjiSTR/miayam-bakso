@@ -90,11 +90,37 @@ function Rankings({items}:{items:Report['products']}) {
   </section>
 }
 
-function Sales({range,version,active}:Props & {range:Range}) {
+function Insights({r}:{r:Report}){
+  const products=catalogStore(s=>s.data?.products)
+  const hours=Array<number>(24).fill(0)
+  const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Jakarta'})
+  for(const o of r.orders){
+    const h=Number(clock.format(new Date(o.completed_at)))
+    hours[h]=(hours[h]??0)+1
+  }
+  const peak=Math.max(...hours)
+  const hour=hours.indexOf(peak)
+  const cash=r.orders.reduce((n,o)=>n+(o.method==='cash'?o.total:0),0)
+  const least=products?.map(p=>({name:p.name,n:r.products.find(v=>v.product_id===p.id)?.units??0})).sort((a,b)=>a.n-b.n)[0]
+  const web=r.orders.filter(o=>o.channel==='web').length
+  return <section className="report-box insights">
+    <h2>Pola penjualan</h2>
+    <p className="owner-sub">Berdasarkan transaksi selesai dan lunas pada periode terpilih.</p>
+    <p>Jam selesai tersibuk <strong>{String(hour).padStart(2,'0')}.00–{String(hour).padStart(2,'0')}.59 WIB</strong> · {peak} transaksi</p>
+    <p>Terlaris <strong>{r.products[0]?.name}</strong> · {r.products[0]?.units} unit</p>
+    {least && <p>Penjualan terendah <strong>{least.name}</strong> · {least.n} unit</p>}
+    <p>Tunai diterima termasuk ongkir <strong>{rp(cash)}</strong></p>
+    <Distribution title="Kanal transaksi" entries={[[ 'Web',web],['Kasir',r.transactions-web]]}/>
+  </section>
+}
+
+function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
   const {data:r,error,refresh}=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',range,signal)),version)
   const before=previousRange(range)
   const previous=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',before,signal)))
-  const [expanded,expand]=useState(false)
+  const [expanded,expand]=useState(full)
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{const id=setInterval(()=>tick(Date.now()),30000);return ()=>clearInterval(id)},[])
   const [id,select]=useState('')
   if(error) return <Retry error={error} retry={refresh}/>
   if(!r) return <p role="status" className="loading-bar">Memuat ringkasan…</p>
@@ -113,16 +139,30 @@ function Sales({range,version,active}:Props & {range:Range}) {
       <ClipboardList size={20}/>{active?.length??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
     </Link>
     <div className="action-summary">
-      <Link to="/admin/orders"><b>{active?.filter(o=>o.payment_status==='pending_review').length??'–'}</b> Perlu verifikasi</Link>
-      <Link to="/admin/chat"><b>{active?.filter(o=>o.awaiting_reply).length??'–'}</b> Belum dibalas</Link>
+      <Link to="/admin/orders?filter=new"><b>{active?.filter(o=>o.status==='new').length??'–'}</b> Pesanan baru</Link>
+      <Link to="/admin/orders?filter=late"><b>{active?.filter(o=>o.status==='new' && now-Date.parse(o.created_at)>=900000).length??'–'}</b> Menunggu ≥15 menit</Link>
+      <Link to="/admin/orders?filter=verify"><b>{active?.filter(o=>o.payment_status==='pending_review').length??'–'}</b> Perlu verifikasi</Link>
+      <Link to="/admin/chat?filter=reply"><b>{active?.filter(o=>o.awaiting_reply).length??'–'}</b> Belum dibalas</Link>
     </div>
+    {full && <section className="report-box mb-5">
+      <h2>Pembatalan · {r.cancelled?.length??0}</h2>
+      <p className="owner-sub">Berdasarkan waktu pembatalan. Tidak masuk omzet.</p>
+      {r.cancelled?.map(c=><p className="my-3 wrap-anywhere" key={c.number}><strong>#{c.number}</strong> · {formatDateWib(new Date(c.at))} {formatTimeWib(new Date(c.at))} WIB · {c.reason}</p>)}
+    </section>}
     {!r.transactions?<div className="owner-empty">
       <h2>Belum ada transaksi pada periode ini</h2>
       <p className="owner-sub">Hanya transaksi yang selesai dan lunas yang masuk laporan.</p>
     </div>:<>
       <div className="charts">
         <Trend report={r} range={range}/>
+        <Insights r={r}/>
         <Rankings items={r.products}/>
+        <section className="report-box"><h2>Perbandingan omzet</h2>
+          {[['Periode ini',r.revenue],['Sebelumnya',previous.data?.revenue]].map(([label,value])=>typeof value==='number' && <div key={label} className="compare-bar">
+            <div className="owner-row"><span>{label}</span><strong>{rp(value)}</strong></div>
+            <progress value={value} max={Math.max(1,r.revenue,previous.data?.revenue??0)}/>
+          </div>)}
+        </section>
         <Distribution title="Metode pembayaran" entries={([
           'cash','qris','transfer',
         ] as const).map(m=>[methods[m],r.methods[m]??0])}/>
@@ -160,11 +200,22 @@ export default function Overview(props:Props) {
     document.addEventListener('visibilitychange',sync)
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
   },[])
-  const range=dateRange(period,today,custom)
+  const [full,show]=useState(false)
+  const [filters,filter]=useState<Partial<Range>>({})
+  const range={...dateRange(period,today,custom),...(full?filters:{})}
   const invalid=dates.from.length!==10 || dates.to.length!==10 || dates.from>dates.to
   return <div className="report-page">
     <title>Ringkasan · Mie Ayam Bakso Pak Dodo</title>
-    <div className="owner-heading"><h1>Ringkasan</h1></div>
+    <div className="owner-heading"><h1>{full?'Laporan lengkap':'Ringkasan'}</h1>
+      <Link className="owner-link" to="/admin/reviews">Ulasan</Link></div>
+    <button className="owner-link mb-3" onClick={()=>show(!full)}>{full?'Kembali ke ringkasan':'Laporan lengkap'}</button>
+    {full && <div className="sales-filters">
+      {([['channel','Kanal',{web:'Web',pos:'Kasir'}],['method','Pembayaran',methods],['service','Layanan',serviceNames]] as const).map(([key,name,values])=>
+        <label key={key}>{name}<select className="category-select" value={filters[key]??''}
+          onChange={e=>{const next={...filters};if(e.target.value)next[key]=e.target.value;else delete next[key];filter(next)}}>
+          <option value="">Semua</option>{Object.entries(values).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>)}
+      <button className="owner-link" onClick={()=>filter({})}>Hapus filter</button>
+    </div>}
     <div className="sales-period" role="group" aria-label="Periode laporan">
       {periods.map(p=><button key={p} aria-pressed={p===period} onClick={()=>choose(p)}>{p}</button>)}
     </div>
@@ -176,6 +227,6 @@ export default function Overview(props:Props) {
     </form>}
     <p className="owner-sub sales-caption">{formatDateWib(new Date(range.from))}
       {range.from!==range.to && ' – '+formatDateWib(new Date(range.to))} · WIB</p>
-    <Sales key={range.from+range.to} range={range} {...props}/>
+    <Sales key={JSON.stringify([range,full])} full={full} range={range} {...props}/>
   </div>
 }

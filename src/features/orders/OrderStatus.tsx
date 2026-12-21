@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { chime } from './chime'
+import { useRef,useEffect, useLayoutEffect, useState } from 'react'
 import { Bike, Check, ChefHat, ClipboardCheck, Copy, Download, MessageCircle, ShoppingBag } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { OrderMessages, PaymentProof, Review } from './OrderMessages'
-import { formatRupiah } from '@/lib/format'
+import { formatDateWib,formatTimeWib,formatRupiah } from '@/lib/format'
 import { api, ApiError, endpoint } from '@/lib/warung'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { PageHeading } from '../cart/OrderParts'
@@ -127,6 +128,47 @@ function Progress({order}:{order:Order}) {
   </ol></>
 }
 
+function Updates({order,checked}:{order:Order;checked:Date}) {
+  const [sound,enable]=useState(false)
+  const [error,fail]=useState('')
+  const audio=useRef<AudioContext|null>(null)
+  const state=order.status+order.payment_status
+  const previous=useRef(state)
+  useEffect(()=>()=>{void audio.current?.close();audio.current=null},[])
+  useEffect(()=>{
+    if(previous.current!==state && sound && audio.current?.state==='running')chime(audio.current)
+    previous.current=state
+  },[state,sound])
+  const active=['new','preparing','ready','delivering'].includes(order.status)
+  const paid=order.method==='cash'?undefined:order.timeline?.find(t=>t.value==='paid')?.at
+  const start=order.timeline?.find(t=>t.value==='preparing')?.at??paid??order.created_at
+  const ready=new Date(Date.parse(start)+(order.eta??0)*60000)
+  const waiting=order.method!=='cash' && order.payment_status!=='paid'
+  return <div className="order-updates">
+    {order.eta && ['new','preparing'].includes(order.status) && <p className="prep-time">{waiting?
+      'Estimasi persiapan '+order.eta+' menit setelah pembayaran dikonfirmasi.':
+      ready>checked?'Perkiraan siap pukul '+formatTimeWib(ready)+' WIB':'Melewati estimasi awal. Hubungi warung untuk kabar terbaru.'}</p>}
+    <p className="hint">Diperbarui pukul {formatTimeWib(checked)} WIB</p>
+    {active && <button className="text-action" aria-pressed={sound} onClick={async()=>{
+      if(sound)return enable(false)
+      try{const ctx=audio.current??=new AudioContext();await ctx.resume();chime(ctx);enable(true);fail('')}
+      catch{fail('Suara belum diizinkan browser.')}
+    }}>{sound?'Matikan suara status':'Aktifkan suara status'}</button>}
+    {order.timeline?.length ? <details><summary>Riwayat status</summary>
+      {order.timeline.map((t,i)=><div className="between" key={i}>
+        <strong>{t.value==='paid'?'Pembayaran lunas':t.value==='new'?'Pesanan masuk':states[t.value]}</strong>
+        <small>{formatDateWib(new Date(t.at))} · {formatTimeWib(new Date(t.at))} WIB</small>
+      </div>)}
+    </details>:null}
+    {order.payment_status==='paid' && order.status!=='cancelled' &&
+      <button className="text-action" onClick={async()=>{
+        try{fail('');await (await import('../admin/pdf')).receiptPdf({...order,change:null},80)}
+        catch{fail('Struk belum berhasil dibuat. Coba lagi.')}
+      }}><Download size={17}/>Unduh struk PDF</button>}
+    {error && <p role="alert">{error}</p>}
+  </div>
+}
+
 function lookup(reference:string, hash:string) {
   try {
     const saved = accessToken(localStorage,reference,hash)
@@ -139,6 +181,7 @@ export function OrderStatus() {
   const {reference = ''} = useParams()
   const {hash} = useLocation()
   const [token] = useState(() => lookup(reference,hash))
+  const [checked,stamp]=useState(()=>new Date())
   const [order,setOrder] = useState<Order | null>(null)
   const [error,setError] = useState('')
   const [attempt,setAttempt] = useState(0)
@@ -170,6 +213,7 @@ export function OrderStatus() {
         if (signal.aborted) return
         remember(localStorage,reference,token,next)
         try { sessionStorage.removeItem('pak-dodo.link.'+endpoint+reference) } catch { /* Sesi terbatas. */ }
+        stamp(new Date())
         setOrder(next)
         setError('')
         failures = 0
@@ -216,6 +260,7 @@ export function OrderStatus() {
             </div>
             <p className="hint">{serviceNames[order.service]}</p>
             <Progress order={order}/>
+            <Updates order={order} checked={checked}/>
             {order.service === 'dine_in' && <p className="hint">Nomor pesanan juga menjadi nomor antrean.</p>}
             <OrderMessages order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
             <details className="receipt-access">

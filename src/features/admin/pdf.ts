@@ -37,7 +37,7 @@ export async function salesPdf(r:Report,range:Range){
   function sheet(){
     const page=doc.addPage([595,842])
     page.drawText(brand,{x:34,y:786,size:20,font:bold,color:red})
-    page.drawText('Laporan penjualan  /  '+period,{x:34,y:762,size:11,font:regular})
+    page.drawText('Laporan penjualan  /  '+period,{x:34,y:762,size:9,font:regular})
     page.drawText('Selesai dan lunas  ·  Omzet tidak termasuk ongkir',{x:34,y:26,size:9,font:regular})
     page.drawText('Hal. '+doc.getPageCount(),{x:513,y:26,size:9,font:regular})
     return page
@@ -57,6 +57,7 @@ export async function salesPdf(r:Report,range:Range){
   for(const [key,value] of metrics)row(key,value.toLocaleString('id-ID'))
   for(const table of [
     {left:'Produk',right:'Unit',entries:r.products.map(p=>[p.name,p.units.toLocaleString('id-ID')] as const)},
+    {left:'Pembatalan',right:'Waktu WIB',entries:(r.cancelled??[]).map(c=>['#'+c.number+'   '+c.reason,new Date(c.at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})] as const)},
     {left:'Transaksi selesai',right:'Total termasuk ongkir',entries:rows.map(([no,date,time,channel,service,method,total])=>
       ['#'+no+'   '+date+'   '+time+'   '+channel+'   '+service+'   '+method,formatRupiah(total)] as const)}
   ]){

@@ -193,3 +193,37 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
 .past-item > strong { margin-left:auto; white-space:nowrap; }
 .past-order .between:last-of-type { margin-top:12px; border-top:1px dashed var(--border); padding-top:8px; }
 .past-order button { padding:8px 13px; border-radius:14px; background:var(--accent); }
+
+/* Pilihan pengantaran dan pemeriksaan pesanan */
+.delivery-terms,.prep-time,.shop-answer { margin:14px 0; background:#fff4e5; color:#71380e; padding:14px 16px; font-size:.9rem; border-radius:14px; line-height:1.65; }
+.delivery-terms { display:flex; align-items:center; gap:14px; }
+.delivery-terms svg { flex:none; }
+.meal-progress,.compare-bar progress { display:block; width:100%; height:10px; margin:10px 0; accent-color:#b90000; }
+.drink-picks { margin:22px 0; }
+.drink-picks>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); margin-top:14px; gap:10px; }
+.drink-picks button { display:grid; grid-template-columns:56px minmax(0,1fr) 20px; text-align:left; align-items:center; padding:10px; gap:12px; font-weight:750; border:1px solid var(--border); border-radius:16px; font-size:.93rem; }
+.drink-picks button:hover { border-color:var(--primary); }
+.drink-picks button>span:first-child { height:56px; overflow:hidden; border-radius:12px; }
+.drink-picks small { display:block; margin-top:4px; color:var(--muted-foreground); }
+.drink-picks svg { color:var(--primary); }
+.checkout-steps { counter-reset: step; }
+.checkout-steps>.order-section { counter-increment: step; }
+.checkout-steps :is(h2,summary)::before { content:counter(step); display:inline-grid; place-items:center; width:27px; height:27px; font-size:.86rem; margin-right:10px; background:#fff0eb; color:#b90000; border-radius:50%; }
+.checkout-steps summary,.order-updates summary { font-weight:750; min-height:44px; cursor:pointer; padding-block:10px; }
+.order-action .checkout-confirm { position:fixed; margin:auto; background:white; border:0; border-radius:22px; max-height:85dvh; width:min(460px,94vw); padding:24px; overflow:auto; color:var(--foreground); }
+.checkout-confirm::backdrop { background:#1a090775; }
+.order-action .checkout-confirm p { color:var(--foreground); margin:10px 0; }
+.order-action .checkout-confirm span { color:inherit; }
+.order-action .checkout-confirm .line-summary { padding-block:12px; border-top:1px solid var(--border); }
+.order-updates { margin:14px 0; }
+.order-updates .between { flex-wrap:wrap; gap:4px; font-size:.89rem; padding:9px 0; border-top:1px solid var(--border); }
+.order-updates .text-action { margin-right:14px; }
+body:has(.wide-map) { overflow:hidden; }
+.wide-map { position:fixed; inset:0; z-index:1200; background:white; padding:16px 16px max(16px,env(safe-area-inset-bottom)); height:100dvh; overflow:auto; }
+.wide-map .location-map { height:max(240px,calc(100dvh - 330px)); }
+@media(max-width:600px) {
+  .checkout-steps h2 { font-size:1.08rem; }
+  .drink-picks>div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .drink-picks button { grid-template-columns:minmax(0,1fr) 20px; font-size:.83rem; }
+  .drink-picks button>span:first-child { grid-column:1/-1; height:80px; }
+}
