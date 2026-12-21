@@ -68,6 +68,7 @@ html:has(dialog.detail[open]) {
   font-weight: 600;
 }
 .options button {
+  border-radius: 100px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -76,7 +77,7 @@ html:has(dialog.detail[open]) {
 .detail button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--primary);
-  border-color: #ffcbd1;
+  border-color: #e48989;
   font-weight: 800;
 }
 .detail-actions {
@@ -86,6 +87,7 @@ html:has(dialog.detail[open]) {
   gap: 12px;
   padding: 12px 16px max(14px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
+  box-shadow: 0 -5px 18px #41200008;
 }
 .detail-actions > button { flex: 1; padding-inline: 6px; min-height: 50px; }
 .quantity {

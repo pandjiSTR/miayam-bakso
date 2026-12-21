@@ -1,3 +1,4 @@
+import { notify } from '@/components/Feedback'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, Clock3, CreditCard, LogOut, Store, Trash2, Truck } from 'lucide-react'
@@ -10,7 +11,7 @@ import { Actions, Panel, Picture, Retry, useSave } from './shared'
 import { useRemote } from './useRemote'
 
 const panels=[
-  ['layanan','Operasional',Clock3],['profil','Profil dan lokasi',Store],
+  ['layanan','Operasional',Clock3],['profil','Profil, lokasi dan jam buka',Store],
   ['tarif','Pengiriman dan kemasan',Truck],['pembayaran','Pembayaran',CreditCard],
 ] as const
 const labels={cash:'Tunai / COD',qris:'QRIS',transfer:'Transfer bank'}
@@ -121,6 +122,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     update(settingsSchema.parse(await admin('save_settings',body)))
     void refreshCatalog()
     close()
+    notify('Pengaturan disimpan')
   }
 
   return <Panel title={title} close={close} busy={save.busy}>
@@ -146,6 +148,9 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
         <div className="owner-pair">
           <label>Lintang<input name="lat" type="number" step="0.000001" min="-90" max="90" defaultValue={s.lat ?? ''}/></label>
           <label>Bujur<input name="lng" type="number" step="0.000001" min="-180" max="180" defaultValue={s.lng ?? ''}/></label>
+        </div>
+        <h3>Jam operasional</h3>
+        <div className="owner-pair">
           <label>Buka (WIB)<input required name="opens_at" type="time" defaultValue={s.opens_at.slice(0,5)}/></label>
           <label>Tutup (WIB)<input required name="closes_at" type="time" defaultValue={s.closes_at.slice(0,5)}/></label>
         </div>

@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
+import { Feedback } from '@/components/Feedback'
 import { NotFound, PageState } from '@/components/PageState'
 import { CatalogGate } from '@/features/catalog/CatalogGate'
 import { Storefront } from '@/features/storefront/Storefront'
@@ -34,6 +35,7 @@ export function App() {
 
   return (
     <main className="min-h-dvh">
+      <Feedback/>
       <PageBoundary key={pathname.startsWith('/admin/') || pathname === '/admin' ? 'admin' : pathname}>
         <Suspense fallback={<PageState status="loading" />}>
           <Routes>

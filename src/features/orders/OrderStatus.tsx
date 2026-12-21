@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Check, Copy, Download, MessageCircle } from 'lucide-react'
+import { Bike, Check, ChefHat, ClipboardCheck, Copy, Download, MessageCircle, ShoppingBag } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
-import { OrderMessages, PaymentProof } from './OrderMessages'
+import { OrderMessages, PaymentProof, Review } from './OrderMessages'
 import { formatRupiah } from '@/lib/format'
 import { api, ApiError, endpoint } from '@/lib/warung'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
@@ -74,11 +74,11 @@ function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>
   const info = order.instructions
   return (
     <aside>
-      <section className="order-section">
-        <h2>Pembayaran</h2>
+      <details className="order-section receipt-box" open>
+        <summary>Pembayaran</summary>
         <dl className="order-costs">
           <div><dt>Metode</dt><dd>{methodName(order.method, order.service)}</dd></div>
-          <div><dt>Status pembayaran</dt><dd role="status">{payments[order.payment_status]}</dd></div>
+          <div><dt>Status pembayaran</dt><dd><span className="payment-tag" data-state={order.payment_status} role="status">{payments[order.payment_status]}</span></dd></div>
           <div><dt>Total</dt><dd>{formatRupiah(order.total)}</dd></div>
         </dl>
         {payable && order.method === 'qris' && <QrImage url={info.qr_url} retry={refresh}/>}
@@ -95,7 +95,7 @@ function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>
         <PaymentProof order={order} refresh={refresh} report={data=>api('report_payment',data,token)}
           request={data=>api('guest_message',data,token)}/>
         {order.payment_status === 'refund_due' && <p role="status">Hubungi warung untuk pengembalian dana.</p>}
-      </section>
+      </details>
       {target && <a className="text-action" href={target} target="_blank" rel="noopener noreferrer">
         <MessageCircle size={18}/> Buka WhatsApp
       </a>}
@@ -104,18 +104,27 @@ function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>
   )
 }
 
+const stepIcons={new:ClipboardCheck,preparing:ChefHat,ready:ShoppingBag,delivering:Bike,completed:Check,cancelled:Check}
+const progressText={
+  new:'Pesanan diterima',preparing:'Pesanan sedang disiapkan',ready:'Pesanan sudah siap',
+  delivering:'Pesanan dalam perjalanan',completed:'Pesanan selesai',cancelled:'Pesanan dibatalkan',
+}
+
 function Progress({order}:{order:Order}) {
-  if (order.status==='cancelled') return <p className="notice">Pesanan dibatalkan. Periksa bagian pembayaran untuk informasi dana.</p>
+  if (order.status==='cancelled') return <p className="notice"><strong>Dibatalkan</strong> · Periksa bagian pembayaran untuk informasi dana.</p>
   const steps:Order['status'][]=['new','preparing','ready']
   if (order.service==='delivery') steps.push('delivering')
   steps.push('completed')
   const current=steps.indexOf(order.status)
-  return <ol className="order-progress" aria-label="Progres pesanan">
-    {steps.map((step,i)=><li key={step} aria-current={i===current?'step':undefined} data-done={i<=current}>
-      <span aria-hidden="true">{i<current || order.status==='completed'?<Check size={15} strokeWidth={3}/>:i+1}</span>
+  return <><h3 className="progress-title" role="status">{progressText[order.status]}</h3>
+    <ol className="order-progress" data-complete={order.status==='completed'} aria-label="Progres pesanan">
+    {steps.map((step,i)=>{
+      const Icon=i<current?Check:stepIcons[step]
+      return <li key={step} aria-current={i===current?'step':undefined} data-done={i<=current}>
+      <span aria-hidden="true"><Icon size={18} strokeWidth={2.4}/></span>
       {step==='new'?'Masuk':states[step]}
-    </li>)}
-  </ol>
+    </li>})}
+  </ol></>
 }
 
 function lookup(reference:string, hash:string) {
@@ -198,16 +207,17 @@ export function OrderStatus() {
         <h2>Pesanan tidak dapat dibuka</h2>
         <p>Periksa tautan atau gunakan browser tempat kamu memesan.</p>
         <Link className="text-action" to="/orders">Lihat pesanan</Link>
-      </section> : !order ? !error && <p role="status">Memuat pesanan…</p> : (
+      </section> : !order ? !error && <p role="status" className="loading-bar">Memuat pesanan…</p> : (
         <div className="order-layout receipt">
           <section className="order-section receipt-head">
             <div className="between">
-              <h2>Pesanan {order.order_no}</h2>
-              <span className="status-pill" role="status">{states[order.status]}</span>
+              <h2>Pesanan #{order.order_no}</h2>
+              <span className="payment-tag" data-state={order.payment_status}>{payments[order.payment_status]}</span>
             </div>
-            <p className="mt-2">{serviceNames[order.service]}</p>
+            <p className="hint">{serviceNames[order.service]}</p>
             <Progress order={order}/>
             {order.service === 'dine_in' && <p className="hint">Nomor pesanan juga menjadi nomor antrean.</p>}
+            <OrderMessages order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
             <details className="receipt-access">
               <summary>Simpan akses pesanan</summary>
               <p className="hint">Menghapus data browser akan menghapus akses di perangkat ini. Siapa pun dengan tautan ini bisa melihat pesanan, chat, dan bukti pembayaran. Simpan untuk diri sendiri.</p>
@@ -215,17 +225,20 @@ export function OrderStatus() {
             </details>
           </section>
           <section className="order-section receipt-items">
-            <OrderMessages order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
-            <h2>Rincian pesanan</h2>
-            {order.items.map((item, i) => (
-              <div className="line-summary" key={i}>
-                <div className="between"><strong>{item.qty} × {item.product_name}</strong><strong>{formatRupiah(amount(item))}</strong></div>
-                {detail(item) && <p>{detail(item)}</p>}
-              </div>
-            ))}
-            {order.distance_m !== null && <div className="between mt-4">
-              Ongkir · {distanceText(order.distance_m)}<strong>{formatRupiah(order.delivery_fee)}</strong>
-            </div>}
+            <Review order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
+            <details className="receipt-box">
+            <summary>Rincian pesanan</summary>
+              {order.items.map((item, i) => (
+                <div className="line-summary" key={i}>
+                  <div className="between"><strong>{item.qty} × {item.product_name}</strong><strong>{formatRupiah(amount(item))}</strong></div>
+                  {detail(item) && <p>{detail(item)}</p>}
+                </div>
+              ))}
+              {order.distance_m !== null && <div className="between mt-4">
+                Ongkir · {distanceText(order.distance_m)}<strong>{formatRupiah(order.delivery_fee)}</strong>
+              </div>}
+              <div className="between receipt-total">Total<strong>{formatRupiah(order.total)}</strong></div>
+            </details>
             <Link className="text-action mt-4" to="/#menu">Kembali ke menu</Link>
           </section>
           <Payment order={order} token={token} refresh={refresh} />

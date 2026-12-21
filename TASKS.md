@@ -1,5 +1,22 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Penyegaran antarmuka · 21 Desember 2026
+
+- [x] PRD §4–7. Beranda dan menu, isian, keranjang dan pembayaran, progres dan chat, Info Toko serta lima menu admin diperbarui.
+- [x] Playwright pertama pada lima lebar menemukan luapan 6 px di progres dan pratinjau bukti ganda saat unggah ulang. Keduanya diperbaiki. Uji ulang tiga sesi lulus, draf percakapan terjaga. Pengujian sentuh mengonfirmasi kembalian Rp15.000 dan tahap COD lengkap. Notifikasi kini mengikuti halaman asal.
+- [x] Build hosted `index-D1bQ5p2J.js`, pemeriksaan tipe, lint dan 33 tes lulus. Playwright lokal sebelum push memeriksa 17 tampilan masing-masing pada 360, 390, 768, 1280 dan 1440 px tanpa luapan horizontal yang terdeteksi. Tiga rangkaian uji terisolasi lulus, termasuk penggantian bukti tunggal, chat, indikator baca, progres, ulasan, pembatalan QRIS, stok, kategori, penjualan kasir dan alur COD. PostgreSQL sementara, kode Edge lokal, pengganti Auth, Realtime dan QRIS. Semua klaster uji dihentikan.
+- [x] Playwright MCP pada pratinjau lokal dengan katalog hosted memeriksa fokus setelah tutup detail dan pemulihan dari permintaan yang sengaja diputus. Setelah Coba lagi muncul sembilan produk. Cakupan terkait U01, U10, U14, U16–17, U21, U26, U28 dan tampilan §5–7. Uji ini bukan pengulangan menyeluruh U01–U38.
+- [ ] Push ke main dan verifikasi rilis Vercel.
+
+## Uji Playwright lanjutan · 21 Desember 2026
+
+- [x] Playwright di [Vercel](https://miayam-bakso.vercel.app/) pada 390 px dengan layanan produksi. Semua empat varian Mi Ayam hanya menawarkan bawang goreng dan sawi. Dua isian berbeda tetap menjadi dua baris. Toko tutup mengunci checkout. Riwayat dan ulasan kosong tampil, rute pemilik tanpa sesi membuka login. Pada satu pengukuran, katalog tampil setelah 3,4 detik, seluruh 11 gambar setelah 7,1 detik dan pemuatan ulang berhasil.
+- [x] Tiga sesi Chrome terisolasi memakai JavaScript Vercel `index-C4D2IT3h.js`, kode Edge lokal dan PostgreSQL 17 sementara. Pelanggan 390 px, admin 1280 px dan pengunjung 360 px. Akses tanpa token ditolak. Pesanan, bukti serta chat bergambar dua arah tampil tanpa muat ulang. Draf admin tetap utuh. Bukti kosong dan rusak ditolak. Bukti pengganti bisa dibuka setelah penolakan dan disetujui admin.
+- [x] Progres Masuk → Diproses → Siap → Selesai terpantau otomatis. Komentar dan rating 4 bintang tersimpan, komentar terlihat admin dan tampil tanpa nama di Info Toko. Formulir tidak muncul lagi setelah pemuatan ulang. Pembatalan QRIS menutup chat dan menyembunyikan progres. Uji transaksi selesai tanpa galat konsol. Auth, notifikasi Realtime dan gambar QRIS disimulasikan. Klaster uji dihentikan. Sesuai pilihan pengguna, tidak ada transaksi, ulasan atau perubahan pengaturan di produksi.
+
+- [x] Pin merah 52 × 60 px terlihat di atas ubin OpenStreetMap asli pada 390 px dengan koordinat uji. Gangguan peta memblokir konfirmasi. Coba lagi berhasil. Menggeser pin membatalkan tarif lama dan menghitung ulang jarak dari 0 ke 0,69 km. Ketuk lokasi baru, konfirmasi ulang dan atribusi peta diperiksa. Bukti lokal di `.playwright-mcp/duo-peta-osm.png`, `duo-chat.png` dan `duo-bukti.png`.
+- [ ] Belum diuji bersama dalam transaksi produksi dengan sesi admin asli. Transfer bank masih nonaktif di situs saat pengujian. Pertahankan transaksi terisolasi sesuai pilihan pengguna.
+
 ## Rilis online · 21 Desember 2026
 
 - [x] SQL Editor proyek Supabase terhubung. Paket migrasi diuji dari 12 migrasi lama pada PostgreSQL 17. Produksi mengembalikan `RILIS_OK`, 7 pesanan sebelum dan sesudah, 0 pesan tersisa, 8 relasi isian Mi Ayam, 16 fungsi API. Uji subtransaksi mencakup bukti transfer, chat bergambar dua arah, status dan ulasan, dengan pembatalan data uji dan nomor sementara.

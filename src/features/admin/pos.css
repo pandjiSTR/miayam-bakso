@@ -39,3 +39,10 @@
 }
 .pos-dock { pointer-events:none; }
 .pos-dock button { pointer-events:auto; }
+
+.pos-side { top: 20px; max-height: calc(100dvh - 40px); }
+.pos-choices { background: #efebe8; }
+.pos-products button { background: white; padding: 9px; border-radius: 17px; border: var(--line); box-shadow: var(--shadow); }
+.pos-products button:enabled > svg { background: var(--primary); color: white; top: 14px; right: 14px; }
+.pos-products button > strong { font-size: .96rem; }
+.pos-total { color: var(--primary); }

@@ -7,14 +7,16 @@
   --foreground: #161616;
   --primary: #b90000;
   --primary-foreground: #fff;
-  --muted: #f2f2f4;
+  --muted: #f6f5f3;
+  --shadow: 0 3px 7px #3b210505, 0 10px 26px #3b210509;
+  --cream: #fff7ec;
   --muted-foreground: #52525b;
-  --accent: #ffe5e9;
+  --accent: #fff0ed;
   --accent-foreground: var(--primary);
   --border: #e4e4e7;
   --input: #a1a1aa;
   --ring: var(--primary);
-  --radius: 0.75rem;
+  --radius: 1rem;
 }
 
 @theme inline {
@@ -73,3 +75,31 @@
   clip-path: circle(32.4% at 49.5% 50%);
   transform: scale(1.54);
 }
+
+.page-skeleton {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 1144px;
+  padding: 20px; gap: 16px; margin: auto;
+}
+.page-skeleton div, .loading-bar {
+  background: linear-gradient(110deg,#f3efeb 30%,#fbf9f6 45%,#f3efeb 60%) 100% 0/220% 100%;
+  min-height: 7rem; border-radius: 18px;
+}
+.page-skeleton div:first-child { grid-column: 1/-1; height: min(40svh,380px); }
+.page-skeleton div:nth-child(3) { grid-column: 1/-1; min-height: 52px; }
+.loading-bar { padding: 1rem; color: var(--muted-foreground); }
+@media (prefers-reduced-motion:no-preference) {
+  .page-skeleton div, .loading-bar { animation: shimmer 1.6s infinite linear; }
+  @keyframes shimmer { to { background-position: -100% 0; } }
+  button:active:enabled, a.bg-primary:active { transform: scale(.985); }
+  .order-page, .owner-panel[open], .storefront, .shop-info { animation: arrive .2s ease-out; }
+  @keyframes arrive { from { opacity: .35; } }
+}
+@media (min-width:768px) {
+  .page-skeleton { grid-template-columns: repeat(4,1fr); }
+  .page-skeleton div:first-child, .page-skeleton div:nth-child(3) { grid-column: span 2; }
+}
+
+.feedback { position: fixed; inset: max(18px,env(safe-area-inset-top)) 12px auto; z-index: 30; pointer-events: none; display: flex; justify-content: center; }
+.feedback span { display: flex; gap: 9px; align-items: center; padding: 12px 18px; background: #192f25; color: white; border-radius: 16px; font-size: .9rem; font-weight: 650; box-shadow: 0 4px 20px #081e1529; }
+.feedback svg { color: #8aebbc; }
+@media(prefers-reduced-motion:no-preference) { .feedback span { animation: arrive .16s ease-out; } }

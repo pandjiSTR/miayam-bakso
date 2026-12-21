@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
+import { notify } from '@/components/Feedback'
 import { Link } from 'react-router'
 import { Clock3, MapPin, MessageCircle, Search, ClipboardList } from 'lucide-react'
 import { formatDateWib, formatRupiah, formatTimeWib } from '@/lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { amount, detail } from '../orders/localOrders'
-import { OrderMessages, PaymentProof } from '../orders/OrderMessages'
+import { OrderMessages, PaymentProof, Review, type OrderTab } from '../orders/OrderMessages'
 import { CashInput } from './CashInput'
 import { admin } from './client'
-import { detailSchema, nextAction, paymentLabel, phoneLink, queueSchema, statusLabel, type Detail, type Entry } from './model'
+import { defaultTab, detailSchema, nextAction, paymentLabel, phoneLink, queueSchema, statusLabel, type Detail, type Entry } from './model'
 import { Panel, Retry, useSave } from './shared'
 import { useRemote } from './useRemote'
 
@@ -51,6 +52,7 @@ function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnl
           order_id:order.id,expected:type==='order'?status:payment,status:value,...extra,
         })
         done(detailSchema.parse(result))
+        notify(type==='payment'?'Pembayaran diperbarui':'Status pesanan diperbarui')
       } catch(e) {refresh();throw e}
     })
   }
@@ -89,51 +91,61 @@ function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnl
 }
 
 type OrderPanelProps = {version:number;close:()=>void} & (
-  | {mode?:'manage';id:string;refresh:()=>void}
+  | {mode?:'manage';id:string;initialTab:OrderTab;refresh:()=>void}
   | {mode:'history';id:string}
   | {mode:'payment';number:string;done:(order:Detail)=>void}
 )
 
 export function OrderPanel(props:OrderPanelProps) {
   const {version,close}=props
+  const [tab,selectTab]=useState<OrderTab>(props.mode==='payment'?'payment':props.mode==='history'?'detail':props.initialTab)
   const query=props.mode==='payment'?{order_no:props.number}:{order_id:props.id}
   const {data:o,error,refresh:reload}=useRemote(async signal=>
     detailSchema.parse(await admin('get_admin_order',query,signal)),version)
   const wa=phoneLink(o?.phone ?? null)
+  const split=o?.channel==='web' && props.mode!=='payment'
   const reason=o?.events.find(e=>e.new_value==='cancelled')?.reason
   return <Panel title={o?'Pesanan '+o.order_no:'Rincian pesanan'} close={close}>
     {error && <Retry error={error} retry={reload}/>}
-    {!o && !error && <p role="status">Memuat pesanan…</p>}
+    {!o && !error && <p className="loading-bar" role="status">Memuat pesanan…</p>}
     {o && props.mode==='payment' && o.channel!=='web' ? <p role="alert">Nomor ini bukan pesanan web.</p> : o && <>
       <div className="owner-row"><strong>{o.customer_name || 'Antrean '+o.order_no}</strong><PayStatus order={o}/></div>
       <p>{serviceNames[o.service]} · {statusLabel[o.status]} · {formatTimeWib(new Date(o.created_at))}</p>
-      {reason && <p className="owner-note">Alasan pembatalan · {reason}</p>}
-      {o.service==='delivery' && o.lat!==null && o.lng!==null && <>
-        <h3>Tujuan pengantaran</h3><p>{o.address}</p>
-        {o.landmark && <p>Patokan · {o.landmark}</p>}
-        <p>Radius {distanceText(o.distance_m ?? 0)}</p>
-        <a className="owner-link" href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">
-          <MapPin size={18}/> Buka Google Maps
-        </a>
-      </>}
-      {wa && <a className="owner-link" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18}/>WhatsApp</a>}
-      <section className="owner-lines">
-        {o.items.map((i,n)=><div key={n}>
-          <div className="owner-row"><strong>{i.qty} × {i.product_name}</strong><span>{formatRupiah(amount(i))}</span></div>
-          {detail(i) && <p>{detail(i)}</p>}
-        </div>)}
-        {o.service==='delivery' && <div className="owner-row">Ongkir<span>{formatRupiah(o.delivery_fee)}</span></div>}
-        <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>
-      </section>
-      <p className="owner-sub">Pembayaran · {methodName(o.method,o.service)}</p>
-      {o.instructions.bank_name && <p>{o.instructions.bank_name} · {o.instructions.account_name} · {o.instructions.account_number}</p>}
-      {o.change!==null && <p>Kembalian {formatRupiah(o.change)}</p>}
-      {o.channel==='web' && <PaymentProof owner order={o} refresh={reload}
+      {split && <OrderMessages key={o.id} owner order={o} refresh={reload} tab={tab} selectTab={selectTab}
         request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
-      {props.mode!=='history' && <DetailActions order={o} paymentOnly={props.mode==='payment'}
-        done={props.mode==='payment'?props.done:()=>{props.refresh();close()}} refresh={reload}/>}
-      {o.channel==='web' && props.mode!=='payment' && <OrderMessages key={o.id} owner order={o} refresh={reload}
-        request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
+      <div className="order-pane" hidden={split && tab!=='detail'}>
+        {reason && <p className="owner-note">Alasan pembatalan · {reason}</p>}
+        {o.service==='delivery' && o.lat!==null && o.lng!==null && <>
+          <h3>Tujuan pengantaran</h3><p>{o.address}</p>
+          {o.landmark && <p>Patokan · {o.landmark}</p>}
+          <p>Radius {distanceText(o.distance_m ?? 0)}</p>
+          <a className="owner-link" href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">
+            <MapPin size={18}/> Buka Google Maps
+          </a>
+        </>}
+        {wa && <a className="owner-link" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18}/>WhatsApp</a>}
+        <section className="owner-lines">
+          {o.items.map((i,n)=><div key={n}>
+            <div className="owner-row"><strong>{i.qty} × {i.product_name}</strong><span>{formatRupiah(amount(i))}</span></div>
+            {detail(i) && <p>{detail(i)}</p>}
+          </div>)}
+          {o.service==='delivery' && <div className="owner-row">Ongkir<span>{formatRupiah(o.delivery_fee)}</span></div>}
+          <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>
+        </section>
+        {split && <Review owner order={o} refresh={reload} request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
+      </div>
+      <div className="order-pane" hidden={split && tab!=='payment'}>
+        {split && <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>}
+        <p className="owner-sub">Pembayaran · {methodName(o.method,o.service)}</p>
+        {o.instructions.bank_name && <p>{o.instructions.bank_name} · {o.instructions.account_name} · {o.instructions.account_number}</p>}
+        {o.change!==null && <p>Kembalian {formatRupiah(o.change)}</p>}
+        {o.channel==='web' && <PaymentProof owner order={o} refresh={reload}
+          request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
+      </div>
+      <div hidden={split && tab==='chat'}>
+        {props.mode!=='history' && <DetailActions order={o} paymentOnly={props.mode==='payment'}
+          done={props.mode==='payment'?props.done:()=>{props.refresh();close()}} refresh={reload}/>}
+      </div>
     </>}
   </Panel>
 }
@@ -143,13 +155,20 @@ export function Orders(props:QueueProps) {
   const [tab,setTab]=useState<Tab>('active')
   const [search,setSearch]=useState('')
   const [review,setReview]=useState(false)
-  const [id,select]=useState('')
+  const [selected,select]=useState<{id:string;initialTab:OrderTab}>()
+  const history=useRemote(async signal=>tab==='active'?[]:queueSchema.parse(await admin('list_orders',{tab},signal)),tab+props.version)
+  const [stage,setStage]=useState('')
+  const orders=tab==='active'?props.active:history.data
+  const stages=['new','preparing','ready','delivering'] as const
   return <>
     <title>Pesanan · Mie Ayam Bakso Pak Dodo</title>
     <div className="owner-heading"><h1>Pesanan</h1><button className="owner-link" onClick={props.refresh}>Muat ulang</button></div>
     <div className="owner-tabs" role="group" aria-label="Status pesanan">
       {tabs.map(([key,title])=><button key={key} aria-pressed={tab===key}
-        onClick={()=>{setTab(key);setReview(false)}}>{title}</button>)}
+        onClick={()=>{if(tab!==key)history.setData(undefined);setTab(key);setStage('');setReview(false)}}>
+          {title}{(key==='active'?props.active:tab===key?orders:null) && <span className="tab-count" aria-hidden="true">
+            {key==='active'?props.active?.length:orders?.length}</span>}
+        </button>)}
     </div>
     <div className="order-filters">
       <label className="owner-search"><Search aria-hidden="true" size={20}/>
@@ -158,13 +177,20 @@ export function Orders(props:QueueProps) {
       {tab==='active' && <label className="owner-check"><input type="checkbox" checked={review}
         onChange={e=>setReview(e.target.checked)}/>Perlu verifikasi</label>}
     </div>
-    <Queue key={tab} {...props} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
-    {id && <OrderPanel id={id} version={props.version} refresh={props.refresh} close={()=>select('')}/>}
+    {tab==='active' && props.active && props.active.length>0 && <div className="stage-filter" role="group" aria-label="Tahap pesanan">
+      <button aria-pressed={!stage} onClick={()=>setStage('')}>Semua · {props.active.length}</button>
+      {stages.map(key=><button key={key} aria-pressed={stage===key} onClick={()=>setStage(key)}>
+        {statusLabel[key]} · {props.active?.filter(o=>o.status===key).length}
+      </button>)}
+    </div>}
+    {history.error && tab!=='active' && <Retry error={history.error} retry={history.refresh}/>}
+    <Queue orders={orders} stage={stage} key={tab} failed={tab==='active'?props.failed:!!history.error} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
+    {selected && <OrderPanel {...selected} version={props.version} refresh={props.refresh} close={()=>select(undefined)}/>}
   </>
 }
 
-function Queue({active,failed,version,tab,search,review,select}: QueueProps & {
-  tab:Tab;search:string;review:boolean;select:(id:string)=>void
+function Queue({orders,failed,stage,tab,search,review,select}: {
+  failed:boolean;orders:Entry[]|undefined;stage:string;tab:Tab;search:string;review:boolean;select:(value:{id:string;initialTab:OrderTab})=>void
 }) {
   const [now,setNow]=useState(Date.now)
   useEffect(()=>{
@@ -172,17 +198,14 @@ function Queue({active,failed,version,tab,search,review,select}: QueueProps & {
     const timer=window.setInterval(()=>setNow(Date.now()),30000)
     return ()=>clearInterval(timer)
   },[tab])
-  const history=useRemote(async signal=>tab==='active'?[]:queueSchema.parse(await admin('list_orders',{tab},signal)),version)
-  const orders=tab==='active'?active:history.data
-  const filtered=orders?.filter(o=>(!review || o.payment_status==='pending_review') &&
+  const filtered=orders?.filter(o=>(!stage || o.status===stage) && (!review || o.payment_status==='pending_review') &&
     (o.order_no.toLowerCase().includes(search.replace(/^#/,''))||o.customer_name?.toLowerCase().includes(search)))
   return <>
-    {history.error && <Retry error={history.error} retry={history.refresh}/>}
-    {!filtered && !history.error && !(tab==='active' && failed) && <p role="status">Memuat pesanan…</p>}
+    {!filtered && !failed && <p role="status" className="loading-bar">Memuat pesanan…</p>}
     {filtered?.length===0 && <section className="owner-empty">
       <ClipboardList size={38}/>
-      <h2>{review||search?'Tidak ada hasil yang cocok':tab==='active'?'Belum ada pesanan aktif':'Belum ada pesanan di sini'}</h2>
-      {tab==='active' && !search && !review && <Link className={buttonVariants()} to="/admin/pos">Buka kasir</Link>}
+      <h2>{review||search||stage?'Tidak ada hasil yang cocok':tab==='active'?'Belum ada pesanan aktif':'Belum ada pesanan di sini'}</h2>
+      {tab==='active' && !search && !review && !stage && <Link className={buttonVariants()} to="/admin/pos">Buka kasir</Link>}
     </section>}
     <ul className="queue-grid">
       {filtered?.map(o=><li className="queue-card" key={o.id}>
@@ -191,10 +214,12 @@ function Queue({active,failed,version,tab,search,review,select}: QueueProps & {
           </p></div>
         <div className="owner-row">{serviceNames[o.service]}<PayStatus order={o}/></div>
         <div className="owner-row"><p>{o.qty} item · {methodName(o.method,o.service)}</p><strong>{formatRupiah(o.total)}</strong></div>
-        {tab==='active' && o.awaiting_reply && <strong className="text-primary">Pesan pelanggan menunggu balasan</strong>}
+        {tab==='active' && o.awaiting_reply && <button className="queue-chat" onClick={()=>select({id:o.id,initialTab:'chat'})}>
+          <MessageCircle size={17}/> Chat menunggu balasan
+        </button>}
         {o.rating && <strong>★ {o.rating} dari 5</strong>}
-        <div className="owner-row"><strong>{statusLabel[o.status]}</strong>
-          <Button onClick={()=>select(o.id)} aria-haspopup="dialog">{nextAction(o)}</Button>
+        <div className="owner-row"><strong className="order-stage" data-stage={o.status}>{statusLabel[o.status]}</strong>
+          <Button onClick={()=>select({id:o.id,initialTab:defaultTab(o)})} aria-haspopup="dialog">{nextAction(o)}</Button>
         </div>
       </li>)}
     </ul>

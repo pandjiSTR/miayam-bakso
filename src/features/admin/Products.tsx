@@ -1,5 +1,6 @@
+import { notify } from '@/components/Feedback'
 import { useState } from 'react'
-import { Plus, Soup } from 'lucide-react'
+import { Plus, Search, Soup } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatRupiah } from '@/lib/format'
 import { chickenCategory, chickenOption, productPhoto } from '../catalog/catalog'
@@ -139,6 +140,7 @@ function ProductRow({product:p,edit,refresh}:{product:Product;edit:()=>void;refr
   function toggle(){
     void save.run(async()=>{
       await admin('save_catalog',{action:'availability',id:p.id,available:!p.available})
+      notify(p.available?'Produk ditandai habis':'Produk tersedia kembali')
       refresh()
     })
   }
@@ -157,26 +159,41 @@ function ProductRow({product:p,edit,refresh}:{product:Product;edit:()=>void;refr
 
 export function ProductsPage() {
   const {data,error,refresh}=useRemote(async signal=>adminCatalog.parse(await admin('save_catalog',{action:'read'},signal)))
+  const [search,setSearch]=useState('')
+  const [category,choose]=useState('')
+  const filtered=data?.products.filter(p=>(!category || p.category_id===category) &&
+    p.name.toLowerCase().includes(search.trim().toLowerCase())) ?? []
   const [edit,select]=useState<Product|'new'|'category'|'option'|null>(null)
   const close=()=>select(null)
   const reload=()=>{ refresh();void refreshCatalog() }
-  const editor=data && {catalog:data,close,done:()=>{close();reload()}}
+  const editor=data && {catalog:data,close,done:()=>{close();reload();notify('Katalog diperbarui')}}
   return <>
     <title>Produk · Mie Ayam Bakso Pak Dodo</title>
     <div className="owner-heading"><h1>Produk</h1><Button disabled={!data} onClick={()=>select('new')}><Plus/>Tambah produk</Button></div>
     {error && <Retry error={error} retry={refresh}/>}
-    {!data && !error && <p role="status">Memuat produk…</p>}
+    {!data && !error && <p role="status" className="loading-bar">Memuat produk…</p>}
     {data && <>
       <div className="owner-tabs">
         <button onClick={()=>select('category')}>Kelola kategori</button>
         <button onClick={()=>select('option')}>Kelola isian</button>
       </div>
+      <div className="order-filters">
+        <label className="owner-search"><Search size={20} aria-hidden="true"/>
+          <input type="search" aria-label="Cari produk" placeholder="Cari produk" value={search} onChange={e=>setSearch(e.target.value)}/>
+        </label>
+        <select className="category-select" aria-label="Filter kategori" value={category} onChange={e=>choose(e.target.value)}>
+          <option value="">Semua kategori</option>
+          {data.categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <p role="status" className="owner-sub">{filtered.length} produk</p>
+      </div>
+      {!filtered.length && <section className="owner-empty"><Search/><h2>Produk tidak ditemukan</h2>
+        <button className="owner-link" onClick={()=>{setSearch('');choose('')}}>Hapus filter</button></section>}
       <div className="product-groups">
-        {data.categories.map(c=><section key={c.id}>
+        {data.categories.filter(c=>filtered.some(p=>p.category_id===c.id)).map(c=><section key={c.id}>
           <h2>{c.name}</h2>
-          <ul>{data.products.filter(p=>p.category_id===c.id).map(p=>
+          <ul>{filtered.filter(p=>p.category_id===c.id).map(p=>
             <ProductRow key={p.id} product={p} edit={()=>select(p)} refresh={reload}/>)}</ul>
-          {!data.products.some(p=>p.category_id===c.id) && <p>Belum ada produk.</p>}
         </section>)}
       </div>
     </>}

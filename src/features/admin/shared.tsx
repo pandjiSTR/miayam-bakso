@@ -60,8 +60,11 @@ export function Picture({title,file,select,src,qr=false}:{
   },[file])
   return <section className="picture-field">
     {(file || src) && <img ref={previewRef} src={file ? undefined : src || undefined} alt={'Pratinjau '+title.toLowerCase()} />}
-    <label>{title}<input type="file" accept="image/jpeg,image/png,image/webp"
-      onChange={e=>select(e.target.files?.[0] ?? null)}/>
+    <label>{title}
+      <span className="file-control"><span>{file?.name || 'Pilih gambar'}</span>
+        <input type="file" aria-label={title} accept="image/jpeg,image/png,image/webp"
+          onChange={e=>select(e.target.files?.[0] ?? null)}/>
+      </span>
       <small>PNG, JPEG atau WebP hingga {qr ? '2' : '5'} MB.</small>
     </label>
   </section>

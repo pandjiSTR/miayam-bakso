@@ -1,16 +1,16 @@
 .receipt-access summary {
   cursor: pointer; color: var(--primary); min-height: 44px; padding-block: 12px; font-size: .875rem; font-weight: 700;
 }
-.order-progress { display: flex; margin: 22px -6px; }
+.order-progress { display: flex; margin: 18px 0; }
 .order-progress li {
   flex: 1; display: grid; justify-items: center; position: relative; gap: 7px;
   color: var(--muted-foreground); font-size: clamp(.68rem, 2.9vw, .82rem); font-weight: 650;
 }
 .order-progress li + li::before {
-  content: ''; position: absolute; top: 13px; right: 50%; height: 3px; width: 100%; background: var(--border);
+  content: ''; position: absolute; top: 17px; right: 50%; height: 3px; width: 100%; background: var(--border);
 }
 .order-progress span {
-  display: grid; place-items: center; width: 29px; height: 29px; z-index: 1;
+  display: grid; place-items: center; width: 36px; height: 36px; z-index: 1;
   background: var(--muted); border-radius: 50%; font-size: .82rem;
 }
 .order-progress [data-done=true] { color: var(--primary); }
@@ -42,11 +42,76 @@
 }
 .photo-dialog::backdrop { background: #000a; }
 .photo-dialog img { width: 100%; max-height: 80dvh; object-fit: contain; }
-.conversation [role=log] { display: flex; flex-direction: column; gap: 10px; max-height: 310px; overflow-y: auto; }
-.conversation [role=log]:empty { display: none; }
+.conversation [role=log] { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+
 .bubble { align-self: flex-start; max-width: 90%; background: var(--muted); padding: 10px 14px; border-radius: 15px 15px 15px 3px; }
 .bubble[data-own=true] { align-self: flex-end; background: #fff0f0; border-radius: 15px 15px 3px; }
 .bubble p { white-space: pre-wrap; line-height: 1.55; }
-.bubble small { display: block; color: var(--muted-foreground); margin-bottom: 3px; font-size: .75rem; }
+.bubble small { display: block; color: var(--muted-foreground); margin-top: 5px; font-weight: 550; font-size: .75rem; }
 .review-stars { display: flex; color: #aa5400; }
 .review-stars button { display: grid; place-items: center; width: 44px; height: 44px; }
+
+.receipt-head .between { flex-wrap: wrap; gap: 7px; }
+.receipt-head .between h2 { font-size: clamp(1.38rem,4vw,1.8rem); flex: 1 0 auto; max-width: 100%; }
+.payment-tag { display: inline-block; padding: 6px 10px; border-radius: 20px; color: #814203; background: #fff0cf; font-size: .8rem; font-weight: 750; }
+.payment-tag[data-state=paid], .payment-tag[data-state=refunded] { background: #e3f7ea; color: #0a6235; }
+.payment-tag[data-state=refund_due] { background: var(--accent); color: var(--primary); }
+.progress-title { font-size: 1.125rem; letter-spacing: -.03em; margin-top: 24px; }
+.order-progress li { min-width: 0; }
+.order-progress [aria-current] span { outline: 3px solid white; box-shadow: 0 0 0 6px #ffd5cf; }
+.receipt-box summary { cursor: pointer; font-size: 1.14rem; font-weight: 800; letter-spacing: -.025em; min-height: 44px; line-height: 44px; }
+.receipt-items { margin-top: 18px; }
+.receipt-items .receipt-box { border-block: 1px solid var(--border); padding-block: 8px; }
+.receipt-total { border-top: 1px dashed var(--border); margin-top: 18px; padding: 18px 0 10px; font-weight: 750; }
+.receipt aside { margin-top: 8px; }
+@media(min-width:900px) { .receipt aside { position: static; margin-top: 0; } }
+.open-chat {
+  display: flex; gap: 10px; align-items: center; padding: 14px 16px; margin: 18px 0 4px;
+  font-weight: 750; border-radius: 16px; background: var(--accent); color: var(--primary); width: 100%;
+}
+.open-chat svg:last-child { margin-left: auto; }
+.unread { display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding-inline: 5px; font-size: .75rem; background: var(--primary); color: white; border-radius: 15px; }
+html:has(.chat-panel[open],.photo-dialog[open]) { overflow: hidden; }
+.chat-panel { margin: auto; width: min(100%,510px); max-width: none; max-height: none; border-radius: 24px; }
+.chat-panel::backdrop { background: #1b110974; }
+.thread {
+  margin: 0; padding: 0; border: none; grid-template-rows: auto minmax(0,1fr) auto; gap: 0;
+  height: min(78dvh,680px); min-height: 280px;
+}
+.thread > .between { padding: 8px 12px 8px 18px; box-shadow: 0 2px 7px #31120908; z-index: 1; }
+.thread > p, .thread > form { padding: 12px 14px max(12px,env(safe-area-inset-bottom)); }
+.thread [role=log] { padding: 18px 12px; background: #f7f4ef; overscroll-behavior: contain; }
+.thread .bubble { background: white; box-shadow: 0 1px 3px #39261010; max-width: 85%; }
+.thread .bubble[data-own=true] { background: #ffe1dc; }
+.thread .bubble small { text-align: right; font-size: .7rem; }
+.chat-empty { text-align: center; font-size: .88rem; max-width: 30ch; margin: auto; color: var(--muted-foreground); }
+.thread fieldset { grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 6px; }
+.thread .message-actions { display: contents; }
+.thread .message-actions .message-link { grid-area: 2/1; width: 44px; }
+.thread textarea { grid-area: 2/2; border-radius: 22px; padding: 10px 14px; border-color: var(--border); max-height: 15dvh; field-sizing: content; resize: none; }
+.thread .message-preview { grid-area: 1/1/2/-1; }
+.thread .message-actions button[type=submit] { grid-area: 2/3; border-radius: 24px; padding: 10px; }
+.thread fieldset p { grid-column: 1/-1; font-size: .75rem; }
+.thread fieldset p:not([role]) { text-align: center; grid-row: 3; }
+.message-link.attachment {
+  position: relative; width: min(100%,210px); height: 132px; overflow: hidden; background: #f5ede8;
+  border-radius: 12px; margin: 3px 0 6px;
+}
+.attachment img { width: 100%; height: 100%; object-fit: cover; }
+.attachment svg { position: absolute; right: 6px; bottom: 6px; background: #161616b3; color: white; padding: 5px; width: 30px; height: 30px; border-radius: 50%; }
+.bubble:has(.attachment) { width: min(100%,238px); }
+.proof .attachment { border: 1px solid var(--border); }
+.proof .attachment img { object-fit: contain; background: var(--muted); }
+.proof .message-actions { gap: 5px; }
+.proof .message-actions button { padding-inline: 9px; font-size: .87rem; }
+.review { background: var(--cream); padding: 18px; border-radius: 18px; border: 0; }
+.review strong { color: #925000; }
+@media(max-width:540px) {
+  .chat-panel { border-radius: 0; }
+  .chat-panel .thread { height: 100dvh; min-height: 0; padding-top: env(safe-area-inset-top); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .order-progress[data-complete=false] [aria-current] span { animation: progress-ring 1.8s ease-in-out 3; }
+  @keyframes progress-ring { 50% { box-shadow: 0 0 0 9px #ffece9; } }
+  .chat-panel[open], .photo-dialog[open] { animation: arrive .16s ease-out; }
+}

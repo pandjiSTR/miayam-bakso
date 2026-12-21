@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { message } from './client'
 
-export function useRemote<T>(load:(signal:AbortSignal)=>Promise<T>,version=0) {
+export function useRemote<T>(load:(signal:AbortSignal)=>Promise<T>,version:number|string=0) {
   const [data,setData]=useState<T>()
   const [error,setError]=useState('')
   const [retry,setRetry]=useState(0)

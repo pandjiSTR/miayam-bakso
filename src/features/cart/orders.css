@@ -30,7 +30,7 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
   align-items: center;
 }
 .order-layout > *, .order-layout fieldset { min-width: 0; }
-.order-layout aside { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 20px; }
+.order-layout aside { margin-top: 22px; border: 1px solid var(--border); padding: 18px; border-radius: 18px; box-shadow: var(--shadow); }
 .order-section + .order-section { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 20px; }
 .order-section > .between > h2 { flex: 1; }
 .hint, .line-summary p {
@@ -144,7 +144,6 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
 .history-order { display: flex; gap: 10px; align-items: center; padding: 18px 0; }
 .history-order:hover strong { color: var(--primary); }
 .history-order svg, .history-order > strong { flex-shrink: 0; }
-.status-pill { border-radius: 20px; color: var(--primary); background: var(--accent); padding: 5px 14px; font-weight: 700; }
 .receipt { display: grid; }
 .receipt aside { grid-row: 2; }
 @media (max-width: 480px) {
@@ -170,4 +169,20 @@ html:has(.order-page.has-action) { scroll-padding-bottom: calc(170px + env(safe-
   .order-action button { flex: 1; }
   .order-page.has-action { padding-bottom: 48px; }
   html:has(.order-page.has-action) { scroll-padding-bottom: 32px; }
+}
+
+.order-heading a { color: var(--primary); background: var(--accent); }
+.order-costs > div:last-child { border-top-style: dashed; }
+.order-costs > div:last-child dd { color: var(--primary); }
+.order-action { box-shadow: 0 -5px 24px #3314000a; }
+.payment-choice { border-radius: 16px; gap: 14px; font-weight: 700; }
+.payment-choice svg { color: var(--primary); background: var(--accent); width: 40px; height: 40px; padding: 9px; border-radius: 12px; flex-shrink: 0; }
+.payment-choice:has(:checked) { box-shadow: inset 0 0 0 1px var(--primary); border-color: var(--primary); background: #fff8f6; }
+.empty-order > svg, .owner-empty > svg { width: 78px; height: 78px; padding: 19px; border-radius: 50%; background: var(--accent); }
+.history-order { padding: 20px; border: 1px solid var(--border); border-radius: 18px; margin-top: 12px; box-shadow: var(--shadow); }
+.history-order > svg { color: var(--primary); }
+.notice[role=alert] { border-left: 4px solid var(--primary); background: var(--accent); }
+@media(min-width:900px) {
+  .order-action { box-shadow: none; }
+  .order-layout aside { padding: 24px; }
 }

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { ImagePlus, MessageCircle, Send, Star, X, ZoomIn } from 'lucide-react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { ChevronRight, ImagePlus, MessageCircle, Send, Star, X, ZoomIn } from 'lucide-react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { formatTimeWib } from '@/lib/format'
 import { ApiError } from '@/lib/warung'
-import type { Order, OrderMessage } from './localOrders'
+import { unreadCount, type Order, type OrderMessage } from './localOrders'
 import './messages.css'
 
 type Request = (data:object)=>Promise<unknown>
@@ -41,8 +41,12 @@ function Attachment({message,request}:{message:OrderMessage;request:Request}) {
   const [loading,setLoading]=useState(false)
   const [failed,setFailed]=useState(false)
   const label=message.kind==='proof'?'bukti pembayaran':'gambar chat'
-  async function open() {
-    dialog.current?.showModal()
+  const preview=useRef<HTMLButtonElement>(null)
+  function open() {
+    if (!dialog.current?.open) dialog.current?.showModal()
+    void fetchImage()
+  }
+  async function fetchImage() {
     if (photo || loading) return
     setFailed(false)
     setLoading(true)
@@ -52,8 +56,26 @@ function Attachment({message,request}:{message:OrderMessage;request:Request}) {
     } catch { setFailed(true) }
     finally { setLoading(false) }
   }
+  const load=useEffectEvent(()=>{if (!failed) void fetchImage()})
+  useEffect(()=>{
+    const node=preview.current
+    if (!node) return
+    if (typeof IntersectionObserver==='undefined') { load(); return }
+    const observer=new IntersectionObserver(entries=>{
+      if (entries.some(entry=>entry.isIntersecting)) {
+        observer.disconnect()
+        load()
+      }
+    })
+    observer.observe(node)
+    return ()=>observer.disconnect()
+  },[])
   return <>
-    <button type="button" className="message-link" onClick={open}><ZoomIn size={17}/>Lihat {label}</button>
+    <button type="button" ref={preview} className="message-link attachment" onClick={open}
+      aria-label={'Lihat '+label} aria-haspopup="dialog">
+      {photo ? <img alt="" src={photo}/> : <span>{failed?'Coba lagi':'Memuat gambar…'}</span>}
+      <ZoomIn size={18}/>
+    </button>
     <dialog ref={dialog} className="photo-dialog" aria-label={'Pratinjau '+label}>
       <button type="button" onClick={()=>dialog.current?.close()}><X size={20}/>Tutup</button>
       {loading && <p role="status">Memuat gambar…</p>}
@@ -109,7 +131,7 @@ function Composer({kind,request,refresh}:{kind:OrderMessage['kind'];request:Requ
     } finally { setBusy('') }
   }
   if (sent && kind!=='chat') return <p role="status">{proof?'Bukti terkirim. Menunggu verifikasi warung.':'Terima kasih atas ulasanmu!'}</p>
-  return <form className="message-form" onSubmit={e=>{e.preventDefault();void submit()}}>
+  return <form className="message-form" data-kind={kind} onSubmit={e=>{e.preventDefault();void submit()}}>
     <fieldset disabled={!!busy}>
       {review && <>
         <legend>Bagaimana pesananmu?</legend>
@@ -119,7 +141,7 @@ function Composer({kind,request,refresh}:{kind:OrderMessage['kind'];request:Requ
         <p>Rating dan komentar akan tampil tanpa nama di Info Toko. Hindari data pribadi.</p>
       </>}
       {proof && <p>Unggah foto atau tangkapan layar. Tutupi saldo dan informasi lain yang tidak diperlukan.</p>}
-      {!proof && <textarea rows={2} maxLength={500} value={body} name={review?'komentar':'pesan'}
+      {!proof && <textarea rows={review?3:1} maxLength={500} value={body} name={review?'komentar':'pesan'}
         aria-label={review?'Komentar (opsional)':'Pesan'} autoComplete="off"
         placeholder={review?'Tulis komentar (opsional)…':'Tulis pesan…'}
         onChange={e=>{change();setBody(e.target.value)}}/>}
@@ -136,11 +158,13 @@ function Composer({kind,request,refresh}:{kind:OrderMessage['kind'];request:Requ
         }}/>}
       <div className="message-actions">
         {!review && <button type="button" className="message-link" onClick={()=>file.current?.click()}>
-          <ImagePlus size={20}/>{photo?'Ganti gambar':'Pilih gambar'}
+          <ImagePlus size={22}/><span className={proof?'':'sr-only'}>{photo?'Ganti gambar':'Pilih gambar'}</span>
         </button>}
-        <Button type="submit" disabled={!!busy}>{busy || (proof?'Kirim bukti':review?'Kirim ulasan':<><Send size={16}/>Kirim</>)}</Button>
+        <Button type="submit" disabled={!!busy}>{kind==='chat' ?
+          <><Send size={19}/><span className="sr-only">{busy || 'Kirim'}</span></> :
+          busy || (proof?'Kirim bukti':'Kirim ulasan')}</Button>
       </div>
-      {!review && <p>JPG, PNG atau WebP hingga 8 MB.</p>}
+      {!review && <p>{busy || 'JPG, PNG atau WebP hingga 8 MB.'}</p>}
       {error && <p role="alert">{error}</p>}
       {sent && <span role="status" className="sr-only">Pesan terkirim.</span>}
     </fieldset>
@@ -155,40 +179,101 @@ export function PaymentProof({order,request,refresh,owner=false,report}:Props & 
     <h3>Bukti pembayaran</h3>
     {proof && <Attachment key={proof.id} message={proof} request={request}/>}
     {proof && payable && <p>{owner?'Menunggu bukti baru.':'Dana belum ditemukan. Periksa kembali dan kirim bukti baru.'}</p>}
-    {!owner && payable && report && <Composer key={proof?.id} kind="proof" request={report} refresh={refresh}/>}
+    {!owner && payable && report && <Composer key={'upload-'+(proof?.id ?? 'new')} kind="proof" request={report} refresh={refresh}/>}
   </section>
 }
 
-export function OrderMessages({order,request,refresh,owner=false}:Props) {
-  const chat=order.messages?.filter(m=>m.kind==='chat') ?? []
+export function Review({order,request,refresh,owner=false}:Props) {
   const review=order.messages?.find(m=>m.kind==='review')
+  if (order.status!=='completed' || (owner && !review)) return null
+  return <section className="conversation review">
+    <h3>{owner?'Ulasan pelanggan':'Ulasan pesanan'}</h3>
+    {review ? <><strong>★ {review.rating} dari 5</strong><p>{review.body}</p></>
+      : <Composer kind="review" request={request} refresh={refresh}/>}
+  </section>
+}
+
+export type OrderTab='detail'|'payment'|'chat'
+type ChatProps=Props & {tab?: OrderTab; selectTab?:(tab:OrderTab)=>void}
+
+export function OrderMessages({order,request,refresh,owner=false,tab,selectTab}:ChatProps) {
+  const chat=order.messages?.filter(m=>m.kind==='chat') ?? []
   const active=order.status!=='completed' && order.status!=='cancelled'
   const list=useRef<HTMLDivElement>(null)
+  const dialog=useRef<HTMLDialogElement>(null)
   const follow=useRef(true)
   const self=owner?'admin':'guest'
   const last=chat.at(-1)
+  const [open,setOpen]=useState(false)
+  const shown=owner ? tab==='chat' : open
+  const title=owner?'Chat dengan pelanggan':'Chat dengan warung'
+  const key='pak-dodo.read.'+self+'.'+order.order_no+'.'+order.created_at
+  const [seen,setSeen]=useState(()=>{
+    try {return Number(sessionStorage.getItem(key)) || 0} catch {return 0}
+  })
+  const unread=unreadCount(chat,self,seen)
+  const size=chat.length
+  useLayoutEffect(()=>{
+    const modal=dialog.current
+    if (!open || !modal) return
+    modal.showModal()
+    return ()=>modal.close()
+  },[open])
   useEffect(()=>{
     const node=list.current
-    if (node && (follow.current || last?.sender===self)) node.scrollTop=node.scrollHeight
-  },[last?.id,last?.sender,self])
+    if (!shown || !node) return
+    function read(){
+      if (document.hidden || !node || (!follow.current && last?.sender!==self)) return
+      follow.current=true
+      node.scrollTop=node.scrollHeight
+      if (!size) return
+      setSeen(size)
+      try {sessionStorage.setItem(key,String(size))} catch { /* Tetap tersedia di memori. */ }
+    }
+    function scroll(){
+      if (!node) return
+      follow.current=node.scrollHeight-node.scrollTop-node.clientHeight<42
+      if (follow.current) read()
+    }
+    read()
+    node.addEventListener('scroll',scroll)
+    document.addEventListener('visibilitychange',read)
+    return ()=>{
+      node.removeEventListener('scroll',scroll)
+      document.removeEventListener('visibilitychange',read)
+    }
+  },[shown,size,last?.sender,self,key])
+  const badge=unread>0 && <b className="unread" aria-label={unread+' pesan baru'}>{unread}</b>
+  const conversation=<section className="conversation thread">
+    <div className="between">
+      <h3><MessageCircle size={20}/>{title}</h3>
+      {!owner && <button type="button" className="text-action" aria-label="Tutup chat"
+        onClick={()=>setOpen(false)}><X/></button>}
+    </div>
+    <div role="log" aria-label="Percakapan pesanan" ref={list}>
+      {!size && <p className="chat-empty">Belum ada pesan. {active && 'Kirim teks atau gambar terkait pesanan ini.'}</p>}
+      {chat.map(m=><div className="bubble" data-own={m.sender===self} key={m.id}>
+        {m.has_photo && <Attachment message={m} request={request}/>}
+        {m.body && <p>{m.body}</p>}
+        <small>{m.sender===self?'Anda':owner?'Pelanggan':'Warung'} · {formatTimeWib(new Date(m.created_at))}</small>
+      </div>)}
+    </div>
+    {active ? <Composer kind="chat" request={request} refresh={refresh}/> : <p>Percakapan sudah ditutup.</p>}
+  </section>
+  if (owner) return <>
+    <div className="owner-tabs order-tabs" role="group" aria-label="Bagian pesanan">
+      <button aria-pressed={tab==='detail'} onClick={()=>selectTab?.('detail')}>Detail</button>
+      <button aria-pressed={tab==='payment'} onClick={()=>selectTab?.('payment')}>Pembayaran</button>
+      <button aria-pressed={shown} onClick={()=>{follow.current=true;selectTab?.('chat')}}>Chat {badge}</button>
+    </div>
+    <div hidden={!shown}>{conversation}</div>
+  </>
+  if (!active && !size) return null
   return <>
-    {order.status==='completed' && (!owner || review) && <section className="conversation">
-      <h3>{owner?'Ulasan pelanggan':'Ulasan pesanan'}</h3>
-      {review ? <><strong>★ {review.rating} dari 5</strong><p>{review.body}</p></>
-        : <Composer kind="review" request={request} refresh={refresh}/>}
-    </section>}
-    {(active || chat.length>0) && <section className="conversation">
-      <h3><MessageCircle size={20}/>{owner?'Chat dengan pelanggan':'Chat dengan warung'}</h3>
-      <div role="log" aria-label="Percakapan pesanan" ref={list}
-        onScroll={e=>{const n=e.currentTarget;follow.current=n.scrollHeight-n.scrollTop-n.clientHeight<50}}>
-        {chat.map(m=><div className="bubble" data-own={m.sender===self} key={m.id}>
-          <small>{m.sender===self?'Anda':owner?'Pelanggan':'Warung'} · {formatTimeWib(new Date(m.created_at))}</small>
-          {m.body && <p>{m.body}</p>}
-          {m.has_photo && <Attachment message={m} request={request}/>}
-        </div>)}
-      </div>
-      {!chat.length && <p>Belum ada pesan. Kirim teks atau gambar terkait pesanan ini.</p>}
-      {active ? <Composer kind="chat" request={request} refresh={refresh}/> : <p>Percakapan sudah ditutup.</p>}
-    </section>}
+    <button className="open-chat" aria-haspopup="dialog" onClick={()=>{follow.current=true;setOpen(true)}}>
+      <MessageCircle size={21}/>{title} {badge}<ChevronRight size={18}/>
+    </button>
+    <dialog ref={dialog} className="chat-panel" aria-label={title}
+      onCancel={e=>{e.preventDefault();setOpen(false)}}>{conversation}</dialog>
   </>
 }

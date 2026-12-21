@@ -1,5 +1,11 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Antarmuka pelanggan dan pemilik · 21 Desember 2026
+
+- Gunakan dialog untuk chat pelanggan. Di panel pesanan web pemilik, pisahkan Detail, Pembayaran dan Chat. Pertahankan draf ketika berpindah bagian. Muat gambar privat saat pratinjau terlihat menggunakan akses pesanan yang sama.
+- Simpan penghitung baca per peran dan pesanan di sesi tab. Jangan salin isi chat atau gambar ke penyimpanan browser. Antrean tetap menandai chat pelanggan yang belum dibalas. Rata-rata mencakup seluruh penilaian, grafik bintang memakai maksimal 10 penilaian terbaru dari API. Gunakan ilustrasi makanan dan logo hingga foto warung tersedia.
+- Pemeriksaan dengan Playwright mendahului push ke main yang memicu Vercel. Transaksi simulasi dijalankan terpisah dari produksi.
+
 ## Presentasi klien · 21 Desember 2026
 
 Perubahan permintaan pengguna untuk PRD §1–2, §4.4–4.5, §5.2, §7–8 mendahului aturan lama yang bertentangan. PRD v1.4 dan aset referensi tetap asli.

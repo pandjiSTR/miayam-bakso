@@ -9,7 +9,10 @@ type PageStateProps =
 
 export function PageState(props: PageStateProps) {
   if (props.status === 'loading') {
-    return <p role="status" className="grid min-h-dvh place-items-center">Memuat halaman…</p>
+    return <div className="page-skeleton" role="status">
+      <span className="sr-only">Memuat halaman…</span>
+      <div/><div/><div/><div/><div/><div/>
+    </div>
   }
 
   const failed = props.status === 'error'

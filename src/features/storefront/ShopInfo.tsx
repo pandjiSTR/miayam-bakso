@@ -5,15 +5,22 @@ import { Clock, MapPin, Phone, Star, Truck } from 'lucide-react'
 import { useCatalog } from '../catalog/useCatalog'
 import { distanceText } from '../cart/estimate'
 import { formatRupiah } from '@/lib/format'
+import { ShopLogo } from '../catalog/ShopLogo'
 import { ShopStatus } from './ShopStatus'
 
 export function ShopInfo() {
   const {shop, rates} = useCatalog()
   return (
-    <article className="mx-auto max-w-2xl px-5 py-8 sm:py-14">
+    <article className="shop-info">
       <title>{`Info Toko · ${shop.name}`}</title>
-      <h1 className="text-3xl tracking-tight">Info Toko</h1>
-      <p className="mt-2 font-semibold">{shop.name}</p>
+      <header className="info-cover">
+        <img src="/images/sampul.jpg" width={1536} height={1024} alt="Ilustrasi mi ayam bakso"/>
+        <small>Foto ilustrasi</small>
+        <div><span><ShopLogo path={shop.logo_path}/></span>
+          <div><h1>Info Toko</h1><p>{shop.name}</p></div>
+        </div>
+      </header>
+      <div className="info-grid"><div>
       <section className="info-section">
         <h2><Clock />Jam layanan</h2>
         <ShopStatus />
@@ -39,7 +46,7 @@ export function ShopInfo() {
           ))}
         </dl>
       </section>
-      <Reviews/>
+      </div><Reviews/></div>
     </article>
   )
 }
@@ -66,9 +73,20 @@ function Reviews() {
       <p role="alert">Ulasan belum dapat dimuat. <button className="text-action"
         onClick={()=>{setResult(undefined);setRetry(n=>n+1)}}>Coba lagi</button></p> :
       result.count===0 ? <p>Belum ada ulasan. Beri penilaian setelah pesanan selesai.</p> : <>
-        <p><strong className="text-2xl">★ {result.average?.toLocaleString('id-ID',{minimumFractionDigits:1})}</strong> dari 5 · {result.count} penilaian</p>
+        {result.recent.length < result.count && <p className="hint">Rata-rata seluruh penilaian dan sebaran {result.recent.length} penilaian terbaru.</p>}
+        <div className="review-summary">
+          <div><strong>★ {result.average?.toLocaleString('id-ID',{minimumFractionDigits:1, maximumFractionDigits:1})}</strong>
+            <p>{result.count} penilaian</p></div>
+          <div>{[5,4,3,2,1].map(n=>{
+            const count=result.recent.filter(r=>r.rating===n).length
+            return <div className="rating-bar" key={n}>
+              <span>{n} ★</span><meter aria-label={n+' bintang'} value={count} max={result.recent.length || 1}/><span>{count}</span>
+            </div>
+          })}</div>
+        </div>
+        <h3 className="mt-5">{result.recent.length < result.count ? result.recent.length+' penilaian terbaru' : 'Semua penilaian'}</h3>
         <ul className="divide-y">{result.recent.map((r,i)=><li key={i} className="py-4 wrap-anywhere">
-          <strong className="text-sm">★ {r.rating} dari 5</strong>
+          <strong className="stars" aria-label={r.rating+' dari 5 bintang'}>{'★'.repeat(r.rating)}<span>{'★'.repeat(5-r.rating)}</span></strong>
           <p>{r.body}</p>
         </li>)}</ul>
       </>}

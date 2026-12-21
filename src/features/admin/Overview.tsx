@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, ClipboardList } from 'lucide-react'
+import { Bike, ChartColumn, ChevronRight, ClipboardList, ReceiptText, Soup, Wallet } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatDateWib, formatTimeWib, formatRupiah as rp } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { serviceNames } from '../cart/estimate'
 import { admin } from './client'
+import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
 import { OrderPanel } from './Orders'
 import { dailyRevenue, hourlyRevenue, dateRange, periods, reportSchema, todayWib, type Period, type Range, type Report } from './sales'
 import { Retry } from './shared'
@@ -55,10 +56,10 @@ function Trend({report,range}:{report:Report;range:Range}) {
             <stop offset="0%" stopColor="#b90000" stopOpacity=".2"/>
             <stop offset="100%" stopColor="#b90000" stopOpacity=".01"/>
           </linearGradient></defs>
-          <CartesianGrid vertical={false} strokeDasharray="4 4"/>
+          <CartesianGrid vertical={false} stroke="#e6e1dd" strokeDasharray="3 5"/>
           <XAxis dataKey="label" minTickGap={22} tickLine={false} axisLine={false} fontSize={12}/>
           <YAxis width={54} tickFormatter={v=>compact.format(Number(v))} tickLine={false} axisLine={false} fontSize={12}/>
-          <Tooltip formatter={value=>rp(Number(value))}/>
+          <Tooltip contentStyle={{border:'none',borderRadius:14,boxShadow:'var(--shadow)'}} formatter={value=>rp(Number(value))}/>
           <Area dataKey="revenue" name="Omzet" type="linear" dot={rows.length<10}
             stroke="#b90000" strokeWidth={2.5} fill="url(#omzet)" isAnimationActive={false}/>
         </AreaChart>
@@ -73,11 +74,15 @@ function Trend({report,range}:{report:Report;range:Range}) {
 }
 
 function Rankings({items}:{items:Report['products']}) {
+  const products=catalogStore(state=>state.data?.products)
+  useEffect(()=>{ if (!catalogStore.getState().data) void refreshCatalog() },[])
+  const photos=new Map(products?.map(p=>[p.id,p.photo]))
   const max=items[0]?.units || 1
   return <section className="report-box">
     <h2>Penjualan produk</h2><p className="owner-sub">Jumlah unit terjual</p>
     <ol className="ranking">{items.map(p=><li key={p.product_id}>
-      <div className="owner-row"><span>{p.name}</span><strong>{p.units}</strong></div>
+      <div className="owner-row"><span>{photos.get(p.product_id) &&
+        <img alt="" loading="lazy" src={photos.get(p.product_id) ?? undefined}/>}{p.name}</span><strong>{p.units}</strong></div>
       <div><i style={{width:(100*p.units/max)+'%'}}/></div>
     </li>)}</ol>
   </section>
@@ -87,14 +92,14 @@ function Sales({range,version,active}:Props & {range:Range}) {
   const {data:r,error,refresh}=useRemote(async signal=>reportSchema.parse(await admin('get_sales_summary',range,signal)),version)
   const [id,select]=useState('')
   if(error) return <Retry error={error} retry={refresh}/>
-  if(!r) return <p role="status">Memuat ringkasan…</p>
+  if(!r) return <p role="status" className="loading-bar">Memuat ringkasan…</p>
   return <>
     <dl className="sales-metrics">
-      <div><dt>Omzet</dt><dd>{rp(r.revenue)}</dd></div>
-      <div><dt>Transaksi</dt><dd>{r.transactions}</dd></div>
-      <div><dt>Porsi makanan</dt><dd>{r.food_qty}</dd></div>
-      <div><dt>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd></div>
-      <div><dt>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd></div>
+      <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd></div>
+      <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd></div>
+      <div><dt><Soup/>Porsi makanan</dt><dd>{r.food_qty}</dd></div>
+      <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd></div>
+      <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd></div>
     </dl>
     <Link to="/admin/orders" className="sales-active">
       <ClipboardList size={20}/>{active??r.active} pesanan aktif saat ini<ChevronRight size={18}/>

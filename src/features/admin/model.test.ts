@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { invalidRate, nextAction, phoneLink, type Entry } from './model.ts'
+import { defaultTab, invalidRate, nextAction, phoneLink, type Entry } from './model.ts'
 
 const digital: Pick<Entry, 'method' | 'payment_status' | 'status' | 'service'> = {
   method: 'transfer', payment_status: 'unpaid', status: 'new', service: 'pickup',
@@ -43,4 +43,14 @@ test('Tautan WhatsApp hanya memakai angka nomor Indonesia yang valid', () => {
   assert.equal(phoneLink('08abc'), null)
   assert.equal(phoneLink('0800-000-0000'), phoneLink('+62 8000000000'))
   assert.equal(phoneLink('08000000000'), 'https://wa.me/628000000000')
+})
+
+test('Panel pesanan membuka bagian yang sesuai dengan tindakan berikutnya', () => {
+  assert.equal(defaultTab(digital),'payment')
+  assert.equal(defaultTab({...digital,payment_status:'paid'}),'detail')
+  assert.equal(defaultTab({...digital,payment_status:'refund_due',status:'cancelled'}),'payment')
+  assert.equal(defaultTab({...digital,status:'cancelled'}),'detail')
+  const cod = {...digital,method:'cash',service:'delivery'} as const
+  assert.equal(defaultTab({...cod,status:'ready'}),'detail')
+  assert.equal(defaultTab({...cod,status:'delivering'}),'payment')
 })

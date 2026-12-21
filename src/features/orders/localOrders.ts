@@ -16,6 +16,13 @@ export const messageSchema = z.object({
   created_at:z.iso.datetime({offset:true}),
 })
 export type OrderMessage = z.infer<typeof messageSchema>
+// Membalas percakapan juga menandai semua pesan sebelumnya sudah dibaca.
+export function unreadCount(chat: Pick<OrderMessage,'sender'>[], self: OrderMessage['sender'], seen: number) {
+  const lastReply = chat.findLastIndex(m=>m.sender===self)
+  const read = Number.isSafeInteger(seen) && seen<=chat.length ? seen : 0
+  return chat.length - Math.max(read,lastReply+1)
+}
+
 export const receiptSchema = z.object({
   messages:z.array(messageSchema).optional(),
   order_no: z.string(), created_at: z.iso.datetime({offset:true}), service, method: methodSchema,

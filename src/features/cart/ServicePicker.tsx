@@ -1,7 +1,9 @@
 import { useCatalog } from '../catalog/useCatalog'
-import { Check } from 'lucide-react'
+import { Utensils, Bike, ShoppingBag } from 'lucide-react'
 import { serviceNames } from './estimate'
 import { useWebCart } from './webCart'
+
+const icons = {dine_in: Utensils, pickup: ShoppingBag, delivery: Bike}
 
 export function ServicePicker() {
   const {shop} = useCatalog()
@@ -12,16 +14,19 @@ export function ServicePicker() {
   return (
     <>
       <div className="services" role="group" aria-label="Layanan">
-        {(['dine_in', 'pickup', 'delivery'] as const).map((value) => (
-          <button
-            key={value} type="button" aria-pressed={service === value}
-            disabled={value === 'delivery' && !shop.delivery} onClick={() => select(value)}
-          >
-            {service === value && <Check className="hidden sm:block" size={18} />}
-            <span>{serviceNames[value]}{value === 'delivery' && !shop.delivery &&
-              <small className="block text-xs font-medium text-muted-foreground">Tidak tersedia</small>}</span>
-          </button>
-        ))}
+        {(['dine_in', 'pickup', 'delivery'] as const).map((value) => {
+          const Icon = icons[value]
+          return (
+            <button
+              key={value} type="button" aria-pressed={service === value}
+              disabled={value === 'delivery' && !shop.delivery} onClick={() => select(value)}
+            >
+              <Icon aria-hidden="true" size={18} />
+              <span>{serviceNames[value]}{value === 'delivery' && !shop.delivery &&
+                <small className="block text-xs font-medium text-muted-foreground">Tidak tersedia</small>}</span>
+            </button>
+          )
+        })}
       </div>
       {review && (
         <div role="status" className="mt-3 rounded-lg bg-muted px-4 pt-3 text-sm">

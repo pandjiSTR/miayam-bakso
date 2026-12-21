@@ -1,3 +1,4 @@
+import { notify } from '@/components/Feedback'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -151,6 +152,7 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
             const saved = { ...line, note: line.note.trim() }
             if (editIndex === undefined) add(saved)
             else replace(editIndex, saved)
+            notify(editIndex===undefined?'Menu masuk keranjang':'Keranjang diperbarui')
             onDismiss()
           }}>
             <span aria-live="polite">{editIndex === undefined ? 'Tambah' : 'Simpan perubahan'} · {formatRupiah(linePrice(line))}</span>

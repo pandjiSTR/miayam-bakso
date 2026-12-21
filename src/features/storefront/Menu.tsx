@@ -25,6 +25,7 @@ export function Menu() {
           <Link className="text-action" to="/checkout">Periksa pesanan</Link>
         </div>
       ) : <ServicePicker />}
+      <div className="menu-title"><h2>Menu warung</h2><span>{visible.length} pilihan</span></div>
       <div className="categories" role="group" aria-label="Kategori menu">
         {categories.map((label) => (
           <button

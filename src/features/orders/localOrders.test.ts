@@ -4,7 +4,7 @@ import { products } from '../catalog/fixtures.ts'
 import { initialLine } from '../cart/line.ts'
 import { initialDestination } from '../cart/estimate.ts'
 import { makeRequest, recoverDraft } from '../checkout/request.ts'
-import { listOrders, newRequest, accessToken, receiptSchema, remember, summary, whatsapp } from './localOrders.ts'
+import { unreadCount, listOrders, newRequest, accessToken, receiptSchema, remember, summary, whatsapp } from './localOrders.ts'
 
 const order = receiptSchema.parse({
   order_no:'31',created_at:'2026-12-15T00:00:00+00:00',method:'cash',status:'new',
@@ -76,4 +76,16 @@ test('permintaan web memisahkan token dan membuang tujuan saat layanan berubah',
   assert.equal(pickup.body.total,'13000')
   assert.doesNotMatch(JSON.stringify(pickup.body),/address|landmark|lat"|lng"|pin_confirmed/)
   assert.notEqual(request.id,pickup.id)
+})
+
+test('Penghitung chat hanya menandai pesan masuk setelah dibaca atau dibalas', () => {
+  const guest = {sender:'guest'} as const
+  const admin = {sender:'admin'} as const
+  const chat = [guest,admin,guest,guest]
+  assert.equal(unreadCount(chat,'admin',0),2)
+  assert.equal(unreadCount(chat,'admin',3),1)
+  assert.equal(unreadCount(chat,'admin',4),0)
+  assert.equal(unreadCount(chat,'guest',0),0)
+  assert.equal(unreadCount(chat,'admin',NaN),2)
+  assert.equal(unreadCount([],'guest',0),0)
 })

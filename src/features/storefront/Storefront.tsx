@@ -1,5 +1,5 @@
 import { ShopLogo } from '../catalog/ShopLogo'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, Clock3 } from 'lucide-react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
 import { useCatalog } from '../catalog/useCatalog'
@@ -24,13 +24,13 @@ export function Storefront() {
         </div>
         <div className="shop-intro">
           <ShopStatus />
-          <h1 translate="no">{shop.name === 'Mie Ayam Bakso Pak Dodo' ? <>Mie Ayam Bakso <br />Pak Dodo</> : shop.name}</h1>
+          <h1 translate="no">{shop.name === 'Mie Ayam Bakso Pak Dodo' ? <>Mie Ayam Bakso <br /><em>Pak Dodo</em></> : shop.name}</h1>
           <p className="text-muted-foreground">
             {shop.delivery
               ? `Makan di tempat, ambil sendiri, atau kami antar hingga ${distanceText(shop.radius)}.`
               : 'Makan di tempat atau ambil sendiri di warung.'}
           </p>
-          {shop.eta_minutes && <p className="hint">Perkiraan waktu persiapan {shop.eta_minutes} menit.</p>}
+          {shop.eta_minutes && <p className="hero-time"><Clock3 size={16}/> Siap dalam sekitar {shop.eta_minutes} menit</p>}
           <Link to="/#menu" className={buttonVariants()}>
             Lihat Menu <ArrowDown strokeWidth={2.5} />
           </Link>

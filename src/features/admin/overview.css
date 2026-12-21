@@ -50,3 +50,19 @@
   .sales-period { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
   .sales-period button { font-size:.75rem; padding:0 2px; border-radius:.72rem; }
 }
+
+.sales-metrics { align-items: stretch; gap: 12px; }
+.sales-metrics div, .sales-metrics div:last-child { padding: clamp(12px,1.4vw,20px); border: var(--line); gap: 10px; }
+.sales-metrics dt { display: flex; align-items: center; justify-content: end; gap: 7px; line-height: 1.25; }
+.sales-metrics dt svg { width: 18px; height: 18px; flex: none; color: var(--primary); }
+.sales-metrics div:first-child { background: var(--primary); color: white; border-color: transparent; }
+.sales-metrics div:first-child :is(dt,svg) { color: white; }
+.ranking .owner-row span { display:flex; align-items:center; gap: 10px; font-weight: 650; }
+.ranking img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+.ranking li > div:last-child { height: 5px; }
+.sales-list { padding: 20px; border: var(--line); }
+.sales-list button:last-child { border-bottom: none; }
+@media(min-width:900px) and (max-width:1199px) {
+  .sales-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sales-metrics div:last-child { grid-column: span 2; }
+}

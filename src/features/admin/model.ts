@@ -41,7 +41,17 @@ export const paymentLabel = {
   refund_due:'Perlu pengembalian',refunded:'Dikembalikan',
 }
 
-export function nextAction(order: Pick<Entry,'status'|'service'|'method'|'payment_status'>) {
+type QueueAction=Pick<Entry,'status'|'service'|'method'|'payment_status'>
+
+export function defaultTab(order:QueueAction) {
+  const {status,method,service,payment_status:payment}=order
+  if (payment==='refund_due') return 'payment'
+  if (status==='completed' || status==='cancelled' || payment==='paid') return 'detail'
+  if (method!=='cash' || status==='delivering' || (status==='ready' && service!=='delivery')) return 'payment'
+  return 'detail'
+}
+
+export function nextAction(order: QueueAction) {
   const {status,service,method,payment_status:payment} = order
   if (status === 'cancelled') return payment === 'refund_due' ? 'Catat pengembalian' : 'Lihat rincian'
   if (status === 'completed') return 'Lihat rincian'
