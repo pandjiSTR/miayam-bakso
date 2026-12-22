@@ -3,7 +3,8 @@
 ## Penghapusan struk dan perapian antarmuka · 22 Desember 2026
 
 - [x] Migrasi 20261222000100 diterapkan lewat SQL Editor Supabase dalam satu transaksi. Pemeriksaan versi ketiga fungsi dan izin lulus. Hasil TANPA_STRUK_OK true 9 true. Katalog berisi sembilan produk, pesan lama tidak tampil, respons tetap kompatibel. Riwayat CLI tidak diubah. Kode Edge tetap sama.
-- [ ] Push ke main dan periksa hasil deployment Vercel di browser bawaan tanpa transaksi produksi.
+- [x] Commit 9ddc0c5 di main berhasil tayang di Vercel. Browser bawaan pada produksi memeriksa sembilan produk, validasi mi, FAQ baru, Unduh, Ringkasan, Ulasan, Pengaturan tanpa struk, pintasan kasir, rekap bertanggal Indonesia, tombol ekspor, laporan tujuh hari dan rincian transaksi lunas web serta kasir tanpa kontrol struk. Pengujian baca saja tanpa transaksi baru. Riwayat pelanggan di browser kosong sehingga status pelanggan lunas dan hasil kasir setelah pembayaran diverifikasi lewat uji terisolasi di bawah.
+- [x] Produksi pada lebar 360, 390, 768, 1280 dan 1440 px. Grafik tujuh hari sempat melebar saat ukuran berubah, pengukuran ulang setelah tampilan selesai menyesuaikan menunjukkan selisih lebar nol pada kelima ukuran. Tidak ada galat atau peringatan konsol pelanggan dan admin.
 
 - [x] Hapus struk pelanggan dan admin beserta pengaturannya. Rincian pesanan, bukti pembayaran, kembalian, rekap dan ekspor laporan dipertahankan sesuai PRD §4–6, U11, U12, U24 dan U30. Uji PostgreSQL 17 dengan 16 migrasi lulus termasuk penolakan pengaturan struk tanpa menghapus pesan lama.
 - [x] Playwright di browser bawaan dengan PostgreSQL 17 sementara, Edge lokal dan sesi simulasi. U11 dua Bakso Biasa bungkus plastik Rp32.000, diterima Rp50.000, kembali Rp18.000. U24 satu pesanan web Rp16.000 dibayar di kasir, nomor tetap dan status pelanggan Lunas. Rincian menu, kembalian, chat, rekap dan tombol ekspor tetap tersedia. Tanpa transaksi produksi.
