@@ -38,7 +38,6 @@ export function Checkout() {
   const unavailable = stale ? 'Perbarui menu sebelum melanjutkan.'
     : !shop.open ? 'Toko sedang tutup.'
     : !enabled.length ? 'Belum ada metode pembayaran aktif.'
-    : cart.reviewPackaging ? 'Periksa kemasan di keranjang.'
     : lines.some(lineError) ? 'Periksa kembali menu dan isian di keranjang.'
     : service === 'delivery' && !shop.delivery ? 'Pengantaran belum tersedia. Ubah layanan.'
     : cost.missing ? `Tambah ${cost.missing} porsi makanan lagi untuk diantar.`
@@ -120,8 +119,8 @@ export function Checkout() {
                   aria-invalid={Boolean(nameError)} aria-describedby="nama-error" />
               </label>
               <p id="nama-error" className="error-message">{nameError}</p>
-              <label className="field">WhatsApp{service === 'dine_in' && ' (opsional)'}
-                <input type="tel" name="phone" autoComplete="off" required={service !== 'dine_in'}
+              <label className="field">WhatsApp (opsional)
+                <input type="tel" name="phone" autoComplete="off"
                   maxLength={22} placeholder="08… atau +628…" value={contact.phone}
                   onChange={(e) => cart.setContact({ phone: e.target.value })}
                   onBlur={() => setTouched({ ...touched, phone: true })}
@@ -166,7 +165,7 @@ export function Checkout() {
                 <button className="text-action w-full" onClick={()=>review.current?.close()}>Periksa lagi</button>
               </dialog>
               {stale && <button className="text-action" onClick={refreshCatalog}>Muat ulang menu</button>}
-              <Button className="w-full" disabled={busy || stale || !shop.open || !enabled.length || cart.reviewPackaging || !!cost.missing || lines.some(lineError) || (service==='delivery' && !shop.delivery)} onClick={inspect}>
+              <Button className="w-full" disabled={busy || stale || !shop.open || !enabled.length || !!cost.missing || lines.some(lineError) || (service==='delivery' && !shop.delivery)} onClick={inspect}>
                 {action}{!busy && cost.total !== null && ` · ${formatRupiah(cost.total)}`}
               </Button>
             </div>

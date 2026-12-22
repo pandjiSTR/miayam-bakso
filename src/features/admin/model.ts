@@ -51,16 +51,33 @@ export function defaultTab(order:QueueAction) {
   return 'detail'
 }
 
+export function nextStage({status,service,method,payment_status:payment}:QueueAction) {
+  if (method!=='cash' && payment!=='paid') return null
+  if (status==='new') return 'preparing'
+  if (status==='preparing') return 'ready'
+  if (status==='ready' && service==='delivery') return 'delivering'
+  if ((status==='ready' || status==='delivering') && payment==='paid') return 'completed'
+  return null
+}
+
+export function previousStage(status:Entry['status']) {
+  if (status==='delivering') return 'ready'
+  if (status==='ready') return 'preparing'
+  if (status==='preparing') return 'new'
+  return null
+}
+
 export function nextAction(order: QueueAction) {
-  const {status,service,method,payment_status:payment} = order
+  const {status,method,payment_status:payment} = order
   if (status === 'cancelled') return payment === 'refund_due' ? 'Catat pengembalian' : 'Lihat rincian'
   if (status === 'completed') return 'Lihat rincian'
   if (payment === 'pending_review') return 'Periksa pembayaran'
   if (method !== 'cash' && payment !== 'paid') return 'Lihat pembayaran'
-  if (status === 'new') return 'Mulai siapkan'
-  if (status === 'preparing') return 'Tandai siap'
-  if (status === 'ready' && service === 'delivery') return 'Mulai antar'
-  return payment === 'paid' ? 'Selesaikan' : 'Terima tunai'
+  const next=nextStage(order)
+  if (next==='preparing') return 'Mulai siapkan'
+  if (next==='ready') return 'Tandai siap'
+  if (next==='delivering') return 'Mulai antar'
+  return next==='completed' ? 'Selesaikan' : 'Terima tunai'
 }
 
 export function invalidRate(rates: Settings['rates']) {

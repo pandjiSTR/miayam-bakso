@@ -39,7 +39,7 @@ let restored=false
 let applyingCatalog=false
 useWebCart.subscribe((cart,prev)=>{
   if (applyingCatalog || cart.pending) return
-  if (cart.lines!==prev.lines || cart.service!==prev.service || cart.reviewPackaging!==prev.reviewPackaging || prev.pending) saveCart(cart)
+  if (cart.lines!==prev.lines || cart.service!==prev.service || prev.pending) saveCart(cart)
 })
 
 let loading: Promise<void> | undefined

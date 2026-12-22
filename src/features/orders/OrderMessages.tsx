@@ -168,7 +168,7 @@ function Composer({kind,request,refresh,owner=false}:{owner?:boolean;kind:OrderM
             onClick={()=>{change();setStars(n)}}><Star size={29} fill={stars>=n?'currentColor':'none'}/></button>)}</div>
         <p>Rating dan komentar akan tampil tanpa nama di Info Toko. Hindari data pribadi.</p>
       </>}
-      {proof && <p>Unggah foto atau tangkapan layar. Tutupi saldo dan informasi lain yang tidak diperlukan.</p>}
+      {proof && <p>Tutupi saldo dan data pribadi lainnya.</p>}
       {owner && kind==='chat' && <select className="quick-reply" aria-label="Balasan cepat" value="" disabled={!!body.trim()}
         onChange={e=>{change();setBody(e.target.value)}}>
         <option value="">{body.trim()?'Hapus draf untuk memilih balasan':'Pilih balasan cepat'}</option>
@@ -197,7 +197,7 @@ function Composer({kind,request,refresh,owner=false}:{owner?:boolean;kind:OrderM
           <><Send size={19}/><span className="sr-only">{busy || 'Kirim'}</span></> :
           busy || (proof?'Kirim bukti':'Kirim ulasan')}</Button>
       </div>
-      {!review && <p>{busy || 'JPG, PNG atau WebP hingga 8 MB.'}</p>}
+      {!review && busy && <p role="status">{busy}</p>}
       {error && <p role="alert">{error}</p>}
       {sent && <span role="status" className="sr-only">Pesan terkirim.</span>}
     </fieldset>
@@ -221,7 +221,7 @@ export function Review({order,request,refresh,owner=false}:Props) {
   if (order.status!=='completed' || (owner && !review)) return null
   return <section className="conversation review">
     <h3>{owner?'Ulasan pelanggan':'Ulasan pesanan'}</h3>
-    {review ? <><strong>★ {review.rating} dari 5</strong><p>{review.body}</p>{order.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{order.reply}</p></blockquote>}</>
+    {review ? <><strong>★ {review.rating} dari 5</strong>{review.body && <p>{review.body}</p>}{order.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{order.reply}</p></blockquote>}</>
       : <Composer kind="review" request={request} refresh={refresh}/>}
   </section>
 }
@@ -291,7 +291,7 @@ export function OrderMessages({order,request,refresh,owner=false,tab,selectTab,i
         onClick={()=>setOpen(false)}><X/></button>}
     </div>
     <div role="log" aria-label="Percakapan pesanan" ref={list}>
-      {!size && <p className="chat-empty">Belum ada pesan. {active && 'Kirim teks atau gambar terkait pesanan ini.'}</p>}
+      {!size && <p className="chat-empty">Belum ada pesan.</p>}
       {chat.map((m,i)=><Fragment key={m.id}>
         {formatDateWib(new Date(chat[i-1]?.created_at??0))!==formatDateWib(new Date(m.created_at)) && <p className="hint text-center">{formatDateWib(new Date(m.created_at))}</p>}
         <div className="bubble" data-own={m.sender===self}>

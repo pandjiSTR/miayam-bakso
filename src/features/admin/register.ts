@@ -19,14 +19,14 @@ export const resultSchema=receiptSchema.extend({
 })
 type Draft={
   lines:Line[];service:'dine_in'|'pickup';method:Method;cash:string;confirmed:boolean
-  name:string;phone:string;review:boolean|null
+  name:string;phone:string
 }
 export type Register=Draft & {
   pending:Request|null;busy:boolean;error:string;result:z.infer<typeof resultSchema>|null
 }
 export function newSale():Register {
   return {lines:[],service:'dine_in',method:'cash',cash:'',confirmed:false,name:'',phone:'',
-    review:null,pending:null,busy:false,error:'',result:null}
+    pending:null,busy:false,error:'',result:null}
 }
 
 export function createRegister(owner:string) {
@@ -51,7 +51,7 @@ export function saleTotal(lines:Line[]) {
 
 export function canPay(draft:Draft) {
   const total=saleTotal(draft.lines)
-  return draft.lines.length>0 && !draft.lines.some(lineError) && !draft.review && Number.isSafeInteger(total)
+  return draft.lines.length>0 && !draft.lines.some(lineError) && Number.isSafeInteger(total)
     && (draft.method==='cash' ? Number.isSafeInteger(Number(draft.cash)) && Number(draft.cash)>=total : draft.confirmed)
 }
 

@@ -31,7 +31,8 @@ join private.products p on p.code = i.code cross join private.orders o;
 set constraints all immediate;
 set constraints all deferred;
 
-select pg_temp.reject($q$update private.orders set phone = null$q$);
+update private.orders set phone = null;
+select pg_temp.reject($q$update private.orders set customer_name = null$q$);
 select pg_temp.reject($q$update private.orders set customer_name = ' '$q$);
 select pg_temp.reject($q$update private.orders set address = null$q$);
 select pg_temp.reject($q$update private.orders set distance_m = 'NaN'$q$);

@@ -1,5 +1,15 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Kemasan dan tahapan pesanan · 22 Desember 2026
+
+- [ ] Pelaksanaan dimulai. Periksa migrasi lokal, Playwright, migrasi hosted, GitHub dan Vercel secara berurutan.
+
+- [x] Susun [rencana pelaksanaan](IMPLEMENTATION_PLAN.md#rencana-pelaksanaan) sesuai permintaan terbaru. Konfirmasi Rp1.000 per set per porsi terpilih. Tinjauan kode menemukan penyaring komentar kosong di `api.get_reviews` dan grafik yang hanya menghitung daftar terbaru. Belum diuji dalam transaksi.
+- [x] PRD §4–6, §8, U01–U03, U06, U09–U12, U20–U27, U31–U37. Implementasi lokal pilihan kemasan, alat makan per porsi, kontak opsional, status ringkas tanpa suara, perubahan tahap dari kartu dan ulasan tanpa komentar.
+- [x] Migrasi 20261222000200 lulus uji database setelah mempertahankan SECURITY DEFINER pada pemeriksaan akhir pesanan. Lint, tipe, 42 tes dan build lokal serta hosted lulus.
+- [x] Uji Playwright di browser bawaan pada 360, 390, 768, 1280 dan 1440 px. Dua Mi Ayam dengan paper bowl dan alat makan Rp31.000, berubah menjadi Rp26.000 di tempat. Ambil sendiri tanpa WhatsApp, QRIS simulasi, bukti, chat bergambar, verifikasi otomatis ke Diproses, Siap, mundur tanpa mengubah Lunas, Siap dan Selesai. Rating empat bintang tanpa komentar tampil di daftar dan grafik. Kasir Rp15.500, kembalian Rp4.500, omzet gabungan Rp46.500. Transfer tanpa WhatsApp dibatalkan dengan alasan. Foto tablet dan filter HP dirapikan dan diuji ulang. Auth, Realtime, peta dan QR memakai simulasi. Layanan sementara dihentikan.
+- [x] Migrasi 20261222000200 dijalankan dalam transaksi melalui SQL Editor Supabase setelah uji terisolasi. Hasil ALUR_PESANAN_OK 5 true. Izin dan RLS diperiksa. Riwayat CLI tidak diubah. Edge Function yang sama menangani permintaan baru tanpa perubahan kode.
+
 ## Penyempurnaan visual pelanggan dan pemilik · 22 Desember 2026
 
 - [x] Tahap 1 dan 2 untuk PRD §4–7. Tata ulang Ringkasan, laporan, Kasir, Produk, Pesanan, Pengaturan serta beranda, detail menu, pencarian, navigasi dan Info Toko. Gunakan sampul dari pemilik tanpa label ilustrasi. Tanpa fitur baru atau perubahan data.

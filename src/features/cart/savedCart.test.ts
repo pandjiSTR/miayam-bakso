@@ -5,8 +5,8 @@ import {initialLine} from './line.ts'
 import {encodeCart,decodeCart} from './savedCart.ts'
 
 const mi=products.find(p=>p.code==='MA01')!
-const draft={service:'pickup' as const,reviewPackaging:true,revised:false,
-  lines:[{...initialLine(mi,'pickup'),qty:2,note:'Catatan privat',packaging:'paper_bowl' as const}]}
+const draft={service:'pickup' as const,revised:false,
+  lines:[{...initialLine(mi,'pickup'),qty:2,cutlery:true,note:'Catatan privat',packaging:'paper_bowl' as const}]}
 const encoded=encodeCart({...draft})
 
 test('Keranjang tersimpan tanpa catatan, kontak dan alamat',()=>{

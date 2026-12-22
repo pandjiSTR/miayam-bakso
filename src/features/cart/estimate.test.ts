@@ -9,6 +9,7 @@ function make(code: string): Line {
   const product = products.find((p) => p.code === code)
   assert.ok(product)
   const line = initialLine(product, 'delivery')
+  if(line.packaging===null) line.packaging='plastic'
   return product.noodle_choice_required ? chooseNoodles(line, 'without') : line
 }
 
@@ -76,7 +77,7 @@ test('U01 dan U03 · bedakan isian, abaikan minuman, gabung hanya setelah edit i
 test('D1 dan D4 · nama, nomor dan alamat diperiksa sesuai layanan', () => {
   const contact = { name: 'Contoh', phone: '' }
   assert.equal(fieldErrors('dine_in', contact, start).phone, '')
-  assert.ok(fieldErrors('pickup', contact, start).phone)
+  for(const service of ['pickup','delivery'] as const) assert.equal(fieldErrors(service, contact, start).phone,'')
   assert.ok(fieldErrors('delivery', contact, start).address)
   assert.ok(fieldErrors('dine_in', { name: ' ', phone: '' }, start).name)
   assert.ok(fieldErrors('pickup', { ...contact, phone: '123' }, start).phone)

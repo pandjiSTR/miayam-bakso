@@ -6,7 +6,7 @@ import { distanceText, methodName, serviceNames } from '../cart/estimate.ts'
 
 const service = z.enum(['dine_in','pickup','delivery'])
 const item = z.object({
-  product_id:z.uuid().optional(), product_name: z.string(), qty: z.int().positive(), unit_price: money, packaging_unit_fee: money,
+  product_id:z.uuid().optional(), product_name: z.string(), qty: z.int().positive(), unit_price: money, packaging_unit_fee: money, cutlery_unit_fee:z.int().nonnegative().optional(),
   selected_options: z.array(z.object({id:z.uuid().optional(),name:z.string()})), note: z.string().nullable(),
   noodle_choice: z.enum(['with','without']).nullable(), packaging: z.enum(['none','plastic','paper_bowl']),
 })
@@ -55,7 +55,7 @@ const pendingSchema = keySchema.extend({
     lat:z.number().optional(), lng:z.number().optional(),
     items:z.array(z.object({
       product_id:z.uuid(), qty:z.int().positive(), option_ids:z.array(z.uuid()),
-      noodle_choice:item.shape.noodle_choice, packaging:item.shape.packaging, note:item.shape.note,
+      noodle_choice:item.shape.noodle_choice, packaging:item.shape.packaging, cutlery:z.boolean().optional(), note:item.shape.note,
       unit_price:z.string(), packaging_unit_fee:z.string(),
     })).min(1),
   }),
@@ -122,12 +122,13 @@ export function detail(i: Order['items'][number]) {
     i.noodle_choice === 'without' ? 'Tanpa mi' : i.noodle_choice === 'with' ? 'Dengan mi' : '',
     i.selected_options.map(o => o.name).join(', '),
     i.packaging === 'none' ? '' : i.packaging === 'plastic' ? 'Plastik' : 'Paper bowl',
+    i.cutlery_unit_fee ? 'Alat makan × '+i.qty+' · '+formatRupiah(i.cutlery_unit_fee*i.qty) : '',
     i.note && 'Catatan · ' + i.note,
   ].filter(Boolean).join(' · ')
 }
 
 export function amount(i: Order['items'][number]) {
-  return (i.unit_price + i.packaging_unit_fee) * i.qty
+  return (i.unit_price + i.packaging_unit_fee + (i.cutlery_unit_fee ?? 0)) * i.qty
 }
 
 export function summary(order: Order) {
@@ -143,10 +144,4 @@ export function summary(order: Order) {
     ] : []),
     'Total ' + formatRupiah(order.total) + ' · ' + methodName(order.method, order.service),
   ].filter(Boolean).join('\n')
-}
-
-export function whatsapp(phone: string | null, order: Order) {
-  const target = phone?.replace(/[\s()+-]/g,'').replace(/^0/,'62')
-  return target && /^628\d{7,12}$/.test(target)
-    ? 'https://wa.me/' + target + '?text=' + encodeURIComponent(summary(order)) : null
 }

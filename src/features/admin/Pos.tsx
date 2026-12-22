@@ -6,6 +6,7 @@ import { api, ApiError } from '@/lib/warung'
 import { formatRupiah as rp } from '@/lib/format'
 import { addLine, initialLine, lineError, linePrice, mergeLines, switchPackaging, type Line } from '../cart/line'
 import { fieldErrors, initialDestination, lineDescription } from '../cart/estimate'
+import { WrapDialog } from '../cart/Packaging'
 import { FoodFields } from '../catalog/ProductDetail'
 import { ProductPhoto } from '../catalog/ProductPhoto'
 import { parseCatalog, type Catalog, type Product } from '../catalog/catalog'
@@ -145,8 +146,7 @@ export default function Pos({session,refresh,version}:Props) {
           if(store.getState().result!==result) return
           const copy=repeatLines(result,latest)
           if(!copy.lines)return explain(copy.error)
-          store.setState({...newSale(),lines:copy.lines,service:result.service==='pickup'?'pickup':'dine_in',
-            review:result.service==='pickup' && copy.lines.some(l=>l.product.kind==='food')?true:null})
+          store.setState({...newSale(),lines:copy.lines,service:result.service==='pickup'?'pickup':'dine_in'})
           reload()
         }catch{explain('Menu belum bisa dimuat. Coba lagi.')}
       }}>Ulangi sebagai draf</button>
@@ -170,6 +170,7 @@ function Sale({catalog,draft,update,submit}:{
 }) {
   const [category,choose]=useState('Semua')
   const [term,search]=useState('')
+  const [wrapping,setWrapping]=useState(false)
   const [edit,setEdit]=useState<Edit|null>(null)
   const [cart,showCart]=useState(false)
   const [clear,askClear]=useState(false)
@@ -177,12 +178,11 @@ function Sale({catalog,draft,update,submit}:{
   const {service,method,cash,confirmed}=draft
   const total=saleTotal(lines)
   const revised=lines.some((l,i)=>linePrice(l)!==linePrice(draft.lines[i] ?? l))
-  const hasFood=lines.some(l=>l.product.kind==='food')
   const phoneError=fieldErrors('dine_in',draft,initialDestination()).phone
   const valid=canPay({...draft,lines}) && !phoneError && !revised && catalog.methods.includes(method)
   useEffect(()=>{
     function keys(e:KeyboardEvent){
-      if(e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || edit || clear) return
+      if(e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || edit || wrapping || clear) return
       if(e.key==='F2' && !cart){
         e.preventDefault()
         document.querySelector<HTMLInputElement>('.pos-menu input[type=search]')?.focus()
@@ -195,13 +195,13 @@ function Sale({catalog,draft,update,submit}:{
     }
     window.addEventListener('keydown',keys)
     return ()=>window.removeEventListener('keydown',keys)
-  },[cart,edit,clear,lines.length])
+  },[cart,edit,wrapping,clear,lines.length])
   function change(patch:Partial<Register>) {update({...patch,error:'',confirmed:false})}
   function replace(index:number,line:Line|null) {
     const items=lines.slice()
     if(line) items[index]=line
     else items.splice(index,1)
-    change({lines:mergeLines(items),review:items.some(i=>i.product.kind==='food')?draft.review:null})
+    change({lines:mergeLines(items)})
   }
   function add(product:Product) {
     const line=initialLine(product,service)
@@ -227,11 +227,9 @@ function Sale({catalog,draft,update,submit}:{
         {l.product.kind==='food' && l.product.available &&
           <button className="owner-link" onClick={()=>setEdit({line:{...l,qty:1}})}>Tambah dengan isian berbeda</button>}
       </li>)}</ul>
-      {draft.review!==null && <label className="owner-check"><input type="checkbox" checked={!draft.review}
-        onChange={e=>change({review:!e.target.checked})}/>Kemasan setiap porsi sudah diperiksa</label>}
       <details className="owner-form"><summary>Identitas pembeli (opsional)</summary>
         <label>Nama<input value={draft.name} onChange={e=>update({name:e.target.value})}/></label>
-        <label>Nomor HP<input type="tel" value={draft.phone} onChange={e=>update({phone:e.target.value})}/></label>
+        <label>Nomor HP (opsional)<input type="tel" value={draft.phone} onChange={e=>update({phone:e.target.value})}/></label>
       </details>
       {phoneError && <p role="alert" className="owner-alert">{phoneError}</p>}
       <div className="owner-row pos-total">Total <strong>{rp(total)}</strong></div>
@@ -258,7 +256,9 @@ function Sale({catalog,draft,update,submit}:{
       <p className="owner-sub pos-keys mb-3">F2 · Cari menu | F4 · Pembayaran</p>
       <div className="pos-choices" role="group" aria-label="Layanan kasir">
         {(['dine_in','pickup'] as const).map(s=><button key={s} aria-pressed={s===service} onClick={()=>{
-          if(s!==service) change({service:s,lines:switchPackaging(lines,s),review:s==='pickup' && hasFood?true:null})
+          if(s===service) return
+          if(s==='pickup' && lines.some(l=>l.product.kind==='food')) setWrapping(true)
+          else change({service:s,lines:switchPackaging(lines,s)})
         }}>{s==='dine_in'?'Di tempat':'Bungkus'}</button>)}
       </div>
       <label className="owner-search mt-4"><Search size={18}/><input type="search" aria-label="Cari menu kasir" placeholder="Cari menu…" value={term} onChange={e=>search(e.target.value)}/></label>
@@ -283,6 +283,9 @@ function Sale({catalog,draft,update,submit}:{
       <ShoppingBag/>Lihat pesanan · {rp(total)}
     </Button></div>}
     {cart && <Panel title={service==='pickup'?'Bungkus':'Di tempat'} close={()=>showCart(false)}>{basket}</Panel>}
+    {wrapping && <WrapDialog qty={lines.reduce((n,l)=>n+(l.product.kind==='food'?l.qty:0),0)}
+      fee={lines.find(l=>l.product.kind==='food')?.product.paperBowlFee??0} close={()=>setWrapping(false)}
+      apply={choice=>{change({service:'pickup',lines:switchPackaging(lines,'pickup',choice)});setWrapping(false)}}/>}
     {edit && <EditLine edit={edit} close={()=>setEdit(null)} commit={line=>{
       if(edit.index===undefined) change({lines:addLine(lines,line)})
       else replace(edit.index,line)

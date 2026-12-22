@@ -5,19 +5,19 @@ import { mergeLines, type Service, type Line } from './line.ts'
 
 const key='pak-dodo.cart.'+endpoint
 const schema=z.object({
-  service:z.enum(['dine_in','pickup','delivery']),reviewPackaging:z.boolean(),revised:z.boolean(),
+  service:z.enum(['dine_in','pickup','delivery']),reviewPackaging:z.boolean().optional(),revised:z.boolean(),
   lines:z.array(z.object({
     id:z.uuid(),price:money,fee:money,qty:z.int().positive().max(9999),
     options:z.array(z.string().max(100)).max(50),noodleChoice:z.enum(['with','without']).nullable(),
-    packaging:z.enum(['none','plastic','paper_bowl']),
+    packaging:z.enum(['none','plastic','paper_bowl']).nullable(),cutlery:z.boolean().default(false),
   })).max(200),
 })
-type Draft={service:Service;reviewPackaging:boolean;revised:boolean;lines:Line[]}
+type Draft={service:Service;revised:boolean;lines:Line[]}
 export function encodeCart(draft:Draft){
-  const lines=draft.lines.map(({product,qty,options,noodleChoice,packaging})=>({
-      id:product.id,price:String(product.price),fee:String(product.paperBowlFee),qty,options,noodleChoice,packaging,
+  const lines=draft.lines.map(({product,qty,options,noodleChoice,packaging,cutlery})=>({
+      id:product.id,price:String(product.price),fee:String(product.paperBowlFee),qty,options,noodleChoice,packaging,cutlery,
     }))
-  return JSON.stringify({service:draft.service,reviewPackaging:draft.reviewPackaging,revised:draft.revised,lines})
+  return JSON.stringify({service:draft.service,revised:draft.revised,lines})
 }
 export function saveCart(draft:Draft) {
   try{
@@ -38,10 +38,12 @@ export function decodeCart(raw:string|null,products:Product[]):Draft|undefined{
       const product=products.find(p=>p.id===id)
       if(!product){revised=true;continue}
       if(price!==product.price || fee!==product.paperBowlFee || !product.available) revised=true
-      if(product.kind==='drink'||data.service==='dine_in') item.packaging='none'
-      else if(item.packaging==='none'){item.packaging='plastic';data.reviewPackaging=true}
+      if(product.kind==='drink'||data.service==='dine_in') {
+        item.packaging='none'
+        item.cutlery=false
+      } else if(item.packaging==='none'||data.reviewPackaging) item.packaging=null
       lines.push({...item,product,note:''})
     }
-    return {...data,revised,lines:mergeLines(lines)}
+    return {service:data.service,revised,lines:mergeLines(lines)}
   }catch{return}
 }

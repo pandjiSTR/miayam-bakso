@@ -26,6 +26,8 @@ Satu warung, satu pemilik aktif, pelanggan tamu, transaksi web dan kasir. Ikuti 
 
 ## Keputusan yang berlaku
 
+Ikuti [revisi kemasan dan tahapan pesanan](IMPLEMENTATION_PLAN.md#kemasan-dan-tahapan-pesanan--22-desember-2026). WhatsApp opsional di semua layanan. Utamakan chat dalam aplikasi tanpa suara notifikasi. Pembayaran digital yang diverifikasi langsung memulai persiapan. Pesanan aktif boleh mundur satu tahap tanpa mengubah pembayaran. Pertahankan rating tanpa komentar.
+
 Sejak 22 Desember 2026, pelanggan dan pemilik memakai rincian pesanan tanpa fitur struk. Pertahankan bukti pembayaran, riwayat transaksi, rekap kasir dan ekspor laporan.
 
 Ikuti D1–D8 di rencana. Untuk web Di tempat, gunakan nama singkat, WhatsApp opsional dan nomor pesanan sebagai antrean. Kasir pemilik tetap tersedia saat toko tutup untuk checkout web. Gunakan paper bowl Rp1.500 per porsi makanan sebagai nilai awal. Gunakan logo asli dengan masker lingkaran CSS dan sampul dari pemilik. Gunakan data simulasi dan matikan pengantaran hingga pin tersedia.
@@ -58,8 +60,8 @@ Ikuti [finalisasi pelanggan dan operasional](IMPLEMENTATION_PLAN.md#finalisasi-p
 
 ## Aturan yang harus dipertahankan
 
-- Identitas baris meliputi produk, pilihan mi, isian, kemasan dan catatan. Jumlah hanya untuk porsi identik. Sediakan **Tambah dengan isian berbeda**. Mi ayam dasar melekat. Untuk kategori Mi Ayam batasi isian pada sawi dan bawang goreng. Untuk bakso ikuti `noodle_choice_required`. Dengan mi memerlukan setidaknya satu jenis, Tanpa mi menghapus semuanya. Minuman hanya memiliki jumlah.
-- Ikuti metode layanan dan data wajib PRD §3–4. Di tempat tanpa kemasan. Bungkus memakai plastik gratis atau paper bowl per porsi makanan. Saat metode berubah, hapus biaya dan data yang tidak berlaku, hitung ulang dan minta pemeriksaan kemasan ketika kembali bungkus.
+- Identitas baris meliputi produk, pilihan mi, isian, kemasan, alat makan dan catatan. Jumlah hanya untuk porsi identik. Sediakan **Tambah dengan isian berbeda**. Mi ayam dasar melekat. Untuk kategori Mi Ayam batasi isian pada sawi dan bawang goreng. Untuk bakso ikuti `noodle_choice_required`. Dengan mi memerlukan setidaknya satu jenis, Tanpa mi menghapus semuanya. Minuman hanya memiliki jumlah.
+- Di tempat dan minuman tanpa kemasan atau alat makan tambahan. Bungkus memerlukan pilihan plastik gratis atau paper bowl di awal, alat makan opsional Rp1.000 per porsi terpilih. Ketika berganti dari Di tempat minta pilihan di saat itu juga, tanpa konfirmasi ulang di keranjang. Hapus biaya dan data yang tidak berlaku saat layanan berubah.
 - Validasi jam WIB, mode, metode aktif, ketersediaan, isian, minimum porsi makanan dan tarif di server. Hanya minta lokasi setelah tindakan pelanggan. Selalu sediakan pin manual. Hitung Haversine dengan jari-jari 6.371.000 m sebelum pembulatan. Pindah pin membatalkan konfirmasi serta tarif lama. Blokir pengantaran jika verifikasi gagal.
 - Gunakan satu UUID per permintaan dan token acak kriptografis 32 byte untuk web. Pertahankan saat hasil belum pasti. Periksa pengulangan sebelum harga terbaru, cocokkan hash permintaan dan token atau identitas kasir, tangani balapan dengan keunikan dan baca ulang. Tolak ketidakcocokan tanpa membocorkan data. Minta persetujuan ulang saat rincian berubah. Permintaan revisi mendapat UUID baru. Kosongkan keranjang hanya setelah sukses.
 - Simpan snapshot item, satu pembayaran dan riwayat append-only bersama pesanan. Kunci baris dalam urutan konsisten. Validasi status lama dan catat perubahan sekali. Ikuti alur PRD §4.5, §5.2 dan §8.2. Digital perlu lunas sebelum disiapkan. Tunai boleh diproses lebih awal. Selesai selalu memerlukan lunas. Pembatalan wajib beralasan, pengembalian wajib dikonfirmasi manual.

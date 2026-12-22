@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { notify } from '@/components/Feedback'
 import { Link } from 'react-router'
-import { Clock3, MapPin, MessageCircle, Search, ClipboardList } from 'lucide-react'
+import { Clock3, MapPin, MessageCircle, Search, ClipboardList, EllipsisVertical, Undo2, XCircle, FileText } from 'lucide-react'
 import { formatDateWib, formatRupiah, formatTimeWib } from '@/lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
@@ -11,7 +11,7 @@ import { CashInput } from './CashInput'
 import type { Threads } from './Inbox'
 import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
 import { admin } from './client'
-import { defaultTab, detailSchema, nextAction, paymentLabel, phoneLink, queueSchema, statusLabel, type Detail, type Entry } from './model'
+import { defaultTab, detailSchema, nextAction, nextStage, previousStage, paymentLabel, queueSchema, statusLabel, type Detail, type Entry } from './model'
 import { Panel, Retry, useSave } from './shared'
 import { useRemote } from './useRemote'
 
@@ -26,7 +26,8 @@ function elapsed(created:string,now:number) {
 
 function PayStatus({order}:{order:Entry|Detail}) {
   const status=order.payment_status
-  return <span className="owner-pill" data-status={status}>{paymentLabel[status]}</span>
+  const waiting=status==='unpaid' && order.method!=='cash' && order.status==='new'
+  return <span className="owner-pill" data-status={status}>{waiting?'Menunggu bukti':paymentLabel[status]}</span>
 }
 
 function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnly:boolean;done:(result:Detail)=>void;refresh:()=>void}) {
@@ -40,8 +41,7 @@ function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnl
   const readyForPayment=paymentOnly || status==='delivering' || (status==='ready' && order.service!=='delivery')
   const takingCash=readyForPayment && payment==='unpaid' && method==='cash'
   const difference=Number(cash)-total
-  const next=status==='new'?'preparing':status==='preparing'?'ready':
-    status==='ready' && order.service==='delivery'?'delivering':'completed'
+  const next=nextStage(order)
 
   if (paymentOnly && (!active || payment==='paid')) {
     return <p className="owner-note">{payment==='paid'?'Pesanan sudah lunas.':'Pesanan ini tidak dapat ditagih.'}</p>
@@ -76,7 +76,7 @@ function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnl
         <Button disabled={!confirmed} onClick={()=>transition('payment','refunded',{confirmed})}>Catat pengembalian</Button>
       </>}
       {active && (payment==='pending_review' ? <>
-        <p>Periksa penerimaan {formatRupiah(total)} melalui {methodName(method,order.service)} sebelum menandai lunas.</p>
+        <p>Pastikan {formatRupiah(total)} sudah masuk.</p>
         <Button onClick={()=>transition('payment','paid')}>Tandai lunas</Button>
         <Button variant="ghost" onClick={()=>transition('payment','unpaid')}>Dana belum masuk</Button>
       </> : takingCash ? <>
@@ -84,9 +84,9 @@ function DetailActions({order,done,refresh,paymentOnly}:{order:Detail;paymentOnl
         <Button disabled={!Number.isSafeInteger(Number(cash)) || difference<0}
           onClick={()=>transition('payment','paid',{cash_received:cash})}>Terima tunai</Button>
       </> : payment==='unpaid' && method!=='cash' ?
-        <p className="owner-note">Tunggu pelanggan melaporkan pembayaran sebelum menyiapkan pesanan.</p> :
-        <Button onClick={()=>transition('order',next)}>{nextAction(order)}</Button>)}
-      {active && !paymentOnly && <details><summary>Tindakan lain</summary><button className="owner-link" onClick={()=>setCancel(true)}>Batalkan pesanan</button></details>}
+        <p className="owner-note">Menunggu bukti pembayaran.</p> :
+        next && <Button onClick={()=>transition('order',next)}>{nextAction(order)}</Button>)}
+      {active && !paymentOnly && <Button variant="ghost" onClick={()=>setCancel(true)}>Batalkan pesanan</Button>}
     </>}
     {save.busy && <p role="status">Menyimpan…</p>}
   </fieldset>
@@ -105,7 +105,6 @@ export function OrderPanel(props:OrderPanelProps) {
   const {data:o,error,refresh:reload}=useRemote(async signal=>
     detailSchema.parse(await admin('get_admin_order',query,signal)),version)
   const estimate=useSave()
-  const wa=phoneLink(o?.phone ?? null)
   const split=o?.channel==='web' && props.mode!=='payment'
   const reason=o?.events.find(e=>e.new_value==='cancelled')?.reason
   return <Panel title={o?'Pesanan '+o.order_no:'Rincian pesanan'} close={close}>
@@ -118,8 +117,7 @@ export function OrderPanel(props:OrderPanelProps) {
         request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
       <div className="order-pane" hidden={split && tab!=='detail'}>
         {split && props.mode!=='history' && ['new','preparing'].includes(o.status) && <section className="owner-note">
-          <h3>Estimasi persiapan</h3>
-          <p className="owner-sub">Menit hingga siap. Pelanggan akan melihat perkiraan terbaru.</p>
+          <h3>Estimasi siap (menit)</h3>
           <div className="owner-tabs">{[10,15,20,30,45].map(minutes=><button key={minutes} aria-pressed={o.eta===minutes}
             aria-label={'Estimasi '+minutes+' menit'} disabled={estimate.busy} onClick={()=>estimate.run(async()=>{
               await admin('admin_message',{kind:'estimate',order_id:o.id,minutes})
@@ -137,7 +135,7 @@ export function OrderPanel(props:OrderPanelProps) {
             <MapPin size={18}/> Buka Google Maps
           </a>
         </>}
-        {wa && <a className="owner-link" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18}/>WhatsApp</a>}
+        {o.phone && <p className="owner-sub">Kontak · {o.phone}</p>}
         <section className="owner-lines">
           {o.items.map((i,n)=><div key={n}>
             <div className="owner-row"><strong>{i.qty} × {i.product_name}</strong><span>{formatRupiah(amount(i))}</span></div>
@@ -211,13 +209,13 @@ export function Orders(props:QueueProps) {
       </button>)}
     </div>}
     {history.error && tab!=='active' && <Retry error={history.error} retry={history.refresh}/>}
-    <Queue threads={props.threads} board={board && tab==='active' && !stage} service={service} orders={orders} stage={stage} key={tab} failed={tab==='active'?props.failed:!!history.error} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
+    <Queue refresh={props.refresh} threads={props.threads} board={board && tab==='active' && !stage} service={service} orders={orders} stage={stage} key={tab} failed={tab==='active'?props.failed:!!history.error} tab={tab} search={search.trim().toLowerCase()} review={review} select={select}/>
     {selected && <OrderPanel {...selected} version={props.version} refresh={props.refresh} close={()=>select(undefined)}/>}
   </>
 }
 
-function Queue({threads,board,service,orders,failed,stage,tab,search,review,select}: {
-  threads:Threads;board:boolean;service:string;failed:boolean;orders:Entry[]|undefined;stage:string;tab:Tab;search:string;review:boolean;select:(value:{id:string;initialTab:OrderTab})=>void
+function Queue({refresh,threads,board,service,orders,failed,stage,tab,search,review,select}: {
+  refresh:()=>void;threads:Threads;board:boolean;service:string;failed:boolean;orders:Entry[]|undefined;stage:string;tab:Tab;search:string;review:boolean;select:(value:{id:string;initialTab:OrderTab})=>void
 }) {
   const products=catalogStore(s=>s.data?.products)
   const [now,setNow]=useState(Date.now)
@@ -247,9 +245,7 @@ function Queue({threads,board,service,orders,failed,stage,tab,search,review,sele
           <MessageCircle size={17}/> Chat menunggu balasan
         </button>}
         {o.rating && <strong>★ {o.rating} dari 5</strong>}
-        <div className="owner-row"><strong className="order-stage" data-stage={o.status}>{statusLabel[o.status]}</strong>
-          <Button onClick={()=>select({id:o.id,initialTab:defaultTab(o)})} aria-haspopup="dialog">{nextAction(o)}</Button>
-        </div>
+        <CardActions order={o} refresh={refresh} open={initialTab=>select({id:o.id,initialTab})}/>
       </li>
     })
   }
@@ -266,5 +262,65 @@ function Queue({threads,board,service,orders,failed,stage,tab,search,review,sele
         return <section key={key}><h2>{statusLabel[key]} · {items.length}</h2><ul>{cards(items)}</ul></section>
       })}
     </div> : <ul className="queue-grid">{cards(filtered??[])}</ul>}
+  </>
+}
+
+function CardActions({order,refresh,open}:{
+  order:Entry; refresh:()=>void; open:(tab:OrderTab)=>void
+}) {
+  const save=useSave()
+  const menu=useRef<HTMLDetailsElement>(null)
+  const [cancel,askCancel]=useState(false)
+  const [reason,setReason]=useState('')
+  const {status,order_no:number}=order
+  const next=nextStage(order)
+  const previous=previousStage(status)
+  const active=status!=='completed' && status!=='cancelled'
+  const verification=status==='new' && order.method!=='cash' && order.payment_status!=='paid'
+  function closeMenu() {
+    if(menu.current) menu.current.open=false
+  }
+  function move(target:Entry['status']) {
+    closeMenu()
+    void save.run(async()=>{
+      try {
+        const updated=detailSchema.parse(await admin('set_order_status',{
+          order_id:order.id,expected:status,status:target,
+          ...(target==='cancelled'?{reason:reason.trim()}:{})
+        }))
+        askCancel(false)
+        notify('#'+number+' · '+statusLabel[updated.status])
+      } finally {refresh()}
+    })
+  }
+  return <>
+    {save.error && !cancel && <p className="owner-alert" role="alert">{save.error}</p>}
+    <div className="owner-row card-actions">
+      <strong className="order-stage" data-stage={status}>{verification?'Verifikasi':statusLabel[status]}</strong>
+      <div className="card-buttons">
+        <Button disabled={save.busy} onClick={()=>next?move(next):open(defaultTab(order))}
+          aria-haspopup={next?undefined:'dialog'}>{save.busy?'Menyimpan…':nextAction(order)}</Button>
+        {active && <details ref={menu} className="card-menu"
+          onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))closeMenu()}}
+          onKeyDown={e=>{if(e.key==='Escape'){closeMenu();menu.current?.querySelector('summary')?.focus()}}}>
+          <summary aria-label={'Tindakan pesanan '+number}><EllipsisVertical size={21}/></summary>
+          <div onMouseDown={e=>e.preventDefault()} onClick={closeMenu}>
+            <button onClick={()=>open('detail')}><FileText size={18}/>Lihat rincian</button>
+            <button onClick={()=>open('chat')}><MessageCircle size={18}/>Buka chat</button>
+            {previous && <button disabled={save.busy} onClick={()=>move(previous)}><Undo2 size={18}/>Kembali ke {statusLabel[previous]}</button>}
+            <button disabled={save.busy} className="text-primary" onClick={()=>askCancel(true)}><XCircle size={18}/>Batalkan pesanan</button>
+          </div>
+        </details>}
+      </div>
+    </div>
+    {cancel && <Panel title={'Batalkan pesanan #'+number+'?'} busy={save.busy} close={()=>askCancel(false)}>
+      <div className="owner-form">
+        {order.payment_status==='paid' && <p>Dana perlu dikembalikan secara manual.</p>}
+        <label>Alasan pembatalan<textarea required maxLength={300} value={reason} onChange={e=>setReason(e.target.value)}/></label>
+        {save.error && <p role="alert" className="owner-alert">{save.error}</p>}
+        <div className="owner-row"><Button variant="ghost" disabled={save.busy} onClick={()=>askCancel(false)}>Kembali</Button>
+          <Button disabled={save.busy || !reason.trim()} onClick={()=>move('cancelled')}>Ya, batalkan</Button></div>
+      </div>
+    </Panel>}
   </>
 }

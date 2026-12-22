@@ -52,7 +52,7 @@ begin
   exception when insufficient_privilege then null; end;
   assert not exists(select from private.order_events where new_value like '%kecap%');
   perform api.guest_message(review,repeat('ab',32));
-  assert api.get_reviews('{}')='{"count":1,"average":5,"recent":[{"rating":5,"body":"Enak"}]}'::jsonb;
+  assert api.get_reviews('{}')='{"count":1,"average":5,"distribution":[0,0,0,0,1],"recent":[{"rating":5,"body":"Enak"}]}'::jsonb;
   perform api.admin_message(jsonb_build_object('kind','reply','reply','Terima kasih','order_id',private.guest_id(repeat('ab',32))),a);
   perform api.admin_message(jsonb_build_object('kind','follow','follow',true,'order_id',private.guest_id(repeat('ab',32))),a);
   assert api.get_reviews('{}')#>>'{recent,0,reply}'='Terima kasih';

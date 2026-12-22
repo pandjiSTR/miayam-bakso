@@ -13,7 +13,7 @@ const order:Pick<Order,'items'>={items:[{
 test('Pesan lagi memakai harga terbaru dan mempertahankan isian, jumlah dan catatan',()=>{
   const result=repeatLines(order,{products})
   assert.deepEqual(result.lines,[{
-    product:mi,qty:2,note:'Pisah sambal',options:['Sawi','Bawang goreng'],noodleChoice:null,packaging:'plastic',
+    product:mi,cutlery:false,qty:2,note:'Pisah sambal',options:['Sawi','Bawang goreng'],noodleChoice:null,packaging:'plastic',
   }])
   assert.equal(result.lines?.[0]?.product.price,13000)
 })

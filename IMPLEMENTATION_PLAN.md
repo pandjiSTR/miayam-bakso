@@ -1,5 +1,20 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Kemasan dan tahapan pesanan · 22 Desember 2026
+
+- Revisi pemilik menggantikan ketentuan sebelumnya. Pembeli memilih kemasan makanan bungkus sebelum menambah produk atau saat beralih dari Di tempat. Tanpa centang ulang di keranjang. Alat makan opsional Rp1.000 per porsi terpilih, termasuk dalam biaya kemasan di server dan dirinci terpisah di layar. Minuman dan Di tempat bebas biaya keduanya.
+- WhatsApp opsional untuk semua layanan. Utamakan chat pesanan, pertahankan kontak di Info Toko dan hapus suara notifikasi.
+- Verifikasi lunas QRIS atau transfer langsung memulai persiapan dalam transaksi yang sama. Kartu menyediakan perpindahan satu tahap untuk pesanan aktif. Mundur tidak mengubah pembayaran. Pembatalan tetap membutuhkan alasan. Selesai dan Dibatalkan bersifat final.
+
+### Rencana pelaksanaan
+
+1. **Aturan data dan biaya** — Buat migrasi baru untuk kontak opsional, biaya alat makan per porsi dan perubahan tahap. Pertahankan pesanan lama dengan biaya alat makan nol. Server menghitung biaya, membandingkan total, memvalidasi layanan dan menyimpan biaya per item. Pisahkan baris dengan pilihan alat makan berbeda. Pertahankan pemeriksaan pengulangan transaksi.
+2. **Pilih menu** — Tampilkan dua pilihan kemasan di awal detail makanan dengan harga terkini dan tanpa pilihan otomatis. Tambahkan pilihan alat makan yang awalnya tidak dicentang. Perbarui harga sesuai jumlah porsi. Jika makanan sudah ada ketika berganti dari Di tempat ke layanan bungkus, minta pilihan saat pergantian. Pertahankan pilihan ketika berpindah antara Ambil sendiri dan Diantar, hapus saat kembali ke Di tempat. Uji perubahan jumlah, draf, pesan ulang dan kasir.
+3. **Checkout dan status** — Seluruh layanan menerima WhatsApp kosong. Validasi nomor jika diisi. Utamakan chat dan bukti pembayaran di aplikasi. Hapus suara dan pengaturannya di kedua sisi. Tampilkan nomor, tahap, estimasi jika ada, total, pembayaran dan tindakan yang relevan. Lipat rincian dan riwayat. Gunakan tombol berlabel jelas.
+4. **Antrean admin** — Bedakan menunggu bukti dan menunggu verifikasi. Jika dana belum masuk, pertahankan pesanan di tahap awal dan izinkan unggah ulang. Saat lunas, catat pembayaran dan Diproses sekaligus. Sediakan tombol utama satu ketukan dan menu tiga titik untuk rincian, kembali satu tahap atau pembatalan. Jaga validasi tunai, COD, alasan pembatalan, pengembalian dana dan konflik dua admin.
+5. **Ulasan** — Sertakan bintang tanpa komentar di daftar sepuluh penilaian terbaru serta hitung sebaran seluruh rating di server. Tampilkan bintang tanpa paragraf kosong. Pertahankan balasan warung dan anonimitas.
+6. **Verifikasi** — Jalankan pemeriksaan tipe, lint, tes, build dan PostgreSQL sementara. Uji Playwright di browser bawaan pada 360, 390, 768, 1280 dan 1440 px dengan transaksi terisolasi. Periksa ulang setelah koreksi. Pisahkan publikasi dari tahap perencanaan.
+
 ## Sampul dan tata letak · 22 Desember 2026
 
 - Sampul 2400 × 1600 px dari pemilik menggantikan sampul lama. Hapus label ilustrasi di beranda dan Info Toko. Pertahankan foto produk, banner layar penuh, logo serta tombol Lihat Menu.

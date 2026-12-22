@@ -1,12 +1,11 @@
 import { create } from 'zustand'
-import { addLine, mergeLines, switchPackaging, type Line, type Service } from './line.ts'
+import { addLine, mergeLines, switchPackaging, type Line, type Service, type Wrap } from './line.ts'
 import { initialDestination, type Contact, type Destination, type Method, type Pin } from './estimate.ts'
 import { loadPending, type Pending } from '../orders/localOrders.ts'
 
 type Draft = {
   lines: Line[]
   service: Service
-  reviewPackaging: boolean
   contact: Contact
   destination: Destination
   method: Method | null
@@ -16,14 +15,13 @@ type Draft = {
 
 function newDraft(): Draft {
   return {
-    lines: [], service: 'dine_in', reviewPackaging: false, contact: { name: '', phone: '' },
+    lines: [], service: 'dine_in', contact: { name: '', phone: '' },
     destination: initialDestination(), method: null, pending: null, revised: false,
   }
 }
 
 type WebCart = Draft & {
-  selectService: (service: Service) => void
-  confirmPackaging: () => void
+  selectService: (service: Service, choice?: Wrap) => void
   add: (line: Line) => void
   replace: (index: number, next: Line | null) => void
   setContact: (contact: Partial<Contact>) => void
@@ -36,17 +34,15 @@ type WebCart = Draft & {
 
 export const useWebCart = create<WebCart>((set) => ({
   ...newDraft(), pending: loadPending(),
-  selectService: (service) => set((state) => {
+  selectService: (service, choice) => set((state) => {
     if (state.pending || service === state.service) return state
     const switched = service === 'dine_in' || state.service === 'dine_in'
-    const lines = switched ? switchPackaging(state.lines,service) : state.lines
+    if (switched && service !== 'dine_in' && !choice && state.lines.some(l=>l.product.kind==='food')) return state
+    const lines = switched ? switchPackaging(state.lines,service,choice) : state.lines
     return {
       service, lines, destination: initialDestination(),
-      reviewPackaging: service !== 'dine_in' && (state.reviewPackaging ||
-        (switched && lines.some((l) => l.product.kind === 'food'))),
     }
   }),
-  confirmPackaging: () => set({ reviewPackaging: false }),
   add: (line) => set((s) => s.pending ? s : {
     destination: { ...s.destination, quote: null, confirmed: false },
     lines: addLine(s.lines, line) }),
@@ -59,7 +55,6 @@ export const useWebCart = create<WebCart>((set) => ({
     return {
       destination: { ...s.destination, quote: null, confirmed: false },
       lines: mergeLines(lines),
-      reviewPackaging: s.reviewPackaging && lines.some((l) => l.product.kind === 'food'),
     }
   }),
   setContact: (contact) => set((s) => ({ contact: { ...s.contact, ...contact } })),
@@ -68,7 +63,6 @@ export const useWebCart = create<WebCart>((set) => ({
   setDestination: (patch) => set((s) => ({
     destination: { ...s.destination, ...patch, ...(patch.failed ? { confirmed: false, quote: null } : {}) },
   })),
-  reorder:(lines,service)=>set(s=>s.pending?s:{...newDraft(),service,lines:mergeLines(lines),
-    reviewPackaging:service!=='dine_in' && lines.some(l=>l.product.kind==='food')}),
+  reorder:(lines,service)=>set(s=>s.pending?s:{...newDraft(),service,lines:mergeLines(lines)}),
   reset: () => set(newDraft()),
 }))

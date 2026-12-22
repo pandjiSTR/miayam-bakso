@@ -13,7 +13,7 @@ export function repeatLines(order:Pick<Order,'items'>, catalog:{products:Product
       if(!match) return {error:'Isian '+product.name+' berubah. Pilih kembali dari menu.'}
       options.push(match.name)
     }
-    const line={product,options,note:item.note??'',qty:item.qty,packaging:item.packaging,noodleChoice:item.noodle_choice}
+    const line={product,options,note:item.note??'',qty:item.qty,packaging:item.packaging,cutlery:!!item.cutlery_unit_fee,noodleChoice:item.noodle_choice}
     if(lineError(line)) return {error:'Pilihan '+product.name+' berubah. Pilih kembali dari menu.'}
     lines.push(line)
   }

@@ -21,6 +21,12 @@ begin
   assert pg_temp.step('new','preparing')->>'status'='preparing';
   assert pg_temp.step('preparing','ready')->>'status'='ready';
   assert pg_temp.step('ready','delivering')->>'status'='delivering';
+  assert pg_temp.step('delivering','ready')->>'status'='ready';
+  assert pg_temp.step('ready','preparing')->>'status'='preparing';
+  assert pg_temp.step('preparing','new')->>'status'='new';
+  assert pg_temp.step('new','preparing')->>'status'='preparing';
+  assert pg_temp.step('preparing','ready')->>'status'='ready';
+  assert pg_temp.step('ready','delivering')->>'status'='delivering';
 end
 $$;
 select pg_temp.reject($q$select pg_temp.step('delivering','completed')$q$,'P0001');
@@ -135,8 +141,12 @@ begin
   exception when raise_exception then null; end;
   perform api.set_payment_status(target||'{"expected":"pending_review","status":"unpaid"}',a);
   perform api.report_payment(attachment||jsonb_build_object('id',gen_random_uuid()),token);
-  perform api.set_payment_status(target||'{"expected":"pending_review","status":"paid"}',a);
-  saved := api.set_order_status(target||'{"expected":"new","status":"cancelled","reason":"Simulasi"}',a);
+  saved := api.set_payment_status(target||'{"expected":"pending_review","status":"paid"}',a);
+  assert saved->>'status'='preparing' and saved->>'payment_status'='paid';
+  perform api.set_order_status(target||'{"expected":"preparing","status":"ready"}',a);
+  saved := api.set_order_status(target||'{"expected":"ready","status":"preparing"}',a);
+  assert saved->>'payment_status'='paid';
+  saved := api.set_order_status(target||'{"expected":"preparing","status":"cancelled","reason":"Simulasi"}',a);
   assert saved->>'payment_status'='refund_due';
   begin
     perform api.set_payment_status(target||'{"expected":"refund_due","status":"refunded"}',a);

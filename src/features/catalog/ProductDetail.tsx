@@ -9,6 +9,7 @@ import {
 } from '@/features/cart/line'
 import { useWebCart } from '@/features/cart/webCart'
 import type { Product } from './catalog'
+import { Packaging } from '../cart/Packaging'
 import { ProductPhoto } from './ProductPhoto'
 import './detail.css'
 
@@ -53,6 +54,8 @@ export function FoodFields({ line, update }: EditProps) {
   const error = lineError(line)
   return (
     <>
+      {line.packaging !== 'none' && <Packaging fee={line.product.paperBowlFee} qty={line.qty}
+        value={{packaging:line.packaging,cutlery:line.cutlery}} change={choice=>update({...line,...choice})}/>}
       {bakso && (
         <fieldset className="detail-group">
           <legend>Pilihan mi</legend>
@@ -67,7 +70,7 @@ export function FoodFields({ line, update }: EditProps) {
             ))}
           </div>
           {line.noodleChoice === 'with' && <Options line={line} update={update} choices={noodles} />}
-          {error && <p role="status" className="mt-2 text-sm text-muted-foreground">{error}</p>}
+          {error && line.packaging!==null && <p role="status" className="mt-2 text-sm text-muted-foreground">{error}</p>}
         </fieldset>
       )}
       <fieldset className="detail-group">
@@ -75,25 +78,6 @@ export function FoodFields({ line, update }: EditProps) {
         {!bakso && <p className="text-sm text-muted-foreground">Bisa pilih lebih dari satu · Gratis</p>}
         <Options line={line} update={update} choices={fillings} />
       </fieldset>
-      {line.packaging !== 'none' && (
-        <fieldset className="detail-group">
-          <legend>Kemasan</legend>
-          {(['plastic', 'paper_bowl'] as const).map((value) => (
-            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3">
-              <input
-                className="size-5 accent-primary" type="radio" name="kemasan" value={value}
-                checked={line.packaging === value}
-                onChange={() => update({ ...line, packaging: value })}
-              />
-              {value === 'plastic' ? 'Plastik' : 'Paper bowl'}
-              <span className="ml-auto font-semibold">
-                {value === 'plastic' ? 'Gratis' : `+${formatRupiah(line.product.paperBowlFee)}`}
-              </span>
-            </label>
-          ))}
-          <p className="mt-2 text-sm text-muted-foreground">Kuah, sambal, dan pelengkap dikemas terpisah.</p>
-        </fieldset>
-      )}
       <div className="detail-group">
         <label htmlFor="catatan" className="font-bold">Catatan <span className="text-sm font-normal">(opsional)</span></label>
         <textarea
@@ -143,7 +127,7 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
           </button>
         </div>
         <div className="detail-scroll">
-          <div className="detail-image relative" data-kind={product.kind}><ProductPhoto product={product} detail />
+          <div className="detail-image relative" data-wrap={line.packaging!=='none'} data-kind={product.kind}><ProductPhoto product={product} detail />
             {product.photo && <button aria-label="Perbesar foto produk" className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full bg-black/65 text-white" onClick={()=>zoom.current?.showModal()}><ZoomIn/></button>}
           </div>
           {product.photo && <dialog className="photo-zoom" ref={zoom} aria-label={'Foto '+product.name}>
@@ -177,7 +161,7 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
             notify(editIndex===undefined?'Menu masuk keranjang':'Keranjang diperbarui')
             onDismiss()
           }}>
-            <span aria-live="polite">{editIndex === undefined ? 'Tambah' : 'Simpan perubahan'} · {formatRupiah(linePrice(line))}</span>
+            <span aria-live="polite">{line.packaging===null?'Pilih kemasan':editIndex === undefined ? 'Tambah' : 'Simpan'} · {formatRupiah(linePrice(line))}</span>
           </Button>
         </div>
       </div>

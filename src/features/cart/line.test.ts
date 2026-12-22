@@ -38,7 +38,8 @@ test('Mi Ayam hanya memiliki sawi di awal dan seluruh isian tambahan gratis', ()
 test('U02 — wajib pilih mi, Tanpa mi menghapus semua jenis dan menjaga pelengkap', () => {
   const item = initialLine(product('BK02'), 'pickup')
   assert.ok(lineError(item))
-  assert.equal(item.packaging, 'plastic')
+  assert.equal(item.packaging, null)
+  item.packaging='plastic'
   const withNoodles = chooseNoodles(item, 'with')
   assert.ok(lineError(withNoodles))
   const full = noodles.reduce(toggleOption, toggleOption(withNoodles, 'Toge'))
@@ -66,6 +67,8 @@ test('paper bowl dikenakan per porsi dan minuman tidak memakai kemasan', () => {
 
 test('tolak produk habis dan pilihan belum lengkap, pisahkan catatan serta isian', () => {
   const item = initialLine(product('MA01'), 'pickup')
+  assert.equal(addLine([],item).length,0)
+  item.packaging='plastic'
   assert.deepEqual(addLine([], { ...item, product: { ...item.product, available: false } }), [])
   assert.deepEqual(addLine([], initialLine(product('BK01'), 'pickup')), [])
   const lines = [item, item, { ...item, note: 'Tanpa kecap' }, toggleOption(item, 'Sawi')]
@@ -73,7 +76,7 @@ test('tolak produk habis dan pilihan belum lengkap, pisahkan catatan serta isian
   assert.deepEqual(lines.map((l) => l.qty), [2, 1, 1])
 })
 
-test('draf web menghapus biaya saat Di tempat dan meminta tinjau ulang saat bungkus', () => {
+test('draf web menghapus biaya saat Di tempat dan memerlukan pilihan saat berganti ke bungkus', () => {
   const { selectService, add } = useWebCart.getState()
   selectService('delivery')
   assert.equal(useWebCart.getState().service, 'delivery')
@@ -83,6 +86,17 @@ test('draf web menghapus biaya saat Di tempat dan meminta tinjau ulang saat bung
   selectService('dine_in')
   assert.deepEqual(useWebCart.getState().lines.map(linePrice), [16000, 3000])
   selectService('pickup')
-  assert.equal(useWebCart.getState().reviewPackaging, true)
+  assert.equal(useWebCart.getState().service,'dine_in')
+  selectService('pickup',{packaging:'plastic',cutlery:true})
+  assert.deepEqual(useWebCart.getState().lines.map(linePrice),[17000,3000])
+  selectService('delivery')
   assert.deepEqual(useWebCart.getState().lines.map((l) => l.packaging), ['plastic', 'none'])
+})
+
+test('alat makan per porsi memisahkan baris dan dibersihkan saat di tempat',()=>{
+  const item:Line={...initialLine(product('MA01'),'pickup'),packaging:'paper_bowl',qty:2}
+  const lines=addLine([item],{...item,cutlery:true})
+  assert.deepEqual(lines.map(linePrice),[29000,31000])
+  useWebCart.getState().selectService('dine_in')
+  assert.ok(useWebCart.getState().lines.every(l=>!l.cutlery))
 })

@@ -1,14 +1,12 @@
-import { chime } from './chime'
-import { useRef,useEffect, useLayoutEffect, useState } from 'react'
-import { Bike, Check, ChefHat, ClipboardCheck, Copy, Download, MessageCircle, ShoppingBag } from 'lucide-react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Bike, Check, ChefHat, ClipboardCheck, Copy, Download, ShoppingBag } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { OrderMessages, PaymentProof, Review } from './OrderMessages'
 import { formatDateWib,formatTimeWib,formatRupiah } from '@/lib/format'
 import { api, ApiError, endpoint } from '@/lib/warung'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { PageHeading } from '../cart/OrderParts'
-import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
-import { accessToken, amount, detail, remember, receiptSchema, summary, whatsapp, type Order } from './localOrders'
+import { accessToken, amount, detail, remember, receiptSchema, summary, type Order } from './localOrders'
 
 const states = {
   new: 'Baru', preparing: 'Diproses', ready: 'Siap', delivering: 'Diantar',
@@ -68,19 +66,15 @@ function QrImage({url,retry}: {url: string | null | undefined; retry: () => void
 }
 
 function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>void}) {
-  const phone = catalogStore(s => s.data?.shop.whatsapp ?? null)
-  const target = whatsapp(phone,order)
   const digital = order.method !== 'cash'
   const payable = order.payment_status === 'unpaid' && order.status !== 'cancelled'
   const info = order.instructions
   return (
     <aside>
-      <details className="order-section receipt-box" open>
-        <summary>Pembayaran</summary>
+      <details className="order-section receipt-box" open={payable || order.payment_status==='refund_due'}>
+        <summary>Pembayaran · {formatRupiah(order.total)}</summary>
         <dl className="order-costs">
           <div><dt>Metode</dt><dd>{methodName(order.method, order.service)}</dd></div>
-          <div><dt>Status pembayaran</dt><dd><span className="payment-tag" data-state={order.payment_status} role="status">{payments[order.payment_status]}</span></dd></div>
-          <div><dt>Total</dt><dd>{formatRupiah(order.total)}</dd></div>
         </dl>
         {payable && order.method === 'qris' && <QrImage url={info.qr_url} retry={refresh}/>}
         {payable && order.method === 'transfer' && info.account_number && (
@@ -92,15 +86,11 @@ function Payment({order,token,refresh}: {order:Order; token:string; refresh:()=>
         )}
         {payable && (digital ? <CopyButton text={String(order.total)} label="Salin nominal" />
           : <p className="mt-4">{order.service === 'delivery'
-          ? 'Bayar tunai saat pesanan diterima.' : 'Bayar tunai di warung saat menerima pesanan.'}</p>)}
+          ? 'Bayar saat pesanan tiba.' : 'Bayar tunai di kasir.'}</p>)}
         <PaymentProof order={order} refresh={refresh} report={data=>api('report_payment',data,token)}
           request={data=>api('guest_message',data,token)}/>
         {order.payment_status === 'refund_due' && <p role="status">Hubungi warung untuk pengembalian dana.</p>}
       </details>
-      {target && <a className="text-action" href={target} target="_blank" rel="noopener noreferrer">
-        <MessageCircle size={18}/> Buka WhatsApp
-      </a>}
-      <CopyButton text={summary(order)} label="Salin ringkasan" />
     </aside>
   )
 }
@@ -112,56 +102,46 @@ const progressText={
 }
 
 function Progress({order}:{order:Order}) {
-  if (order.status==='cancelled') return <p className="notice"><strong>Dibatalkan</strong> · Periksa bagian pembayaran untuk informasi dana.</p>
+  if (order.status==='cancelled') return <p className="notice"><strong>Pesanan dibatalkan</strong></p>
   const steps:Order['status'][]=['new','preparing','ready']
   if (order.service==='delivery') steps.push('delivering')
   steps.push('completed')
   const current=steps.indexOf(order.status)
-  return <><h3 className="progress-title" role="status">{progressText[order.status]}</h3>
+  return <><h3 className="progress-title" role="status">{order.status==='new' && order.method!=='cash' && order.payment_status!=='paid'
+      ? order.payment_status==='pending_review'?'Bukti sedang diperiksa':'Silakan bayar pesananmu'
+      :progressText[order.status]}</h3>
     <ol className="order-progress" data-complete={order.status==='completed'} aria-label="Progres pesanan">
     {steps.map((step,i)=>{
       const Icon=i<current?Check:stepIcons[step]
       return <li key={step} aria-current={i===current?'step':undefined} data-done={i<=current}>
       <span aria-hidden="true"><Icon size={18} strokeWidth={2.4}/></span>
-      {step==='new'?'Masuk':states[step]}
+      {step==='new'?(order.method==='cash'||(current===0 && order.payment_status==='paid')?'Masuk':'Bayar'):states[step]}
     </li>})}
   </ol></>
 }
 
 function Updates({order,checked}:{order:Order;checked:Date}) {
-  const [sound,enable]=useState(false)
-  const [error,fail]=useState('')
-  const audio=useRef<AudioContext|null>(null)
-  const state=order.status+order.payment_status
-  const previous=useRef(state)
-  useEffect(()=>()=>{void audio.current?.close();audio.current=null},[])
-  useEffect(()=>{
-    if(previous.current!==state && sound && audio.current?.state==='running')chime(audio.current)
-    previous.current=state
-  },[state,sound])
   const active=['new','preparing','ready','delivering'].includes(order.status)
   const paid=order.method==='cash'?undefined:order.timeline?.find(t=>t.value==='paid')?.at
-  const start=order.timeline?.find(t=>t.value==='preparing')?.at??paid??order.created_at
+  const start=order.timeline?.findLast(t=>t.value==='preparing')?.at??paid??order.created_at
   const ready=new Date(Math.max(Date.parse(start),order.prep_at?Date.parse(order.prep_at):0)+(order.eta??0)*60000)
   const waiting=order.method!=='cash' && order.payment_status!=='paid'
   return <div className="order-updates">
-    {active && order.shop?.busy && <p className="hint">Warung sedang ramai. Waktu persiapan bisa lebih lama.</p>}
+    {active && order.shop?.busy && <p className="hint">Warung sedang ramai.</p>}
     {order.eta && ['new','preparing'].includes(order.status) && <p className="prep-time">{waiting?
-      'Estimasi persiapan '+order.eta+' menit setelah pembayaran dikonfirmasi.':
-      ready>checked?'Perkiraan siap pukul '+formatTimeWib(ready):'Melewati estimasi awal. Hubungi warung untuk kabar terbaru.'}</p>}
-    <p className="hint">Diperbarui pukul {formatTimeWib(checked)}</p>
-    {active && <button className="text-action" aria-pressed={sound} onClick={async()=>{
-      if(sound)return enable(false)
-      try{const ctx=audio.current??=new AudioContext();await ctx.resume();chime(ctx);enable(true);fail('')}
-      catch{fail('Suara belum diizinkan browser.')}
-    }}>{sound?'Matikan suara status':'Aktifkan suara status'}</button>}
+      'Siap sekitar '+order.eta+' menit setelah lunas.':
+      ready>checked?'Perkiraan siap pukul '+formatTimeWib(ready):'Lebih lama dari perkiraan.'}</p>}
+  </div>
+}
+
+function Timeline({order}:{order:Order}) {
+  return <div className="order-updates">
     {order.timeline?.length ? <details><summary>Riwayat status</summary>
       {order.timeline.map((t,i)=><div className="between" key={i}>
         <strong>{t.value==='paid'?'Pembayaran lunas':t.value==='new'?'Pesanan masuk':states[t.value]}</strong>
         <small>{formatDateWib(new Date(t.at))} · {formatTimeWib(new Date(t.at))} WIB</small>
       </div>)}
     </details>:null}
-    {error && <p role="alert">{error}</p>}
   </div>
 }
 
@@ -222,12 +202,11 @@ export function OrderStatus() {
           setOrder(null)
           setError('Pesanan tidak dapat dibuka.')
           done = true
-        } else setError('Status belum diperbarui. Periksa jaringan dan izin penyimpanan.')
+        } else setError('Status belum diperbarui. Cek koneksi internet.')
       }
       if (!done && failures < 3) timer = window.setTimeout(check, failures ? 30000 : 8000)
     }
     void check()
-    if (!catalogStore.getState().data) void refreshCatalog()
     document.addEventListener('visibilitychange', check)
     window.addEventListener('online',check)
     return () => {
@@ -257,13 +236,7 @@ export function OrderStatus() {
             <p className="hint">{serviceNames[order.service]}</p>
             <Progress order={order}/>
             <Updates order={order} checked={checked}/>
-            {order.service === 'dine_in' && <p className="hint">Nomor pesanan juga menjadi nomor antrean.</p>}
             <OrderMessages order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
-            <details className="receipt-access">
-              <summary>Simpan akses pesanan</summary>
-              <p className="hint">Menghapus data browser akan menghapus akses di perangkat ini. Siapa pun dengan tautan ini bisa melihat pesanan, chat, dan bukti pembayaran. Simpan untuk diri sendiri.</p>
-              <PrivateLink reference={reference} token={token}/>
-            </details>
           </section>
           <section className="order-section receipt-items">
             <Review order={order} refresh={refresh} request={data=>api('guest_message',data,token)}/>
@@ -279,6 +252,13 @@ export function OrderStatus() {
                 Ongkir · {distanceText(order.distance_m)}<strong>{formatRupiah(order.delivery_fee)}</strong>
               </div>}
               <div className="between receipt-total">Total<strong>{formatRupiah(order.total)}</strong></div>
+              <CopyButton text={summary(order)} label="Salin ringkasan" />
+            </details>
+            <Timeline order={order}/>
+            <details className="receipt-access">
+              <summary>Simpan akses pesanan</summary>
+              <p className="hint">Akses hilang jika data browser dihapus. Simpan tautan untuk diri sendiri karena berisi akses ke chat dan bukti pembayaran.</p>
+              <PrivateLink reference={reference} token={token}/>
             </details>
             <Link className="text-action mt-4" to="/#menu">Kembali ke menu</Link>
           </section>

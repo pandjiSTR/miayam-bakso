@@ -1,7 +1,6 @@
 import { Activity } from './Operations'
 import { Panel } from './shared'
 import { useEffect, useRef, useState } from 'react'
-import { chime } from '../orders/chime'
 import { OrderMessages,QuickSettings } from '../orders/OrderMessages'
 import { useRemote } from './useRemote'
 import { Retry } from './shared'
@@ -12,7 +11,6 @@ import { readCount, readKey, useReadRevision } from '../orders/readState'
 import { admin } from './client'
 import { detailSchema, type Entry } from './model'
 import { OrderPanel } from './Orders'
-import { notify } from '@/components/Feedback'
 
 type Summary={preview:string;time:string;count:number;answered:number;seen:number;product?:string|undefined}
 export type Threads=Map<string,Summary>
@@ -82,15 +80,12 @@ export function Alerts({orders,threads,connection,version,refresh}:Props & {conn
   const [only,filter]=useState(false)
   const [read,mark]=useState(readAlerts)
   const [now,tick]=useState(Date.now)
-  const [sounds,setSounds]=useState<number[]>([])
-  const audio=useRef<AudioContext|null>(null)
-  const seen=useRef<Set<string>|null>(null)
   useReadRevision()
   useEffect(()=>{
     const timer=setInterval(()=>tick(Date.now()),15000)
     function sync(e:StorageEvent){if(e.key===readKeyAlerts)mark(readAlerts())}
     window.addEventListener('storage',sync)
-    return ()=>{clearInterval(timer);window.removeEventListener('storage',sync);void audio.current?.close();audio.current=null}
+    return ()=>{clearInterval(timer);window.removeEventListener('storage',sync)}
   },[])
   const alerts:Alert[]=[]
   let total=0
@@ -114,22 +109,6 @@ export function Alerts({orders,threads,connection,version,refresh}:Props & {conn
     mark(next)
     try{localStorage.setItem(readKeyAlerts,JSON.stringify([...next]))}catch{ /* Hanya tab ini. */ }
   }
-  useEffect(()=>{
-    if(!orders)return
-    const previous=seen.current
-    seen.current=new Set(alerts.map(a=>a.key))
-    const fresh=previous && alerts.find(a=>!previous.has(a.key)&&sounds.includes(a.kind))
-    if(fresh && audio.current?.state==='running')chime(audio.current,fresh.kind)
-  })
-  async function toggle(kind:number){
-    if(sounds.includes(kind)){setSounds(sounds.filter(k=>k!==kind));return}
-    try{
-      const context=audio.current??=new AudioContext()
-      await context.resume()
-      chime(context,kind)
-      setSounds(prev=>[...prev,kind])
-    }catch{notify('Browser belum mengizinkan suara')}
-  }
   return <>
     <div className="owner-alerts">
       <button type="button" aria-label={'Pusat notifikasi, '+unread.length+' belum dibaca'} onClick={()=>open(true)}>
@@ -150,9 +129,6 @@ export function Alerts({orders,threads,connection,version,refresh}:Props & {conn
         </button>
       </li>)}</ul>
       {!(only?unread:alerts).length && <p className="owner-note">Tidak ada notifikasi {only?'baru':'aktif'}.</p>}
-      <details className="sound-settings"><summary>Suara di tab ini · {sounds.length} aktif</summary>
-        {kinds.map((kind,i)=><label className="owner-check" key={kind}><input type="checkbox" checked={sounds.includes(i)} onChange={()=>toggle(i)}/>{kind}</label>)}
-      </details>
       <h3 className="mt-5">Aktivitas terbaru</h3>
       <Activity/>
     </Panel>}

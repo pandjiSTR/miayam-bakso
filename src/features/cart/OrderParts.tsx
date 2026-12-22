@@ -55,6 +55,7 @@ export function CostSummary({ lines }: { lines: Line[] }) {
       <dl className="order-costs">
         <div><dt>Produk</dt><dd>{formatRupiah(cost.product)}</dd></div>
         {service !== 'dine_in' && <div><dt>Kemasan</dt><dd>{cost.packaging ? formatRupiah(cost.packaging) : 'Gratis'}</dd></div>}
+        {cost.sets > 0 && <div><dt>Alat makan × {cost.sets}</dt><dd>{formatRupiah(cost.cutlery)}</dd></div>}
         {service === 'delivery' && (
           <div><dt>Ongkir</dt><dd>{cost.fee === null ? 'Dihitung setelah pilih lokasi' : formatRupiah(cost.fee)}</dd></div>
         )}

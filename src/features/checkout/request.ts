@@ -15,7 +15,7 @@ export function recoverDraft({body}: Pick<Pending,'body'>, catalog: Pick<Catalog
         available:false, price:Number(i.unit_price), paperBowlFee:Number(i.packaging_unit_fee),
         description:null, photo:'', bestseller:false, noodle_choice_required:false, options:[],
       },
-      options, qty:i.qty, packaging:i.packaging, noodleChoice:i.noodle_choice, note:i.note ?? '',
+      options, qty:i.qty, packaging:i.packaging, cutlery:!!i.cutlery, noodleChoice:i.noodle_choice, note:i.note ?? '',
     }
   })
   return {

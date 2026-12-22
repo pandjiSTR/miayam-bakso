@@ -27,7 +27,7 @@ function ReviewRow({item,reload}:{item:z.infer<typeof review>;reload:()=>void}){
   }
   return <li className="review-row">
     <div className="owner-row"><strong>#{item.number} · {formatDateWib(new Date(item.at))}</strong><b>★ {item.rating}/5</b></div>
-    <p>{item.body||'Penilaian tanpa komentar'}</p>
+    {item.body && <p>{item.body}</p>}
     <button className="owner-link" disabled={busy} aria-pressed={item.follow} onClick={()=>save('follow')}>
       {item.follow?'✓ Perlu tindak lanjut':'Tandai untuk ditindaklanjuti'}</button>
     {item.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{item.reply}</p></blockquote>}

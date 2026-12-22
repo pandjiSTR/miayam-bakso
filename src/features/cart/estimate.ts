@@ -1,4 +1,4 @@
-import { linePrice, type Line, type Service } from './line.ts'
+import { cutleryPrice, linePrice, type Line, type Service } from './line.ts'
 
 export const serviceNames = {
   dine_in: 'Di tempat', pickup: 'Ambil sendiri', delivery: 'Diantar',
@@ -31,13 +31,14 @@ export function distanceText(meters: number) {
 export function estimate(lines: Line[], service: Service, destination: Destination, minimum = 2) {
   const product = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0)
   const subtotal = lines.reduce((sum, l) => sum + linePrice(l), 0)
+  const sets = lines.reduce((sum,l)=>sum+(l.cutlery ? l.qty : 0),0)
   const portions = lines.reduce((sum, l) => sum + (l.product.kind === 'food' ? l.qty : 0), 0)
   const delivery = service === 'delivery'
   const missing = delivery ? Math.max(0, minimum - portions) : 0
   const fee = !delivery ? 0 : destination.confirmed && !destination.failed
     ? destination.quote && destination.quote.expires > Date.now() ? destination.quote.delivery_fee : null : null
   return {
-    product, subtotal, packaging: subtotal - product, missing, fee,
+    product, subtotal, sets, cutlery: sets * cutleryPrice, packaging: subtotal - product - sets * cutleryPrice, missing, fee,
     total: fee === null ? null : subtotal + fee,
   }
 }
@@ -47,7 +48,8 @@ export function lineDescription(line: Line) {
   return [
     line.noodleChoice === 'without' ? 'Tanpa mi' : '',
     line.options.join(', ') || (!line.noodleChoice ? 'Tanpa isian tambahan' : ''),
-    line.packaging === 'none' ? '' : line.packaging === 'plastic' ? 'Plastik' : 'Paper bowl',
+    !line.packaging || line.packaging === 'none' ? '' : line.packaging === 'plastic' ? 'Plastik' : 'Paper bowl',
+    line.cutlery ? `Alat makan × ${line.qty}` : '',
   ].filter(Boolean).join(' · ')
 }
 
@@ -55,11 +57,9 @@ export type Contact = { name: string; phone: string }
 
 export function fieldErrors(service: Service, contact: Contact, destination: Destination) {
   const phone = contact.phone.replace(/[\s()-]/g, '')
-  const required = service !== 'dine_in'
   return {
     name: contact.name.trim() ? '' : 'Masukkan nama singkat.',
-    phone: !phone && required ? 'Masukkan nomor WhatsApp.'
-      : contact.phone.trim() && !/^(?:0|\+?62)8\d{7,12}$/.test(phone)
+    phone: contact.phone.trim() && !/^(?:0|\+?62)8\d{7,12}$/.test(phone)
         ? 'Gunakan nomor WhatsApp berawalan 08 atau +628.' : '',
     address: service === 'delivery' && !destination.address.trim() ? 'Masukkan alamat lengkap.' : '',
   }

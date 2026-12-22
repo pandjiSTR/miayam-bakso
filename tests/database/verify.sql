@@ -24,6 +24,7 @@ set constraints all deferred;
 \ir catalog.sql
 savepoint backend;
 \ir checkout.sql
+\ir packaging.sql
 \ir workflows.sql
 \ir messages.sql
 \ir operations.sql

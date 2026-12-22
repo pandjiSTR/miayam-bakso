@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultTab, invalidRate, nextAction, phoneLink, type Entry } from './model.ts'
+import { defaultTab, invalidRate, nextAction, nextStage, previousStage, phoneLink, type Entry } from './model.ts'
 
 const digital: Pick<Entry, 'method' | 'payment_status' | 'status' | 'service'> = {
   method: 'transfer', payment_status: 'unpaid', status: 'new', service: 'pickup',
@@ -53,4 +53,16 @@ test('Panel pesanan membuka bagian yang sesuai dengan tindakan berikutnya', () =
   const cod = {...digital,method:'cash',service:'delivery'} as const
   assert.equal(defaultTab({...cod,status:'ready'}),'detail')
   assert.equal(defaultTab({...cod,status:'delivering'}),'payment')
+})
+
+test('Kartu hanya menawarkan langkah langsung yang valid',()=>{
+  assert.equal(nextStage(digital),null)
+  assert.equal(nextStage({...digital,payment_status:'pending_review'}),null)
+  assert.equal(nextStage({...digital,payment_status:'paid',status:'preparing'}),'ready')
+  assert.equal(nextStage({...digital,method:'cash',status:'ready'}),null)
+  assert.equal(nextStage({...digital,method:'cash',status:'ready',service:'delivery'}),'delivering')
+  assert.equal(previousStage('delivering'),'ready')
+  assert.equal(previousStage('ready'),'preparing')
+  assert.equal(previousStage('preparing'),'new')
+  for(const status of ['new','completed','cancelled'] as const) assert.equal(previousStage(status),null)
 })

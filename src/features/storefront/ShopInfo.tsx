@@ -78,6 +78,7 @@ export function ShopInfo() {
 
 const reviews=z.object({
   average:z.number().min(1).max(5).nullable(),count:z.int().nonnegative(),
+  distribution:z.array(z.int().nonnegative()).length(5),
   recent:z.array(z.object({body:z.string(),reply:z.string().optional(),rating:z.int().min(1).max(5)})),
 })
 
@@ -98,21 +99,20 @@ function Reviews() {
       <p role="alert">Ulasan belum dapat dimuat. <button className="text-action"
         onClick={()=>{setResult(undefined);setRetry(n=>n+1)}}>Coba lagi</button></p> :
       result.count===0 ? <p>Belum ada ulasan. Beri penilaian setelah pesanan selesai.</p> : <>
-        {result.recent.length < result.count && <p className="hint">Rata-rata seluruh penilaian dan sebaran {result.recent.length} penilaian terbaru.</p>}
         <div className="review-summary">
           <div><strong>★ {result.average?.toLocaleString('id-ID',{minimumFractionDigits:1, maximumFractionDigits:1})}</strong>
             <p>{result.count} penilaian</p></div>
           <div>{[5,4,3,2,1].map(n=>{
-            const count=result.recent.filter(r=>r.rating===n).length
+            const count=result.distribution[n-1] ?? 0
             return <div className="rating-bar" key={n}>
-              <span>{n} ★</span><meter aria-label={n+' bintang'} value={count} max={result.recent.length || 1}/><span>{count}</span>
+              <span>{n} ★</span><meter aria-label={n+' bintang'} value={count} max={result.count}/><span>{count}</span>
             </div>
           })}</div>
         </div>
         <h3 className="mt-5">{result.recent.length < result.count ? result.recent.length+' penilaian terbaru' : 'Semua penilaian'}</h3>
         <ul className="divide-y">{result.recent.map((r,i)=><li key={i} className="py-4 wrap-anywhere">
           <strong className="stars" aria-label={r.rating+' dari 5 bintang'}>{'★'.repeat(r.rating)}<span>{'★'.repeat(5-r.rating)}</span></strong>
-          <p>{r.body}</p>
+          {r.body && <p>{r.body}</p>}
           {r.reply && <blockquote className="shop-answer"><strong>Balasan warung</strong><p>{r.reply}</p></blockquote>}
         </li>)}</ul>
       </>}

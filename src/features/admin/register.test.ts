@@ -13,7 +13,7 @@ test('U11 dan U25 · kasir bungkus, uang kurang diblokir, uang lebih di luar tag
   draft.cash='20000'
   draft.lines=[line]
   assert.equal(canPay(draft),false)
-  const selected=chooseNoodles(line,'without')
+  const selected=chooseNoodles({...line,packaging:'plastic'},'without')
   draft.lines=addLine([selected],selected)
   assert.equal(draft.lines.length,1)
   assert.equal(saleTotal(draft.lines),32000)
@@ -46,8 +46,8 @@ test('Kemasan mengikuti layanan, pembayaran digital perlu diperiksa dan revisi m
   assert.equal('cash_received' in first,false)
   draft.service='pickup'
   draft.lines=switchPackaging(draft.lines,'pickup')
-  draft.review=true
   assert.equal(canPay(draft),false)
-  draft.review=false
+  draft.lines=switchPackaging(draft.lines,'pickup',{packaging:'plastic',cutlery:true})
+  assert.equal(buildSale(draft).total,'14000')
   assert.notEqual(buildSale(draft).idempotency_key,first.idempotency_key)
 })

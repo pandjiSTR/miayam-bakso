@@ -26,6 +26,7 @@ html:has(dialog.detail[open]) {
   scroll-padding-block: 1rem;
 }
 .detail-image {
+  width: 100%;
   aspect-ratio: 1.8;
   max-height: 32dvh;
   overflow: hidden;
@@ -116,3 +117,5 @@ html:has(dialog.detail[open]) {
 .photo-zoom::backdrop { background:#100600eb; }
 .photo-zoom img { max-height:88dvh; max-width:94vw; border-radius:16px; object-fit:contain; }
 .photo-zoom svg { position:absolute; right:8px; top:8px; width:44px; height:44px; padding:10px; border-radius:50%; background:#0009; }
+.detail-image[data-wrap=true] { max-height:min(23dvh,230px); }
+.detail-scroll .text-action { background:var(--muted); border-radius:12px; padding:8px 14px; }

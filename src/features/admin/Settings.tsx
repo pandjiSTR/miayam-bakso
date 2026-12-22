@@ -159,7 +159,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
       {section==='profil' && <>
         <label>Nama toko<input required name="name" defaultValue={s.name}/></label>
         <Picture title="Logo toko" src={productPhoto('',s.logo_path)} file={file} select={setFile}/>
-        <label>WhatsApp<input type="tel" name="whatsapp" defaultValue={s.whatsapp ?? ''}/></label>
+        <label>WhatsApp (opsional)<input type="tel" name="whatsapp" defaultValue={s.whatsapp ?? ''}/></label>
         <label>Alamat<textarea name="address" defaultValue={s.address ?? ''}/></label>
         <h3>Pin toko</h3>
         <ShopPin lat={s.lat} lng={s.lng}/>
