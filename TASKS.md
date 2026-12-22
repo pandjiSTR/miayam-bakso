@@ -2,7 +2,7 @@
 
 ## Kemasan dan tahapan pesanan · 22 Desember 2026
 
-- [ ] Pelaksanaan dimulai. Periksa migrasi lokal, Playwright, migrasi hosted, GitHub dan Vercel secara berurutan.
+- [x] Setelah pengujian dan migrasi, GitHub main `df4afc1` berhasil tayang di Vercel. Verifikasi browser bawaan pada produksi tanpa transaksi. Pilihan awal kosong pada Ambil sendiri, Diantar dan Kasir bungkus. Dua Mi Ayam, paper bowl dan alat makan Rp31.000. Di tempat bebas pilihan bungkus. Info Toko memuat kelima penilaian, termasuk tiga tanpa komentar, dan total grafik lima. Antrean kosong, pusat notifikasi tanpa pengaturan suara. Lebar 360, 390, 768, 1280 dan 1440 px tanpa luapan horizontal pada halaman yang diperiksa, konsol tanpa galat teramati. Perubahan tahap pesanan, pembayaran dan pengiriman rating hanya diuji secara terisolasi.
 
 - [x] Susun [rencana pelaksanaan](IMPLEMENTATION_PLAN.md#rencana-pelaksanaan) sesuai permintaan terbaru. Konfirmasi Rp1.000 per set per porsi terpilih. Tinjauan kode menemukan penyaring komentar kosong di `api.get_reviews` dan grafik yang hanya menghitung daftar terbaru. Belum diuji dalam transaksi.
 - [x] PRD §4–6, §8, U01–U03, U06, U09–U12, U20–U27, U31–U37. Implementasi lokal pilihan kemasan, alat makan per porsi, kontak opsional, status ringkas tanpa suara, perubahan tahap dari kartu dan ulasan tanpa komentar.
