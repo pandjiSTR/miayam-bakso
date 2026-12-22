@@ -6,7 +6,7 @@
 - [x] Playwright di browser bawaan dengan PostgreSQL 17 sementara. Kasir bungkus dua porsi Rp32.000, tunai Rp50.000, kembalian Rp18.000. Ringkasan menampilkan satu transaksi dan dua porsi. Tidak ada luapan halaman pada lima lebar di seluruh tab admin serta laporan dan rentang kustom.
 - [x] Uji pelanggan dan admin pada 360, 390, 768, 1280 dan 1440 px di browser bawaan. Periksa sampul, navigasi, Unduh, pencarian kosong dalam kategori Minuman, detail, checkout dan status. Pembayaran web Rp16.000 di Kasir memperbarui pesanan asal menjadi Lunas. Ulangi dengan tablet setelah memperbaiki label Tutup yang terbelah. Tidak ada galat konsol yang teramati. Hentikan kedua klaster sementara.
 - [x] Lint, tipe, 40/40 tes serta build lokal dan hosted lulus sebelum push. Transaksi hanya di lingkungan terisolasi dengan autentikasi simulasi.
-- [ ] Periksa deployment Vercel dan tampilan produksi tanpa membuat transaksi.
+- [x] GitHub main `7f5d9b4` dan Vercel berhasil. Verifikasi produksi dengan browser bawaan di lima lebar yang sama. Beranda dan Info Toko memuat sampul 2400 × 1600 tanpa label ilustrasi. Lihat Menu membuka katalog dan Unduh tampil setelah jam layanan. Ringkasan, laporan, Produk, Kasir, Pengaturan dan Pesanan dapat dibuka tanpa luapan horizontal atau galat konsol yang teramati. Tanpa transaksi atau perubahan pengaturan di produksi.
 
 ## Penghapusan struk dan perapian antarmuka · 22 Desember 2026
 
