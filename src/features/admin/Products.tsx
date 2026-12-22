@@ -152,7 +152,9 @@ function ProductRow({product:p,edit,refresh}:{product:Product;edit:()=>void;refr
     <div className="owner-row">
       <button className="product-edit" aria-label={'Edit '+p.name} onClick={edit}>
         {photo ? <img src={photo} loading="lazy" alt=""/>:<Soup/>}
-        <span><strong>{p.name}</strong><br/>{formatRupiah(p.price)}{p.bestseller?' · Terlaris otomatis':p.recommended?' · Rekomendasi':''}</span>
+        <span><strong>{p.name}</strong>{formatRupiah(p.price)}
+          {(p.bestseller||p.recommended) && <small>{p.bestseller?'Terlaris otomatis':'Rekomendasi'}</small>}
+        </span>
       </button>
       <button className="owner-stock" role="switch" aria-label={'Ketersediaan '+p.name} aria-checked={p.available}
         disabled={save.busy} onClick={toggle}><i/>{save.busy?'Menyimpan…':p.available?'Tersedia':'Habis'}</button>
@@ -189,13 +191,14 @@ export function ProductsPage() {
     {error && <Retry error={error} retry={refresh}/>}
     {!data && !error && <p role="status" className="loading-bar">Memuat produk…</p>}
     {data && <>
-      <div className="owner-tabs">
+      <div className="catalog-tools">
         <button onClick={()=>select('category')}>Kelola kategori</button>
         <button onClick={()=>select('option')}>Kelola isian</button>
+        <a target="_blank" rel="noreferrer" href="/#menu" aria-label="Pratinjau pelanggan">Pratinjau ↗</a>
       </div>
-      <div className="order-filters">
+      <div className="catalog-filters">
         <label className="owner-search"><Search size={20} aria-hidden="true"/>
-          <input type="search" aria-label="Cari produk" placeholder="Cari produk" value={search} onChange={e=>setSearch(e.target.value)}/>
+          <input type="search" aria-label="Cari produk" placeholder="Cari produk…" value={search} onChange={e=>setSearch(e.target.value)}/>
         </label>
         <select className="category-select" aria-label="Filter kategori" value={category} onChange={e=>choose(e.target.value)}>
           <option value="">Semua kategori</option>
@@ -203,12 +206,11 @@ export function ProductsPage() {
         </select>
         <select aria-label="Filter stok" className="category-select" value={stock} onChange={e=>setStock(e.target.value)}>
           <option value="">Semua stok</option><option value="yes">Tersedia</option><option value="no">Habis</option></select>
-        <p role="status" className="owner-sub">{filtered.length} produk</p>
       </div>
-      <div className="flex flex-wrap gap-x-5">
+      <div className="catalog-actions">
+        <p role="status">{filtered.length} produk</p>
         <button className="owner-link" aria-pressed={batch} onClick={()=>{enable(!batch);check([])}}>{batch?'Batal pilih':'Pilih beberapa'}</button>
-        <button className="owner-link" disabled={save.busy} onClick={()=>bulk(data.products,true)}>Sediakan semua produk</button>
-        <a className="owner-link" target="_blank" rel="noreferrer" href="/#menu">Pratinjau pelanggan ↗</a>
+        <button className="owner-link" disabled={save.busy || data.products.every(p=>p.available)} onClick={()=>bulk(data.products,true)}>Sediakan semua</button>
       </div>
       {batch && <div className="owner-note flex flex-wrap items-center gap-x-5">
         <button className="owner-link" onClick={()=>check(filtered.map(p=>p.id))}>Pilih semua hasil</button>

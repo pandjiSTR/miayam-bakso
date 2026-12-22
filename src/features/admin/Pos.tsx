@@ -121,7 +121,7 @@ export default function Pos({session,refresh,version}:Props) {
 
   return <>
     <title>Kasir · Mie Ayam Bakso Pak Dodo</title>
-    <div className="owner-heading"><h1>Kasir</h1>{typeof navigator.vibrate==='function' && <label className="owner-check"><input type="checkbox" checked={haptic} onChange={e=>vibrate(e.target.checked)}/>Getar saat berhasil</label>}</div>
+    <div className="owner-heading"><h1>Kasir</h1>{typeof navigator.vibrate==='function' && <label className="owner-check pos-haptic"><input type="checkbox" checked={haptic} onChange={e=>vibrate(e.target.checked)}/>Getar saat berhasil</label>}</div>
     <div className="owner-tabs" role="group" aria-label="Sumber transaksi">
       <button aria-pressed={!web} onClick={()=>setWeb(false)}>{result?'Hasil transaksi':pending?'Transaksi tertunda':'Transaksi baru'}</button>
       <button aria-pressed={web} onClick={()=>setWeb(true)}>Bayar pesanan web</button>

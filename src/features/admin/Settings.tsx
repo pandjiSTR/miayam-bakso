@@ -209,7 +209,7 @@ export function SettingsPage({settings,update,logout}:Props) {
       {panels.map(([key,label,Icon])=><Link key={key} to={'#'+key} replace>
         <Icon/><div><h2>{label}</h2><p className="owner-sub">{summaries[key]}</p></div><ChevronRight/>
       </Link>)}
-      <Button variant="ghost" onClick={logout}><LogOut/>Keluar</Button>
+      <div className="settings-logout"><Button variant="ghost" onClick={logout}><LogOut/>Keluar</Button></div>
     </div>
     {panel && <SettingsEditor key={panel[0]} section={panel[0]} title={panel[1]} settings={settings}
       update={update} close={()=>navigate('/admin/settings',{replace:true})}/>}

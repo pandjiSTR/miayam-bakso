@@ -14,13 +14,10 @@ export function Storefront() {
       <title>{shop.name}</title>
       <header className="shop-hero">
         <div className="hero-photo">
-          <img src="/images/sampul.jpg" width="1536" height="1024" fetchPriority="high" alt="Mi ayam bakso dengan sawi dan bawang goreng" />
+          <img src="/images/sampul.jpg" width="2400" height="1600" fetchPriority="high" alt="Mi ayam dan dua mangkuk bakso di atas meja kayu" />
           <div className="shop-logo">
             <ShopLogo path={shop.logo_path} />
           </div>
-          <span className="absolute right-4 top-5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white">
-            Foto ilustrasi
-          </span>
         </div>
         <div className="shop-intro">
           <ShopStatus />

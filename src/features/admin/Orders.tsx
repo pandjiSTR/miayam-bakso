@@ -181,16 +181,18 @@ export function Orders(props:QueueProps) {
   return <>
     <title>Pesanan · Mie Ayam Bakso Pak Dodo</title>
     <div className="owner-heading"><h1>Pesanan</h1><button className="owner-link" onClick={props.refresh}>Muat ulang</button></div>
-    <div className="owner-tabs" role="group" aria-label="Status pesanan">
-      {tabs.map(([key,title])=><button key={key} aria-pressed={tab===key}
+    <div className="owner-tabs queue-tabs" role="group" aria-label="Status pesanan">
+      {tabs.map(([key,title])=>{
+        const count=key==='active'?props.active?.length:tab===key?orders?.length:undefined
+        return <button key={key} aria-pressed={tab===key}
         onClick={()=>{if(tab!==key)history.setData(undefined);setTab(key);choose('');setStage('');setReview(false)}}>
-          {title}{(key==='active'?props.active:tab===key?orders:null) && <span className="tab-count" aria-hidden="true">
-            {key==='active'?props.active?.length:orders?.length}</span>}
-        </button>)}
+          {title}{count!==undefined && <span className="tab-count" data-empty={count===0} aria-hidden="true">{count}</span>}
+        </button>
+      })}
     </div>
-    <div className="order-filters">
+    <div className="order-filters queue-filters">
       <label className="owner-search"><Search aria-hidden="true" size={20}/>
-        <input type="search" aria-label="Cari nomor atau nama" placeholder="Cari nomor atau nama" value={search}
+        <input type="search" aria-label="Cari nomor atau nama" placeholder="Cari nomor atau nama…" value={search}
           onChange={e=>setSearch(e.target.value)}/></label>
       <select value={service} className="category-select" aria-label="Filter layanan" onChange={e=>choose(e.target.value)}>
         <option value="">Semua layanan</option>

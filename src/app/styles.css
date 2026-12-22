@@ -8,7 +8,8 @@
   --primary: #b90000;
   --primary-foreground: #fff;
   --muted: #f6f5f3;
-  --shadow: 0 3px 7px #3b210505, 0 10px 26px #3b210509;
+  --shadow: 0 2px 5px #3b210505, 0 8px 22px #3b210508;
+  --menu-ratio: 1.32;
   --cream: #fff7ec;
   --muted-foreground: #52525b;
   --accent: #fff0ed;
@@ -17,6 +18,10 @@
   --input: #a1a1aa;
   --ring: var(--primary);
   --radius: 1rem;
+}
+
+@media (min-width: 768px) {
+  :root { --menu-ratio: 1.22; }
 }
 
 @theme inline {
@@ -88,6 +93,9 @@
 .page-skeleton div:nth-child(3) { grid-column: 1/-1; min-height: 52px; }
 .loading-bar { padding: 1rem; color: var(--muted-foreground); }
 @media (prefers-reduced-motion:no-preference) {
+  :where(.customer-dock, .services, .categories, .shop-intro, .owner-tabs, .owner-bar) :is(button, a) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
   .page-skeleton div, .loading-bar { animation: shimmer 1.6s infinite linear; }
   @keyframes shimmer { to { background-position: -100% 0; } }
   button:active:enabled, a.bg-primary:active { transform: scale(.985); }

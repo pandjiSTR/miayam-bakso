@@ -1,5 +1,10 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Sampul dan tata letak · 22 Desember 2026
+
+- Sampul 2400 × 1600 px dari pemilik menggantikan sampul lama. Hapus label ilustrasi di beranda dan Info Toko. Pertahankan foto produk, banner layar penuh, logo serta tombol Lihat Menu.
+- Utamakan omzet di Ringkasan, sejajarkan kontrol admin dan samakan proporsi foto Kasir dengan katalog. Tempatkan Unduh setelah jam layanan pada HP. Alur transaksi tetap sama.
+
 ## Penghapusan struk · 22 Desember 2026
 
 - Revisi pemilik menggantikan keputusan tentang struk di bawah. Hapus cetak, unduh, berbagi dan pengaturan pesan struk di seluruh aplikasi. Pertahankan konfirmasi transaksi, rincian pesanan, kembalian, unggahan bukti pembayaran, rekap kasir dan ekspor laporan PDF serta Excel.

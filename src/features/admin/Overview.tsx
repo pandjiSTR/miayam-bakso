@@ -126,9 +126,16 @@ function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
   if(error) return <Retry error={error} retry={refresh}/>
   if(!r) return <p role="status" className="loading-bar">Memuat ringkasan…</p>
   const comparison=r.transactions || previous.data?.transactions ? previous.data : undefined
+  const activeCount=active?.length??r.active
+  const priorities=[
+    {to:'/admin/orders?filter=new',label:'Pesanan baru',count:active?.filter(o=>o.status==='new').length},
+    {to:'/admin/orders?filter=late',label:'Menunggu ≥15 menit',count:active?.filter(o=>o.status==='new' && now-Date.parse(o.created_at)>=900000).length},
+    {to:'/admin/orders?filter=verify',label:'Perlu verifikasi',count:active?.filter(o=>o.payment_status==='pending_review').length},
+    {to:'/admin/chat?filter=reply',label:'Belum dibalas',count:active?.filter(o=>o.awaiting_reply).length},
+  ]
   return <>
-    {previous.error && <p className="owner-sub mb-3">Perbandingan belum tersedia.</p>}
-    {comparison && <p className="owner-sub mb-3">Dibandingkan {formatDateWib(new Date(before.from))}{before.from!==before.to && ' – '+formatDateWib(new Date(before.to))}</p>}
+    {previous.error && <p className="sales-comparison">Perbandingan belum tersedia.</p>}
+    {comparison && <p className="sales-comparison">Dibandingkan {dateLabel(before)}</p>}
     <dl className="sales-metrics">
       <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd>{comparison && <small>{compareMetric(r.revenue,comparison.revenue)}</small>}</div>
       <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd>{comparison && <small>{compareMetric(r.transactions,comparison.transactions)}</small>}</div>
@@ -136,14 +143,11 @@ function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
       <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd>{comparison && <small>{compareMetric(r.average,comparison.average)}</small>}</div>
       <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd>{comparison && <small>{compareMetric(r.delivery_fee,comparison.delivery_fee)}</small>}</div>
     </dl>
-    <Link to="/admin/orders" className="sales-active">
-      <ClipboardList size={20}/>{active?.length??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
+    <Link to="/admin/orders" className="sales-active" data-empty={activeCount===0}>
+      <ClipboardList size={20}/>{activeCount} pesanan aktif saat ini<ChevronRight size={18}/>
     </Link>
     <div className="action-summary">
-      <Link to="/admin/orders?filter=new"><b>{active?.filter(o=>o.status==='new').length??'–'}</b> Pesanan baru</Link>
-      <Link to="/admin/orders?filter=late"><b>{active?.filter(o=>o.status==='new' && now-Date.parse(o.created_at)>=900000).length??'–'}</b> Menunggu ≥15 menit</Link>
-      <Link to="/admin/orders?filter=verify"><b>{active?.filter(o=>o.payment_status==='pending_review').length??'–'}</b> Perlu verifikasi</Link>
-      <Link to="/admin/chat?filter=reply"><b>{active?.filter(o=>o.awaiting_reply).length??'–'}</b> Belum dibalas</Link>
+      {priorities.map(({to,label,count})=><Link key={to} to={to}><b data-empty={!count}>{count??'–'}</b> {label}</Link>)}
     </div>
     <ExportActions report={r} range={range}/>
     {full && <section className="report-box mb-5">
@@ -191,6 +195,12 @@ function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
   </>
 }
 
+function dateLabel({from,to}:Range) {
+  if(from===to) return formatDateWib(new Date(from))
+  if(from.slice(0,7)===to.slice(0,7)) return Number(from.slice(-2))+'–'+formatDateWib(new Date(to))
+  return formatDateWib(new Date(from))+' – '+formatDateWib(new Date(to))
+}
+
 export default function Overview(props:Props) {
   const [today,setToday]=useState(()=>todayWib())
   const [period,choose]=useState<Period>('Hari ini')
@@ -209,11 +219,16 @@ export default function Overview(props:Props) {
   const invalid=dates.from.length!==10 || dates.to.length!==10 || dates.from>dates.to
   return <div className="report-page">
     <title>Ringkasan · Mie Ayam Bakso Pak Dodo</title>
-    <div className="owner-heading"><h1>{full?'Laporan lengkap':'Ringkasan'}</h1>
-      <Link className="owner-link" to="/admin/reviews">Ulasan</Link></div>
+    <div className="report-header">
+      <div className="owner-heading"><h1>{full?'Laporan lengkap':'Ringkasan'}</h1>
+        <Link className="owner-link" to="/admin/reviews">Ulasan</Link>
+      </div>
+      <div className="report-actions">
+        <button onClick={()=>openDaily(true)}><Wallet size={17}/>Rekap tutup kasir</button>
+        <button onClick={()=>show(!full)}><ChartColumn size={17}/>{full?'Kembali ke ringkasan':'Laporan lengkap'}</button>
+      </div>
+    </div>
     {daily && <DailyClose version={props.version} close={()=>openDaily(false)}/>}
-    <button className="owner-link mb-3 mr-5" onClick={()=>openDaily(true)}>Rekap tutup kasir</button>
-    <button className="owner-link mb-3" onClick={()=>show(!full)}>{full?'Kembali ke ringkasan':'Laporan lengkap'}</button>
     {full && <div className="sales-filters">
       {([['channel','Kanal',{web:'Web',pos:'Kasir'}],['method','Pembayaran',methods],['service','Layanan',serviceNames]] as const).map(([key,name,values])=>
         <label key={key}>{name}<select className="category-select" value={filters[key]??''}
@@ -230,8 +245,7 @@ export default function Overview(props:Props) {
       <Button type="submit" disabled={invalid}>Terapkan</Button>
       {invalid && <p role="alert" className="owner-alert">Lengkapi tanggal dan pastikan tanggal akhir tidak mendahului tanggal awal.</p>}
     </form>}
-    <p className="owner-sub sales-caption">{formatDateWib(new Date(range.from))}
-      {range.from!==range.to && ' – '+formatDateWib(new Date(range.to))} · WIB</p>
+    <p className="sales-caption">{dateLabel(range)} · WIB</p>
     <Sales key={JSON.stringify([range,full])} full={full} range={range} {...props}/>
   </div>
 }

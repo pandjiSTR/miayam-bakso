@@ -19,8 +19,9 @@ export function Menu() {
   const [term,search]=useState('')
   const [popular,filter]=useState(false)
   const hasPopular=products.some(p=>p.bestseller && p.available && (category==='Semua' || category===p.category))
+  const onlyPopular = popular && hasPopular
   const visible = products.filter(p=>(category==='Semua'||p.category===category) &&
-    (!popular || !hasPopular || (p.bestseller && p.available)) && matchesMenu(p.name,term))
+    (!onlyPopular || (p.bestseller && p.available)) && matchesMenu(p.name,term))
 
   return (
     <section id="menu" aria-label="Menu" className="menu">
@@ -66,7 +67,10 @@ export function Menu() {
           </li>
         ))}
       </ul>
-      {visible.length === 0 && <p role="status">{popular && hasPopular?'Tidak ada menu terlaris yang cocok.':'Menu tidak ditemukan.'} <button className="text-action" onClick={()=>{if(popular)filter(false);else search('')}}>{popular?'Lihat semua hasil':'Hapus pencarian'}</button></p>}
+      {visible.length === 0 && <p role="status" className="menu-empty">
+        {term.trim() ? <>“{term.trim()}” tidak ditemukan{onlyPopular ? ' pada menu terlaris' : ''}{category === 'Semua' ? '' : ` di kategori ${category}`}.</> : 'Belum ada menu di kategori ini.'}
+        {term.trim() && <button className="text-action" onClick={()=>{if(onlyPopular)filter(false);else search('')}}>{onlyPopular?'Lihat semua hasil':'Hapus pencarian'}</button>}
+      </p>}
 
       {selected && <ProductDetail product={selected} onDismiss={() => setSelected(null)} />}
     </section>

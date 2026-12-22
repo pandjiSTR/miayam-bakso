@@ -150,10 +150,10 @@ export function ProductDetail({ product, draft, editIndex, onDismiss }: DetailPr
             <button aria-label="Tutup foto" onClick={()=>zoom.current?.close()}><img src={product.photo} alt={product.name}/><X/></button>
           </dialog>}
           <div className="px-5 sm:px-6">
-            <div className="py-4">
+            <div className="detail-intro">
               <h2 id="nama-menu" className="text-2xl leading-tight tracking-tight sm:text-3xl">{product.name}</h2>
               {(product.description || descriptions[product.code]) && <p className="hint">{product.description || descriptions[product.code]}</p>}
-              <p className="mt-1 text-lg font-medium">{formatRupiah(product.price)}</p>
+              <p className="mt-1 text-lg font-semibold">{formatRupiah(product.price)}</p>
             </div>
             {product.kind === 'food' && <><FoodFields line={line} update={update} />
               <button className="text-action mb-3" onClick={()=>{

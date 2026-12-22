@@ -154,7 +154,7 @@ function Workspace({initial,logout,owner}:{initial:Settings;logout:()=>void;owne
         <Link to="/admin/settings#layanan" className="owner-link" aria-label={opened?'Toko buka, atur layanan':'Toko tutup, atur layanan'}>
           <i data-on={opened}/>{opened?'Toko buka':'Toko tutup'}<ChevronRight size={17}/>
         </Link>
-        <Link to="/admin/orders?filter=new" className="owner-count" aria-live="polite" aria-atomic="true">
+        <Link to="/admin/orders?filter=new" className="owner-count" data-empty={fresh===0} aria-live="polite" aria-atomic="true">
           <span>{fresh}<span className="sr-only"> pesanan</span> baru</span>
         </Link>
         <Alerts version={version} connection={connection} refresh={refresh} orders={queue.data} threads={threads}/>

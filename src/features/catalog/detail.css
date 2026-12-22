@@ -36,14 +36,15 @@ html:has(dialog.detail[open]) {
   aspect-ratio: 1.5;
   max-height: none;
 }
+.detail-intro { padding-block: 18px; }
 .detail-group {
-  padding: 1rem 0;
-  border-top: 1px solid var(--border);
+  padding: 18px 0;
+  border-top: 1px solid #eeeeef;
 }
 .detail-group legend {
   float: left;
   width: 100%;
-  margin-bottom: 0.45rem;
+  margin-bottom: .625rem;
   font-size: 1.125rem;
   font-weight: 800;
 }

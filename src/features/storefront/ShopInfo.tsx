@@ -19,13 +19,12 @@ export function ShopInfo() {
     <article className="shop-info">
       <title>{`Info Toko · ${shop.name}`}</title>
       <header className="info-cover">
-        <img src="/images/sampul.jpg" width={1536} height={1024} alt="Ilustrasi mi ayam bakso"/>
-        <small>Foto ilustrasi</small>
+        <img src="/images/sampul.jpg" width={2400} height={1600} alt="Mi ayam dan dua mangkuk bakso di atas meja kayu"/>
         <div><span><ShopLogo path={shop.logo_path}/></span>
           <div><h1>Info Toko</h1><p>{shop.name}</p></div>
         </div>
       </header>
-      <div className="info-grid"><div>
+      <div className="info-grid">
       <section className="info-section">
         <h2><Clock />Jam layanan</h2>
         <ShopStatus />
@@ -37,7 +36,8 @@ export function ShopInfo() {
           <p className="hint">Tanggal khusus menggantikan jadwal mingguan. Periksa status toko sebelum memesan.</p>
         </details>
       </section>
-      <section className="info-section">
+      <div className="info-install"><Install/></div>
+      <div><section className="info-section">
         <h2><MapPin />Alamat</h2>
         <p>{shop.address || 'Alamat warung belum tersedia.'}</p>
         {place && <a className="text-action" href={maps} target="_blank" rel="noreferrer">Buka Google Maps ↗</a>}
@@ -65,7 +65,7 @@ export function ShopInfo() {
           ))}
         </dl>
       </section>
-      </div><div><Install/><section className="info-section faq">
+      </div><div><section className="info-section faq">
         <h2>Pertanyaan umum</h2>
         <details><summary>Bagaimana cara memesan?</summary><p>Pilih layanan dan menu, lalu buka keranjang. Lengkapi data pesanan dan periksa rinciannya sebelum mengetuk Buat Pesanan. Pantau status dan chat di Pesanan.</p></details>
         <details><summary>Bagaimana mengonfirmasi pembayaran?</summary><p>Untuk pembayaran digital, unggah bukti di halaman pesanan. Pemilik akan memeriksa dana sebelum memproses pesanan.</p></details>
