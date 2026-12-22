@@ -1,64 +1,126 @@
-# Mie Ayam Bakso Pak Dodo
+<h1 align="center">Mie Ayam Bakso Pak&nbsp;Dodo</h1>
 
-Proyek akademik pemesanan makanan untuk satu warung. Pelanggan dapat memesan tanpa akun. Pemilik mengelola pesanan, kasir, produk dan laporan. Semua metode berlabel **Simulasi pembayaran**. Gunakan data contoh dan jangan mengirim uang.
+<p align="center">
+  Pembeli bisa memesan dari HP tanpa akun. Pemilik mengelola pesanan web dan kasir dari satu dasbor.
+</p>
 
-[Pesan sebagai tamu](https://miayam-bakso.vercel.app/) · [Masuk sebagai pemilik](https://miayam-bakso.vercel.app/admin) · [Panduan demo](DEMO.md) · [Presentasi PowerPoint](docs/Presentasi-Pak-Dodo.pptx) · [Salinan PDF](docs/Presentasi-Pak-Dodo.pdf)
+<p align="center">
+  <a href="https://miayam-bakso.vercel.app/#menu"><strong>Lihat menu</strong></a> ·
+  <a href="https://miayam-bakso.vercel.app/info">Info toko</a> ·
+  <a href="https://miayam-bakso.vercel.app/admin">Masuk pemilik</a>
+</p>
 
-## Alur aplikasi
+[![Beranda Mie Ayam Bakso Pak Dodo dengan jam buka, pilihan layanan, dan tombol Lihat Menu](docs/tampilan/beranda.png)](https://miayam-bakso.vercel.app/)
 
-- **Pelanggan** memilih Di tempat, Ambil sendiri atau Diantar, mengatur isian dan kemasan per porsi, lalu melihat status pesanan melalui akses privat di perangkatnya.
-- **Pemilik** menerima pesanan, memverifikasi pembayaran, melayani transaksi kasir dan mengatur produk, jadwal serta tarif. Pembayaran tunai pesanan web tetap tercatat pada nomor asal.
-- **Ringkasan** menghitung transaksi selesai dan lunas berdasarkan waktu selesai di WIB. Omzet mencakup produk dan kemasan. Ongkir dilaporkan terpisah.
+## Pengalaman pembeli
+
+Pembeli memilih **Di tempat**, **Ambil sendiri**, atau **Diantar**, lalu menyesuaikan isian dan catatan per porsi. Untuk pesanan bungkus, pembeli memilih plastik atau paper bowl sebelum menambahkan makanan ke keranjang. Alat makan opsional seharga Rp1.000 per set untuk setiap porsi yang dipilih.
+
+<p align="center">
+  <a href="docs/tampilan/pilihan-porsi.png"><img src="docs/tampilan/pilihan-porsi.png" width="31%" alt="Pilihan kemasan dan alat makan untuk dua porsi Mi Ayam"></a>
+  <a href="docs/tampilan/status-pesanan.png"><img src="docs/tampilan/status-pesanan.png" width="31%" alt="Status pesanan yang sedang disiapkan beserta perkiraan waktu siap"></a>
+  <a href="docs/tampilan/chat-pesanan.png"><img src="docs/tampilan/chat-pesanan.png" width="31%" alt="Percakapan pembeli dan warung tentang permintaan sambal terpisah"></a>
+</p>
+
+- Untuk **pengantaran**, aplikasi menampilkan ongkir dan total pesanan setelah pembeli menandai tujuan di peta.
+- Di halaman **Status pesanan**, pembeli bisa mengunggah bukti pembayaran, memantau pesanan, serta mengirim pesan dan foto langsung ke warung. WhatsApp opsional.
+- Setelah pesanan selesai, pembeli bisa memberi **ulasan** berbintang dengan atau tanpa komentar. Ulasan tampil di Info Toko tanpa identitas pembeli.
+
+## Operasional warung
+
+Halaman **Pesanan** menampilkan pesanan baru, bukti pembayaran yang perlu diperiksa, dan chat yang menunggu balasan. Untuk QRIS dan transfer, pemilik memeriksa dana secara manual. Saat pembayaran ditandai lunas, pesanan langsung masuk ke tahap **Diproses**.
+
+![Antrean pesanan aktif dengan status pembayaran, tahap persiapan, dan tindakan untuk setiap pesanan](docs/tampilan/antrean.png)
+
+<details>
+<summary><strong>Kasir dan pembayaran tunai</strong></summary>
+
+Kasir menghitung total dan kembalian untuk pembelian langsung. Jika pembeli membayar pesanan web di warung, pemilik cukup mencari nomor pesanan asal agar penjualan tercatat satu kali.
+
+![Kasir dengan pilihan menu, rincian pesanan, nominal tunai, dan kembalian](docs/tampilan/kasir.png)
+
+</details>
+
+<details>
+<summary><strong>Ringkasan penjualan dan laporan</strong></summary>
+
+Omzet mencakup produk, kemasan, dan alat makan dari pesanan yang selesai dan lunas. Ongkir ditampilkan terpisah. Periode laporan mengikuti waktu penyelesaian pesanan dalam WIB. Pemilik dapat mengekspor laporan ke PDF atau Excel.
+
+![Ringkasan penjualan dengan grafik per jam, menu terlaris, dan daftar transaksi](docs/tampilan/ringkasan.png)
+
+</details>
+
+<details>
+<summary><strong>Katalog dan pengaturan toko</strong></summary>
+
+Pemilik dapat memperbarui foto, harga, isian, dan ketersediaan produk. Pengaturan toko mencakup jam buka, jeda pesanan, lokasi warung, tarif antar, serta metode pembayaran.
+
+</details>
+
+> Seluruh tangkapan layar menggunakan data fiktif dari lingkungan uji. Untuk mencoba transaksi, gunakan proyek Supabase terpisah dan jangan mengirim uang.
 
 ## Arsitektur
 
 ```mermaid
 flowchart LR
-    A["Pelanggan dan pemilik"] --> B["React + TypeScript di Vercel"]
-    B --> C["Edge Function warung"]
-    C --> D["PostgreSQL di Supabase"]
-    B --> E["Auth pemilik"]
-    C --> E
-    C --> F["Storage"]
-    D --> G["Realtime"]
-    G -->|Kejadian pesanan untuk pemilik| B
+    Web["Aplikasi React di Vercel"] --> Edge["Edge Function warung"]
+    Edge --> DB["PostgreSQL"]
+    Web --> Auth["Supabase Auth"]
+    Edge --> Auth
+    Web --> Storage["Supabase Storage"]
+    Edge --> Storage
+    DB --> Realtime["Supabase Realtime"]
+    Realtime -->|Perubahan pesanan untuk pemilik| Web
 ```
 
-Vite membangun aplikasi. Zustand menyimpan draf pelanggan dan kasir secara terpisah. Leaflet menampilkan peta OpenStreetMap dan Recharts menampilkan laporan. Server memeriksa harga, kelayakan pengantaran dan hak akses. PostgreSQL menyimpan seluruh bagian pesanan dalam satu transaksi.
-
-| Lokasi | Isi |
+| Komponen | Tanggung jawab |
 | --- | --- |
-| [src/app](src/app) | Rute dan gaya dasar |
-| [src/features](src/features) | Katalog, keranjang, checkout, status pesanan dan fitur pemilik |
-| [src/lib](src/lib) | Akses API dan utilitas bersama |
-| [supabase](supabase) | Migrasi, data awal dan fungsi server |
-| [tests](tests) | Pengujian kontrak dan database |
-| [docs](docs) | Laporan verifikasi serta materi presentasi |
+| [Aplikasi web](src/app) | React, TypeScript, dan Vite untuk antarmuka pembeli dan pemilik. |
+| [Fitur](src/features) | Zustand memisahkan draf web dan kasir. Leaflet menampilkan peta OpenStreetMap. Recharts menampilkan grafik penjualan. |
+| [Edge Function `warung`](supabase/functions/warung/index.ts) | Menerima permintaan dari [klien API](src/lib), memeriksa sesi pemilik, dan meneruskan permintaan ke fungsi database. |
+| [Database](supabase/migrations) | Memvalidasi harga, ongkir, hak akses, dan perubahan status. Pesanan, rincian, pembayaran, dan riwayat awal disimpan dalam satu transaksi. |
 
-## Menjalankan aplikasi
+## Pengembangan lokal
 
-Untuk proyek Supabase baru, ikuti [panduan dashboard Supabase](SUPABASE.md). Panduan ini menyiapkan database, akun pemilik, Edge Function dan konfigurasi frontend tanpa WSL atau Docker.
+Siapkan **Node.js 24.x**, **npm 11.x**, dan proyek **Supabase** khusus pengembangan. Katalog, pemesanan, dan akses pemilik memerlukan layanan Supabase yang aktif.
 
-Gunakan Node.js 24 dan npm 11. Dari akar repositori, jalankan `npm ci`. Untuk menghubungkan frontend ke backend yang sudah disiapkan, salin [.env.example](.env.example) menjadi `.env.development.local`, lalu isi URL Supabase dan kunci **publishable**. Simpan kunci server hanya di server.
+1. Untuk proyek baru yang masih kosong, ikuti [panduan Supabase](SUPABASE.md). Gunakan seluruh [migrasi](supabase/migrations) dan [data awal](supabase/seed.sql), lalu siapkan akun pemilik dan Edge Function `warung`.
+2. Salin [`.env.example`](.env.example) menjadi `.env.development.local`. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari proyek pengembangan. Semua variabel `VITE_*` dapat dibaca publik. Simpan kunci server hanya di server.
+3. Jalankan perintah berikut dari direktori utama repositori.
 
-Jalankan `npm run dev` dan buka alamat yang ditampilkan Vite. Halaman pemilik berada di `/admin`. Katalog, transaksi dan login membutuhkan Supabase aktif dengan [migrasi](supabase/migrations), [data awal](supabase/seed.sql) dan [fungsi warung](supabase/functions/warung/index.ts).
+```sh
+npm ci
+npm run dev
+```
 
-Untuk memakai konfigurasi hosted yang terpisah, isi dua variabel yang sama di `.env.hosted.local`. Jalankan `npm run dev -- --mode hosted`. Mode ini mengakses data proyek yang dipilih, termasuk saat frontend berjalan di localhost. Gunakan proyek uji terpisah untuk latihan yang mengubah data. Demo online tidak memerlukan WSL atau Docker.
+Buka URL yang ditampilkan Vite. Halaman pembeli tersedia di `/` dan halaman pemilik di `/admin`.
 
-Di Windows, gunakan [npm-local.cmd](npm-local.cmd) jika Node portabel tersedia di `.tools/node`. Contoh perintah dari akar proyek dalam PowerShell setelah menyiapkan konfigurasi hosted
+<details>
+<summary><strong>Windows dan konfigurasi hosted</strong></summary>
+
+Jika Node portabel tersedia di `.tools/node`, gunakan [`npm-local.cmd`](npm-local.cmd) dari PowerShell.
 
 ```powershell
 .\npm-local.cmd ci
-.\npm-local.cmd run dev -- --mode hosted
+.\npm-local.cmd run dev
 ```
 
-## Pemeriksaan
+Untuk konfigurasi kedua, isi kedua variabel Supabase di `.env.hosted.local` dan jalankan `npm run dev -- --mode hosted`. Perubahan dari localhost akan tersimpan di proyek yang dipilih.
 
-Jalankan `npm run lint`, `npm test` dan `npm run build`. Build mencakup pemeriksaan tipe. Pengujian database lokal melalui `npm run test:db` memerlukan PowerShell 7.2+ dan PostgreSQL 17. Lihat [cakupan dan hasil uji](docs/VERIFIKASI.md) untuk perbedaan antara pengujian lokal dan pemeriksaan situs publik.
+</details>
+
+## Pemeriksaan kode
+
+| Perintah | Cakupan |
+| --- | --- |
+| `npm run lint` | Pemeriksaan kode aplikasi dan Edge Function |
+| `npm test` | Aturan bisnis dan kontrak API |
+| `npm run build` | Pemeriksaan tipe TypeScript dan build produksi |
+| `npm run test:db` | Pengujian database pada klaster sementara dengan PowerShell 7.2+ dan PostgreSQL 17 |
+
+Lihat [skenario pengujian](tests) dan [hasil verifikasi](docs/VERIFIKASI.md) untuk cakupan uji lokal dan pemeriksaan situs publik.
 
 ## Dokumentasi
 
-- [Spesifikasi dan skenario penerimaan](PRD.md)
-- [Keputusan teknis](IMPLEMENTATION_PLAN.md)
-- [Hasil verifikasi serta status layanan](TASKS.md)
-- [Demo online, latihan dan pemulihan lingkungan lama](DEMO.md)
+- [Panduan operasional dan presentasi](DEMO.md) · [PowerPoint](docs/Presentasi-Pak-Dodo.pptx) · [PDF](docs/Presentasi-Pak-Dodo.pdf)
+- [Spesifikasi awal](PRD.md) · [Keputusan dan revisi](IMPLEMENTATION_PLAN.md) · [Riwayat pengembangan](TASKS.md)
