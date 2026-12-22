@@ -191,7 +191,7 @@ button[aria-pressed=true] .tab-count { background: #ffe5de; }
 .owner-settings > a { padding: 18px; border: var(--line); }
 .owner-settings > a svg:first-child { width: 48px; height: 48px; padding: 12px; background: var(--accent); border-radius: 16px; }
 .owner-settings > a:hover { background: white; border-color: #e79c91; }
-.owner-settings > button { justify-self: start; }
+.owner-settings > button { grid-column: 1/-1; justify-self: start; }
 .owner-settings > a h2 { font-size: 1.02rem; }
 .owner-empty { padding-inline: 12px; }
 .owner-empty > svg { width: 74px; height: 74px; padding: 18px; background: #fee7df; border-radius: 50%; }

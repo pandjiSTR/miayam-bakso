@@ -7,6 +7,17 @@ declare
   ids jsonb := (select jsonb_agg(id) from private.products where archived_at is null);
   before_count int := (select count(*) from private.products where available);
 begin
+  update private.store_settings set thanks='Pesan lama';
+  assert not ((api.get_catalog('{}')->'store') ? 'thanks');
+  assert not ((api.save_settings('{"action":"read"}',a)->'store') ? 'thanks');
+  assert private.thread(gen_random_uuid())#>'{shop,thanks}'='null'::jsonb;
+  begin
+    perform api.save_settings('{"action":"receipt","thanks":"Pesan baru"}',a);
+    assert false, 'Pengaturan struk seharusnya ditolak';
+  exception when raise_exception then
+    assert sqlerrm='Tindakan pengaturan tidak tersedia.';
+  end;
+  assert (select thanks='Pesan lama' from private.store_settings);
   perform api.save_settings('{"action":"calendar","hours":{"1":"off","2026-12-21":"09:00-12:00"}}',a);
   select * into s from private.store_settings;
   s.mode:='scheduled';

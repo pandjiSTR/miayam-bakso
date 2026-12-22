@@ -125,16 +125,16 @@ function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
   const [id,select]=useState('')
   if(error) return <Retry error={error} retry={refresh}/>
   if(!r) return <p role="status" className="loading-bar">Memuat ringkasan…</p>
+  const comparison=r.transactions || previous.data?.transactions ? previous.data : undefined
   return <>
-    <ExportActions report={r} range={range}/>
-    <p className="owner-sub mb-3">{previous.error?'Perbandingan belum tersedia.':previous.data?
-      'Dibandingkan '+formatDateWib(new Date(before.from))+(before.from!==before.to?' – '+formatDateWib(new Date(before.to)):''):'Memuat perbandingan…'}</p>
+    {previous.error && <p className="owner-sub mb-3">Perbandingan belum tersedia.</p>}
+    {comparison && <p className="owner-sub mb-3">Dibandingkan {formatDateWib(new Date(before.from))}{before.from!==before.to && ' – '+formatDateWib(new Date(before.to))}</p>}
     <dl className="sales-metrics">
-      <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd>{previous.data && <small>{compareMetric(r.revenue,previous.data.revenue)}</small>}</div>
-      <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd>{previous.data && <small>{compareMetric(r.transactions,previous.data.transactions)}</small>}</div>
-      <div><dt><Soup/>Porsi makanan</dt><dd>{r.food_qty}</dd>{previous.data && <small>{compareMetric(r.food_qty,previous.data.food_qty)}</small>}</div>
-      <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd>{previous.data && <small>{compareMetric(r.average,previous.data.average)}</small>}</div>
-      <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd>{previous.data && <small>{compareMetric(r.delivery_fee,previous.data.delivery_fee)}</small>}</div>
+      <div><dt><Wallet/>Omzet</dt><dd>{rp(r.revenue)}</dd>{comparison && <small>{compareMetric(r.revenue,comparison.revenue)}</small>}</div>
+      <div><dt><ReceiptText/>Transaksi</dt><dd>{r.transactions}</dd>{comparison && <small>{compareMetric(r.transactions,comparison.transactions)}</small>}</div>
+      <div><dt><Soup/>Porsi makanan</dt><dd>{r.food_qty}</dd>{comparison && <small>{compareMetric(r.food_qty,comparison.food_qty)}</small>}</div>
+      <div><dt><ChartColumn/>Rata-rata transaksi</dt><dd>{rp(r.average)}</dd>{comparison && <small>{compareMetric(r.average,comparison.average)}</small>}</div>
+      <div><dt><Bike/>Ongkir</dt><dd>{rp(r.delivery_fee)}</dd>{comparison && <small>{compareMetric(r.delivery_fee,comparison.delivery_fee)}</small>}</div>
     </dl>
     <Link to="/admin/orders" className="sales-active">
       <ClipboardList size={20}/>{active?.length??r.active} pesanan aktif saat ini<ChevronRight size={18}/>
@@ -145,6 +145,7 @@ function Sales({range,version,active,full}:Props & {range:Range;full:boolean}) {
       <Link to="/admin/orders?filter=verify"><b>{active?.filter(o=>o.payment_status==='pending_review').length??'–'}</b> Perlu verifikasi</Link>
       <Link to="/admin/chat?filter=reply"><b>{active?.filter(o=>o.awaiting_reply).length??'–'}</b> Belum dibalas</Link>
     </div>
+    <ExportActions report={r} range={range}/>
     {full && <section className="report-box mb-5">
       <h2>Pembatalan · {r.cancelled?.length??0}</h2>
       <p className="owner-sub">Berdasarkan waktu pembatalan. Tidak masuk omzet.</p>

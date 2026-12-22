@@ -51,13 +51,13 @@ export default function Reviews({version}:{version:number}){
     <h1>Ulasan pelanggan</h1>
     {error && <Retry error={error} retry={refresh}/>}
     {!data&&!error && <p role="status">Memuat ulasan…</p>}
-    {data && <>
-      <p className="review-stats">{data.length?'★ '+(data.reduce((n,r)=>n+r.rating,0)/data.length).toLocaleString('id-ID',{maximumFractionDigits:1})+' dari 5 · '+data.length+' ulasan · '+data.filter(r=>r.follow).length+' perlu tindak lanjut':'Belum ada ulasan.'}</p>
+    {data && (data.length===0 ? <p className="owner-note mt-4" role="status">Belum ada ulasan. Pelanggan bisa memberi penilaian setelah pesanan selesai.</p> : <>
+      <p className="review-stats">★ {(data.reduce((n,r)=>n+r.rating,0)/data.length).toLocaleString('id-ID',{maximumFractionDigits:1})} dari 5 · {data.length} ulasan · {data.filter(r=>r.follow).length} perlu tindak lanjut</p>
       <div className="owner-row flex-wrap"><select aria-label="Nilai ulasan" className="category-select" value={stars} onChange={e=>filter(e.target.value)}>
         <option value="">Semua nilai</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} bintang</option>)}</select>
         <label className="owner-check"><input type="checkbox" checked={follow} onChange={()=>toggle(!follow)}/>Perlu tindak lanjut</label></div>
-      {data.length>0 && !rows?.length && <p role="status">Tidak ada ulasan sesuai filter.</p>}
+      {!rows?.length && <p role="status">Tidak ada ulasan sesuai filter.</p>}
       <ul>{rows?.map(r=><ReviewRow key={r.order_id} item={r} reload={refresh}/>)}</ul>
-    </>}
+    </>)}
   </div>
 }

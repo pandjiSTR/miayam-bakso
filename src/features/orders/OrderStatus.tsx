@@ -161,11 +161,6 @@ function Updates({order,checked}:{order:Order;checked:Date}) {
         <small>{formatDateWib(new Date(t.at))} · {formatTimeWib(new Date(t.at))} WIB</small>
       </div>)}
     </details>:null}
-    {order.payment_status==='paid' && order.status!=='cancelled' &&
-      <button className="text-action" onClick={async()=>{
-        try{fail('');await (await import('../admin/pdf')).receiptPdf({...order,change:null},80)}
-        catch{fail('Struk belum berhasil dibuat. Coba lagi.')}
-      }}><Download size={17}/>Unduh struk PDF</button>}
     {error && <p role="alert">{error}</p>}
   </div>
 }

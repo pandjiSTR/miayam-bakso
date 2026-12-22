@@ -7,7 +7,6 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { distanceText, methodName, serviceNames } from '../cart/estimate'
 import { amount, detail } from '../orders/localOrders'
 import { OrderMessages, PaymentProof, Review, type OrderTab } from '../orders/OrderMessages'
-import { ReceiptActions } from './Documents'
 import { CashInput } from './CashInput'
 import type { Threads } from './Inbox'
 import { catalogStore, refreshCatalog } from '../catalog/useCatalog'
@@ -147,7 +146,6 @@ export function OrderPanel(props:OrderPanelProps) {
           {o.service==='delivery' && <div className="owner-row">Ongkir<span>{formatRupiah(o.delivery_fee)}</span></div>}
           <div className="owner-row"><strong>Total</strong><strong>{formatRupiah(o.total)}</strong></div>
         </section>
-        <ReceiptActions order={o}/>
         {split && <Review owner order={o} refresh={reload} request={data=>admin('admin_message',{...data,order_id:o.id})}/>}
       </div>
       <div className="order-pane" hidden={split && tab!=='payment'}>

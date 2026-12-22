@@ -1,5 +1,10 @@
 # Rencana implementasi Mie Ayam Bakso Pak Dodo
 
+## Penghapusan struk · 22 Desember 2026
+
+- Revisi pemilik menggantikan keputusan tentang struk di bawah. Hapus cetak, unduh, berbagi dan pengaturan pesan struk di seluruh aplikasi. Pertahankan konfirmasi transaksi, rincian pesanan, kembalian, unggahan bukti pembayaran, rekap kasir dan ekspor laporan PDF serta Excel.
+- Migrasi 20261222000100 menolak tindakan lama dan menghentikan penayangan pesan struk. Nilai lama tetap privat. Objek toko di status pesanan masih memuat kunci `thanks` bernilai null untuk kompatibilitas dengan halaman lama. Fungsi internal `private.receipt` memasok data transaksi yang tetap diperlukan.
+
 ## Finalisasi pelanggan dan operasional · 22 Desember 2026
 
 - **Unduh** menawarkan pemasangan aplikasi web di Info Toko. Sediakan petunjuk saat browser tidak menampilkan dialog. Foto produk asli dipertahankan. Peta memakai pin tengah, pergerakan membatalkan tarif dan pelanggan tetap mengonfirmasi lokasi. Riwayat memuat delapan pesanan per kelompok dan mengutamakan yang aktif di kelompok yang dimuat. Status hanya di memori.

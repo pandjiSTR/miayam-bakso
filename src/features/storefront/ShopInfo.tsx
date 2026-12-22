@@ -67,7 +67,7 @@ export function ShopInfo() {
       </section>
       </div><div><Install/><section className="info-section faq">
         <h2>Pertanyaan umum</h2>
-        <details><summary>Bagaimana cara memesan?</summary><p>Pilih layanan dan menu, periksa keranjang lalu lanjutkan ke checkout. Ketuk Buat Pesanan setelah memeriksa rincian. Pantau status dan chat di Pesanan.</p></details>
+        <details><summary>Bagaimana cara memesan?</summary><p>Pilih layanan dan menu, lalu buka keranjang. Lengkapi data pesanan dan periksa rinciannya sebelum mengetuk Buat Pesanan. Pantau status dan chat di Pesanan.</p></details>
         <details><summary>Bagaimana mengonfirmasi pembayaran?</summary><p>Untuk pembayaran digital, unggah bukti di halaman pesanan. Pemilik akan memeriksa dana sebelum memproses pesanan.</p></details>
         <details><summary>Bisa mengubah atau membatalkan pesanan?</summary><p>Segera hubungi warung lewat chat pesanan. Tunggu konfirmasi pemilik untuk perubahan, pembatalan atau pengembalian dana.</p></details>
         <details><summary>Bagaimana privasi saya dijaga?</summary><p>Kontak dan lokasi dipakai untuk melayani pesanan. Chat dan bukti pembayaran hanya dapat dibuka oleh pemilik dan orang yang memiliki akses pesanan. Jangan bagikan tautan pribadi. Ulasan tampil tanpa nama, jadi hindari menulis data pribadi.</p><p>Riwayat tersimpan di browser ini. Menghapus data browser dapat menghilangkan akses pesanan.</p></details>

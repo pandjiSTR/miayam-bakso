@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { z } from 'zod'
-import { formatRupiah as rp } from '@/lib/format'
+import { formatDateWib, formatRupiah as rp } from '@/lib/format'
 import { money } from '@/lib/warung'
 import { Button } from '@/components/ui/button'
 import { admin } from './client'
@@ -32,7 +32,7 @@ export function DailyClose({close,version}:{close:()=>void;version:number}){
   return <Panel title="Rekap tutup kasir" close={close} busy={save.busy}>
     {error?<Retry error={error} retry={refresh}/>:!d?<p role="status">Memuat rekap…</p>:
       <div className="owner-form">
-        <div className="owner-row"><strong>{d.day} · WIB</strong><button className="owner-link" onClick={refresh}>Perbarui</button></div>
+        <div className="owner-row"><strong>{formatDateWib(new Date(d.day))} · WIB</strong><button className="owner-link" onClick={refresh}>Perbarui</button></div>
         <p className="owner-sub">Pesanan selesai dan lunas hari ini. Omzet di luar ongkir. Total diterima termasuk ongkir.</p>
         <dl className="daily-totals">{rows.map(([key,value])=><div className="owner-row" key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
         <label>Tunai aktual (Rp, opsional)<input inputMode="numeric" placeholder="Tanpa uang modal" value={actual} onChange={e=>input(e.target.value.replace(/\D/g,''))}/></label>

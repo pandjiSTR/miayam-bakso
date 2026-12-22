@@ -1,5 +1,15 @@
 # Daftar tugas Mie Ayam Bakso Pak Dodo
 
+## Penghapusan struk dan perapian antarmuka · 22 Desember 2026
+
+- [x] Migrasi 20261222000100 diterapkan lewat SQL Editor Supabase dalam satu transaksi. Pemeriksaan versi ketiga fungsi dan izin lulus. Hasil TANPA_STRUK_OK true 9 true. Katalog berisi sembilan produk, pesan lama tidak tampil, respons tetap kompatibel. Riwayat CLI tidak diubah. Kode Edge tetap sama.
+- [ ] Push ke main dan periksa hasil deployment Vercel di browser bawaan tanpa transaksi produksi.
+
+- [x] Hapus struk pelanggan dan admin beserta pengaturannya. Rincian pesanan, bukti pembayaran, kembalian, rekap dan ekspor laporan dipertahankan sesuai PRD §4–6, U11, U12, U24 dan U30. Uji PostgreSQL 17 dengan 16 migrasi lulus termasuk penolakan pengaturan struk tanpa menghapus pesan lama.
+- [x] Playwright di browser bawaan dengan PostgreSQL 17 sementara, Edge lokal dan sesi simulasi. U11 dua Bakso Biasa bungkus plastik Rp32.000, diterima Rp50.000, kembali Rp18.000. U24 satu pesanan web Rp16.000 dibayar di kasir, nomor tetap dan status pelanggan Lunas. Rincian menu, kembalian, chat, rekap dan tombol ekspor tetap tersedia. Tanpa transaksi produksi.
+- [x] Pengujian 360, 390, 768, 1280 dan 1440 px pada Ringkasan, Pengaturan, Kasir, hasil transaksi dan status pelanggan lunas. Tidak ada luapan horizontal, kontrol struk, galat atau peringatan konsol. Pintasan F2 dan F4 tersembunyi pada HP. Tanggal rekap, ulasan kosong dan petunjuk pilihan mi diperiksa. Server uji sudah berhenti.
+- [x] Pemeriksaan tipe, lint, 40/40 tes aplikasi, build lokal dan build mode hosted lulus. Aset utama hosted `index-sk5btuBq.js`. Belum mengulang semua U01–U38 atau mengunduh berkas laporan.
+
 ## Finalisasi pelanggan dan operasional · 21–22 Desember 2026
 
 - [x] Uji Playwright dua peran di browser bawaan dengan PostgreSQL 17 sementara, kode Edge lokal, Auth, Realtime, gambar dan tile simulasi. Web transfer Rp31.000 selesai lunas termasuk ongkir Rp5.000. Tunai kasir Rp5.000 kembali Rp15.000. Rekap Rp36.000 diterima, omzet Rp31.000 serta selisih lebih Rp1.000 ketika kas aktual Rp6.000. Satu bukti, dua chat bergambar, satu ulasan. Uji jeda dan buka kembali, jadwal, libur khusus, stok massal, rekomendasi dan urutan, notifikasi, estimasi, pencarian, riwayat dan petunjuk Unduh.

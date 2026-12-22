@@ -26,6 +26,8 @@ Satu warung, satu pemilik aktif, pelanggan tamu, transaksi web dan kasir. Ikuti 
 
 ## Keputusan yang berlaku
 
+Sejak 22 Desember 2026, pelanggan dan pemilik memakai rincian pesanan tanpa fitur struk. Pertahankan bukti pembayaran, riwayat transaksi, rekap kasir dan ekspor laporan.
+
 Ikuti D1–D8 di rencana. Untuk web Di tempat, gunakan nama singkat, WhatsApp opsional dan nomor pesanan sebagai antrean. Kasir pemilik tetap tersedia saat toko tutup untuk checkout web. Gunakan paper bowl Rp1.500 per porsi makanan sebagai nilai awal. Gunakan logo asli dengan masker lingkaran CSS dan ilustrasi berizin berlabel. Gunakan data simulasi dan matikan pengantaran hingga pin tersedia.
 
 Sejak [integrasi F6](IMPLEMENTATION_PLAN.md#integrasi-pelanggan-f6--15-desember-2026), layar pelanggan memerlukan Edge Functions. Untuk menguji tampilan publik dengan `.env.hosted.local`, jalankan `.\npm-local.cmd run dev -- --mode hosted`. Perintah `demo:start` dan `demo:stop` hanya berlaku setelah pemulihan arsip WSL. Jalankan transaksi uji di lingkungan terpisah. Pertahankan tile standar OSM untuk demo ringan sesuai D8, atribusi terlihat, tanpa unduhan massal. Simpan hanya akses, nomor dan waktu di riwayat perangkat. Permintaan yang hasilnya belum pasti disimpan sementara di sesi tab asal.

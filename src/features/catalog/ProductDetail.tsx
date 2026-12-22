@@ -67,7 +67,7 @@ export function FoodFields({ line, update }: EditProps) {
             ))}
           </div>
           {line.noodleChoice === 'with' && <Options line={line} update={update} choices={noodles} />}
-          {error && <p role="status" className="mt-2 text-sm text-primary">{error}</p>}
+          {error && <p role="status" className="mt-2 text-sm text-muted-foreground">{error}</p>}
         </fieldset>
       )}
       <fieldset className="detail-group">

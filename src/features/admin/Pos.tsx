@@ -15,7 +15,6 @@ import { recoverDraft } from '../checkout/request'
 import { admin, message } from './client'
 import { matchesMenu } from '../catalog/search'
 import { CashInput } from './CashInput'
-import { ReceiptActions } from './Documents'
 import { OrderPanel } from './Orders'
 import { Panel, Retry } from './shared'
 import { useRemote } from './useRemote'
@@ -100,9 +99,9 @@ export default function Pos({session,refresh,version}:Props) {
     catch {store.setState({error:'Izinkan penyimpanan sesi untuk mencegah transaksi ganda.'});return}
     store.setState({pending:request,busy:true,error:''})
     try {
-      const receipt=resultSchema.parse(await admin('create_pos_sale',request))
+      const completed=resultSchema.parse(await admin('create_pos_sale',request))
       session.forget()
-      store.setState({...newSale(),result:{...receipt,shop:data?{...data.shop,thanks:data.shop.thanks??null,busy:!!data.shop.busy}:undefined}})
+      store.setState({...newSale(),result:completed})
       if(haptic){try{navigator.vibrate?.(65)}catch{ /* Getaran bersifat opsional. */ }}
       refresh()
       void refreshCatalog()
@@ -128,12 +127,17 @@ export default function Pos({session,refresh,version}:Props) {
       <button aria-pressed={web} onClick={()=>setWeb(true)}>Bayar pesanan web</button>
     </div>
     {web ? <WebPayment version={version} refresh={refresh}/> :
-    result ? <section className="pos-receipt" aria-live="polite">
-      <Check size={32}/><h2>Transaksi #{result.order_no} selesai</h2>
-      <p>{methods[result.method]} · Lunas</p>
-      <strong>{rp(result.total)}</strong>
-      {result.change!==null && <p className="pos-change">Kembalian {rp(result.change)}</p>}
-      <ReceiptActions order={result}/>
+    result ? <section className="pos-result" aria-live="polite">
+      <Check aria-hidden="true"/>
+      <div>
+        <h2>Transaksi #{result.order_no} selesai</h2>
+        <p>{methods[result.method]} · Lunas</p>
+      </div>
+      <dl>
+        <div><dt>Total</dt><dd>{rp(result.total)}</dd></div>
+        {result.change!==null && <div className="pos-change"><dt>Kembalian</dt><dd>{rp(result.change)}</dd></div>}
+      </dl>
+      <Button onClick={()=>{explain('');store.setState(newSale());reload()}}>Transaksi baru</Button>
       <button className="owner-link" onClick={async()=>{
         explain('')
         try{
@@ -147,8 +151,7 @@ export default function Pos({session,refresh,version}:Props) {
         }catch{explain('Menu belum bisa dimuat. Coba lagi.')}
       }}>Ulangi sebagai draf</button>
       {repeatError && <p role="alert">{repeatError}</p>}
-      <Button onClick={()=>{store.setState(newSale());reload()}}>Transaksi baru</Button>
-    </section> : pending ? <section className="pos-receipt">
+    </section> : pending ? <section className="pos-result">
       <h2>{busy?'Menyimpan transaksi…':'Periksa transaksi terakhir'}</h2>
       <p>{methods[pending.method]} · {rp(Number(pending.total))}</p>
       {pending.cash_received && <p>Uang diterima {rp(Number(pending.cash_received))}</p>}
@@ -252,7 +255,7 @@ function Sale({catalog,draft,update,submit}:{
 
   return <div className="pos-layout">
     <div className="pos-menu">
-      <p className="owner-sub hidden lg:block mb-3">F2 · Cari menu | F4 · Pembayaran</p>
+      <p className="owner-sub pos-keys mb-3">F2 · Cari menu | F4 · Pembayaran</p>
       <div className="pos-choices" role="group" aria-label="Layanan kasir">
         {(['dine_in','pickup'] as const).map(s=><button key={s} aria-pressed={s===service} onClick={()=>{
           if(s!==service) change({service:s,lines:switchPackaging(lines,s),review:s==='pickup' && hasFood?true:null})

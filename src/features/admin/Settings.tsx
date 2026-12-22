@@ -1,5 +1,5 @@
 import { CalendarFields, PauseFields, Activity } from './Operations'
-import { CalendarDays, Timer, ReceiptText, History } from 'lucide-react'
+import { CalendarDays, Timer, History } from 'lucide-react'
 import { notify } from '@/components/Feedback'
 import { ShopPin } from './ShopPin'
 import { useState } from 'react'
@@ -16,8 +16,8 @@ import { useRemote } from './useRemote'
 const panels=[
   ['layanan','Operasional',Clock3],['profil','Profil, lokasi dan jam buka',Store],
   ['jadwal','Jadwal harian',CalendarDays],['jeda','Jeda pesanan web',Timer],
-  ['struk','Struk digital',ReceiptText],['aktivitas','Riwayat aktivitas',History],
   ['tarif','Pengiriman dan kemasan',Truck],['pembayaran','Pembayaran',CreditCard],
+  ['aktivitas','Riwayat aktivitas',History],
 ] as const
 const labels={cash:'Tunai / COD',qris:'QRIS',transfer:'Transfer bank'}
 type Payment=Settings['methods'][number]
@@ -97,8 +97,7 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     }else if(section==='jeda'){
       check=field('duration')!=='resume'
       body={action:'pause',duration:field('duration'),until:field('until'),reason:field('reason')}
-    }else if(section==='struk') body={action:'receipt',thanks:field('thanks')}
-    else if (section==='layanan') {
+    }else if (section==='layanan') {
       const mode=field('mode')
       const delivery_enabled=data.has('delivery')
       check=(mode==='closed' && s.mode!=='closed') || (s.mode==='open' && mode==='scheduled') ||
@@ -148,10 +147,6 @@ function SettingsEditor({settings,update,section,title,close}:Omit<Props,'logout
     }}>
       {section==='jadwal' && <CalendarFields store={s} hours={hours} change={schedule}/>}
       {section==='jeda' && <PauseFields store={s}/>}
-      {section==='struk' && <>
-        <p className="owner-sub">Logo, nama, alamat dan WhatsApp mengikuti profil toko.</p>
-        <label>Pesan di akhir struk<textarea name="thanks" defaultValue={s.thanks??''} placeholder="Terima kasih!" maxLength={120}/></label>
-      </>}
       {section==='layanan' && <>
         <label>Status toko<select name="mode" defaultValue={s.mode}>
           <option value="scheduled">Ikuti jadwal</option><option value="open">Buka manual</option><option value="closed">Tutup manual</option>
@@ -203,7 +198,7 @@ export function SettingsPage({settings,update,logout}:Props) {
     profil:s.name+' · '+s.opens_at.slice(0,5)+'–'+s.closes_at.slice(0,5)+' WIB',
     jadwal:'Jam per hari, libur dan tanggal khusus',
     jeda:s.pause_until && new Date(s.pause_until)>new Date()?'Jeda aktif · Kelola waktu':'30 menit, 1 jam atau sampai waktu tertentu',
-    struk:s.thanks||'Terima kasih!',aktivitas:'Katalog, pengaturan dan transaksi',
+    aktivitas:'Katalog, pengaturan dan transaksi',
     tarif:'Minimal '+s.min_food_qty+' porsi · '+settings.rates.length+' rentang tarif',
     pembayaran:settings.methods.filter(m=>m.enabled).map(m=>labels[m.method]).join(', ') || 'Tidak ada metode aktif',
   }
